@@ -2,11 +2,10 @@
 import type { CollectionEntry } from 'astro:content';
 import { ArrowUpRight } from 'lucide-react';
 import { domainFromUrl, getPrimaryAction } from '../lib/projects';
-import ProjectGlyph from './ProjectGlyph.astro';
 
 /**
- * Launch dock: every flagship with a live destination, one tactile tile each, so a visitor can
- * open a real product within seconds of landing.
+ * Quick launcher: every flagship with a live destination, one hairline row each, so a visitor
+ * can open a real product within seconds of landing. Rows sit directly on the page canvas.
  */
 interface Props {
   projects: CollectionEntry<'projects'>[];
@@ -14,36 +13,32 @@ interface Props {
 }
 
 const { projects, class: className } = Astro.props;
-const tiles = projects
+const rows = projects
   .map((project) => ({ project, action: getPrimaryAction(project) }))
   .filter(({ action }) => action.external);
 ---
 
-{tiles.length > 0 && (
-  <section aria-labelledby="dock-heading" class:list={['dock', className]}>
-    <div class="dock-head">
-      <h2 id="dock-heading" class="inline-flex items-center gap-2 text-host-muted">
-        <span class="status-dot" aria-hidden="true" />
-        Live now
-      </h2>
+{rows.length > 0 && (
+  <section aria-labelledby="launch-heading" class:list={['launch', className]}>
+    <div class="launch-head">
+      <h2 id="launch-heading">Live now</h2>
       <p>Free · no account needed</p>
     </div>
-    <ul class="grid gap-1.5">
-      {tiles.map(({ project, action }, index) => {
+    <ul class="divide-y divide-host-rule border-y border-host-rule">
+      {rows.map(({ project, action }, index) => {
         const { data } = project;
         const domain = data.domainLabel ?? domainFromUrl(action.href);
         return (
           <li>
             <a
-              class="dock-tile"
+              class="launch-row"
               href={action.href}
               target="_blank"
               rel="noopener noreferrer"
               style={{ '--aura': data.theme.aura }}
               data-dock-index={index}
-              data-spotlight
             >
-              <ProjectGlyph modelId={data.modelId} title={data.title} />
+              <span class="status-dot" aria-hidden="true" />
               <span class="min-w-0">
                 <span class="block truncate text-[0.9375rem] leading-tight font-semibold tracking-[-0.015em] text-host-fg">
                   {data.title}

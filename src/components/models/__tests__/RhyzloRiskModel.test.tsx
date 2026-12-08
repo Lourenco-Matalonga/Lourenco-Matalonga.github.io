@@ -194,4 +194,14 @@ describe('RhyzloRiskModel', () => {
     ]);
     expect(RISK_PROFILES.map((p) => p.score)).toEqual([14, 52, 88]);
   });
+
+  it('stays one flat surface: hairline zones, never a rounded card inside the frame', () => {
+    const { container } = render(<RhyzloRiskModel />);
+    expect(
+      container.querySelector(
+        '[class*="rounded-lg"], [class*="rounded-xl"], [class*="rounded-2xl"]',
+      ),
+    ).toBeNull();
+    expect(container.querySelector('[class*="shadow-"]')).toBeNull();
+  });
 });

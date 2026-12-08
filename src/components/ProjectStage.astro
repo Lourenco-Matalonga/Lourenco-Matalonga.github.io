@@ -1,18 +1,19 @@
 ---
 import type { CollectionEntry } from 'astro:content';
-import { AppWindow, ArrowUpRight, Lock, MousePointerClick } from 'lucide-react';
+import { AppWindow, ArrowUpRight, MousePointerClick } from 'lucide-react';
 import { domainFromUrl, themeToCssVars } from '../lib/projects';
 import AzulejoFrieze from './AzulejoFrieze.astro';
 import ModelSlot from './models/ModelSlot';
 import ProjectGlyph from './ProjectGlyph.astro';
 
 /**
- * The project's stage: its interactive demo and a real capture of the live product, in the
- * project's own palette (night on the dark host, native on the light host).
+ * The project's artifact: its interactive demo and a real capture of the live product, in ONE
+ * bordered frame in the project's own palette (night on the dark host, native on the light
+ * host). The view switch sits above the frame, on the page canvas, as underline text tabs.
  *
- * The Demo | Live switch is zero-JS: native radios in a fieldset (arrow keys work, and it works
- * with JS disabled) and a `:has()` rule that swaps two views sharing one grid cell, so
- * switching never shifts layout.
+ * The switch is zero-JS: native radios in a fieldset (arrow keys work, and it works with JS
+ * disabled) and a `:has()` rule that swaps two views sharing one grid cell, so switching never
+ * shifts layout.
  */
 interface Props {
   project: CollectionEntry<'projects'>;
@@ -65,7 +66,7 @@ const group = `stage-${id}-${instance}`;
         </label>
       </fieldset>
     ) : (
-      <p class="eyebrow px-2 text-p-muted">{hasModel ? 'Interactive demo' : 'Live preview'}</p>
+      <p class="eyebrow text-host-subtle">{hasModel ? 'Interactive demo' : 'Live preview'}</p>
     )}
     {url && domain && (
       <a class="stage-domain" href={url} target="_blank" rel="noopener noreferrer">
@@ -76,32 +77,23 @@ const group = `stage-${id}-${instance}`;
     )}
   </div>
 
-  {theme.texture === 'azulejo' && <AzulejoFrieze id={`${id}-${instance}`} size={18} />}
-
-  <div class="stage-views">
+  <div class="stage-frame">
     {data.modelId && (
       <div class="stage-view" data-view="demo">
+        {theme.texture === 'azulejo' && <AzulejoFrieze id={`${id}-${instance}`} size={16} />}
         <ModelSlot client:visible projectModelId={data.modelId} title={data.title} />
       </div>
     )}
     {(hasLive || (!hasModel && screenshot && url)) && screenshot && url && (
       <div class="stage-view" data-view={hasModel ? 'live' : 'solo'}>
         <a
-          class="preview"
+          class="shot"
           href={url}
           target="_blank"
           rel="noopener noreferrer"
           data-grade={theme.scheme === 'light' ? 'warm' : undefined}
         >
-          <span class="preview-bar" aria-hidden="true">
-            <span class="size-4 shrink-0" />
-            <span class="preview-url">
-              <Lock className="size-3" strokeWidth={2} />
-              {domain}
-            </span>
-            <ArrowUpRight className="preview-open size-4 shrink-0" strokeWidth={2} />
-          </span>
-          <span class="preview-shot block">
+          <span class="shot-img">
             <img
               src={screenshot.src}
               alt={screenshot.alt}
@@ -111,11 +103,15 @@ const group = `stage-${id}-${instance}`;
               decoding="async"
             />
           </span>
+          <span class="shot-meta">
+            <span class="font-data">Live capture · {screenshot.captured}</span>
+            <span class="shot-open" aria-hidden="true">
+              Open {domain}
+              <ArrowUpRight className="size-3.5" strokeWidth={2} />
+            </span>
+          </span>
           <span class="sr-only">Open {domain} (opens in a new tab)</span>
         </a>
-        <p class="font-data text-[0.6875rem] tracking-wide text-p-muted">
-          Live capture · {screenshot.captured}
-        </p>
       </div>
     )}
     {!hasModel && !(screenshot && url) && (

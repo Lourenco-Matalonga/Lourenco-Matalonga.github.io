@@ -7,9 +7,10 @@ import { TASCAS_CONSTELLATION } from '../../data/tascas-coords';
  *
  * Six real, verified spots from tascasguide.github.io, spread across the North, on a lamp-lit
  * paper guide card that flips to a cobalt-night map of Northern Portugal ("de Coimbra para
- * cima") carrying all 224 verified spots as a constellation. Pure React + SVG + CSS; the flip
- * and pin motion live in `global.css` (`.tc-*`) and collapse to an instant switch under reduced
- * motion.
+ * cima") carrying all 224 verified spots as a constellation. Both faces fill the stage frame
+ * edge to edge (no card inside the frame); controls sit on a flush hairline strip below. Pure
+ * React + SVG + CSS; the flip and pin motion live in `global.css` (`.tc-*`) and collapse to an
+ * instant switch under reduced motion.
  */
 
 export type TascaCity =
@@ -154,9 +155,8 @@ export const CONSTELLATION_PATH = TASCAS_CONSTELLATION.map(([lat, lon]) => {
 
 const pad = (n: number): string => String(n).padStart(2, '0');
 
-/* Card ink and gold. Gold is decorative only (it fails contrast as text on paper). */
+/* Gold is decorative only (it fails contrast as text on paper). */
 const GOLD = '#F5C518';
-const CITY_TINT = '#E2E7F8';
 
 /* The map face is always cobalt night: paper never touches obsidian, and night never sits on
    paper without a card edge between them. */
@@ -418,35 +418,26 @@ export default function TascasCardModel(): ReactElement {
 
   return (
     <>
-      <div className="flex items-center justify-between gap-3">
-        <p className="eyebrow text-p-muted">Working model · Guide card</p>
-        <p className="font-data text-xs text-p-muted">
-          <span className="sr-only">Spot </span>
-          <span data-testid="tasca-counter">{`${pad(index + 1)} / ${pad(count)}`}</span>
-        </p>
-      </div>
+      <p className="sr-only">Working model · Guide card</p>
 
       <div id={sceneId} className="tc-scene @container flex-1">
-        <div className="tc-card min-h-[19rem]" data-flipped={isMap || undefined}>
-          {/* Front: the guide card, on lamp-lit paper */}
+        <div className="tc-card min-h-[21rem]" data-flipped={isMap || undefined}>
+          {/* Front: the guide card, lamp-lit paper filling the frame edge to edge */}
           <article
             ref={frontRef}
             tabIndex={-1}
-            className="tc-face tc-front flex flex-col gap-4 px-5 pt-7 pb-5 sm:px-6 sm:pt-8"
+            className="tc-face tc-front flex flex-col gap-4 px-5 pt-6 pb-5 sm:px-7 sm:pt-7"
             inert={isMap}
             aria-hidden={isMap || undefined}
             aria-label={`${spot.name}, ${spot.city}`}
           >
-            <div className="flex items-center justify-between gap-3">
-              <span
-                className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold text-p-accent"
-                style={{ background: CITY_TINT }}
-              >
+            <div className="flex items-baseline justify-between gap-3">
+              <span className="eyebrow inline-flex items-center gap-2 text-p-accent">
                 <span aria-hidden="true" className="size-1.5 rounded-full bg-p-accent" />
                 {spot.city}
                 <span className="sr-only">, Northern Portugal</span>
               </span>
-              <span className="font-data rounded-lg border border-p-border px-2 py-0.5 text-xs text-p-fg">
+              <span className="font-data text-sm text-p-fg">
                 <span className="sr-only">Price per person </span>
                 {spot.price}
               </span>
@@ -454,7 +445,7 @@ export default function TascasCardModel(): ReactElement {
 
             <p
               lang="pt-PT"
-              className="text-[clamp(1.5rem,1.25rem+1vw,1.75rem)] leading-[1.08] font-[650] tracking-[-0.03em] text-p-fg"
+              className="text-[clamp(1.5rem,1.25rem+1vw,1.875rem)] leading-[1.06] font-[650] tracking-[-0.03em] text-p-fg"
             >
               {spot.name}
             </p>
@@ -466,38 +457,38 @@ export default function TascasCardModel(): ReactElement {
 
             <blockquote
               lang="pt-PT"
-              className="my-auto border-l-2 py-0.5 pl-4 text-[1.0625rem] leading-snug font-[450] text-[#2a2e35] sm:text-[1.125rem]"
+              className="my-auto max-w-[44ch] border-l-2 py-0.5 pl-4 text-[1.0625rem] leading-snug font-[450] text-[#2a2e35] sm:text-[1.125rem]"
               style={{ borderColor: GOLD }}
             >
               {spot.note}
             </blockquote>
 
-            <ul className="flex flex-wrap items-center gap-2 border-t border-p-border pt-3 text-xs">
-              <li className="font-data text-p-muted">
+            <ul className="font-data flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-p-border pt-3 text-xs text-p-muted">
+              <li>
                 Closed <span className="text-p-fg">{spot.closed}</span>
               </li>
               {spot.cashOnly && (
-                <li className="font-data rounded-md border border-p-fg px-1.5 py-0.5 font-medium text-p-fg">
+                <li className="font-medium text-p-fg before:mr-3 before:font-normal before:text-p-muted before:content-['·']">
                   Cash only
                 </li>
               )}
             </ul>
           </article>
 
-          {/* Back: the cobalt-night map */}
+          {/* Back: the cobalt-night map, filling the frame edge to edge */}
           <div
             ref={backRef}
             tabIndex={-1}
             role="group"
             aria-label={`Map for ${spot.name}`}
-            className="tc-face tc-back grid content-start gap-4 p-3 @sm:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] @sm:items-center"
+            className="tc-face tc-back grid content-start @sm:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] @sm:content-stretch @sm:items-end"
             inert={!isMap}
             aria-hidden={!isMap || undefined}
           >
-            <div className="mx-auto w-full max-w-[16rem] overflow-hidden rounded-xl border border-p-border @sm:max-w-none">
+            <div className="mx-auto w-full max-w-[17rem] @sm:max-w-none">
               <NorthMap spot={spot} pinKey={`${spot.id}-${mapVisits}`} />
             </div>
-            <div className="flex flex-col gap-2 px-1 pb-1">
+            <div className="flex flex-col gap-2 px-5 pt-3 pb-5 @sm:pt-5">
               <p className="eyebrow hidden text-p-muted @sm:block">Address</p>
               <p
                 lang="pt-PT"
@@ -524,12 +515,12 @@ export default function TascasCardModel(): ReactElement {
         </div>
       </div>
 
-      <div className="mx-auto grid w-full max-w-[440px] grid-cols-2 gap-2.5">
+      <div className="flex items-center gap-2 border-t border-p-border px-3 py-2.5 sm:px-4">
         <button
           type="button"
           aria-controls={sceneId}
           onClick={toggleView}
-          className="btn btn-ghost w-full"
+          className="btn btn-ghost min-h-10 px-3.5 text-[0.875rem]"
         >
           {isMap ? (
             <RotateCcw aria-hidden="true" className="size-4" strokeWidth={2} />
@@ -538,17 +529,25 @@ export default function TascasCardModel(): ReactElement {
           )}
           {isMap ? 'Back to card' : 'See on map'}
         </button>
-        <button type="button" onClick={next} className="btn btn-ghost w-full">
+        <button
+          type="button"
+          onClick={next}
+          className="btn btn-ghost min-h-10 px-3.5 text-[0.875rem]"
+        >
           Next tasca
           <ArrowRight aria-hidden="true" className="icon-move size-4" strokeWidth={2} />
         </button>
+        <p className="font-data ml-auto pl-2 text-xs whitespace-nowrap text-p-muted">
+          <span className="sr-only">Spot </span>
+          <span data-testid="tasca-counter">{`${pad(index + 1)} / ${pad(count)}`}</span>
+        </p>
       </div>
 
       <p className="sr-only" aria-live="polite" aria-atomic="true" data-testid="tasca-announcer">
         {announcement}
       </p>
 
-      <figcaption className="text-center text-[0.8125rem] leading-relaxed text-balance text-p-muted">
+      <figcaption className="border-t border-p-border px-4 py-3 text-xs leading-relaxed text-p-muted">
         {count} of {TOTAL_VERIFIED_SPOTS} verified spots.{' '}
         <a
           href="https://tascasguide.github.io/"

@@ -18,9 +18,9 @@ const MODELS: Record<ModelId, ComponentType> = {
  * Mount point for a project's interactive Working Model.
  *
  * Rendered to static HTML at build time (fully readable without JS), then hydrated with
- * `client:visible` so the island's JS only loads once the stage scrolls into view. The stage
- * paints the backdrop; the figure keeps a reserved minimum height so hydration never shifts
- * layout.
+ * `client:visible` so the island's JS only loads once the stage scrolls into view. The model
+ * fills its stage frame edge to edge, structured by hairlines only; the figure keeps a reserved
+ * minimum height so hydration never shifts layout.
  */
 export default function ModelSlot({ projectModelId, title }: ModelSlotProps): ReactElement {
   const Model = MODELS[projectModelId];
@@ -29,7 +29,7 @@ export default function ModelSlot({ projectModelId, title }: ModelSlotProps): Re
     <figure
       data-model-slot={projectModelId}
       aria-label={`${title} working model`}
-      className="relative flex h-full min-h-[360px] flex-col gap-5 p-5 sm:p-7"
+      className="relative flex h-full min-h-[360px] flex-col"
     >
       <Model />
     </figure>

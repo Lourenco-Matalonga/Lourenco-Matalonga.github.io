@@ -23,10 +23,14 @@ const columns =
 
 <div data-catalogue>
   {showFilters && (
-    <div class="mb-6 flex flex-wrap items-center gap-2" role="group" aria-label="Filter by status">
+    <div
+      class="mb-6 flex flex-wrap items-center gap-x-5 gap-y-1"
+      role="group"
+      aria-label="Filter by status"
+    >
       <button
         type="button"
-        class="eyebrow min-h-11 rounded-xl border border-host-rule bg-host-chip px-3.5 text-host-muted transition-colors duration-150 hover:text-host-fg aria-pressed:border-host-fg aria-pressed:bg-host-fg aria-pressed:text-host-bg"
+        class="eyebrow min-h-11 border-b-2 border-transparent px-1 text-host-subtle transition-colors duration-150 hover:text-host-fg aria-pressed:border-host-fg aria-pressed:text-host-fg"
         data-filter="all"
         aria-pressed="true"
       >
@@ -35,7 +39,7 @@ const columns =
       {presentStatuses.map((status) => (
         <button
           type="button"
-          class="eyebrow min-h-11 rounded-xl border border-host-rule bg-host-chip px-3.5 text-host-muted transition-colors duration-150 hover:text-host-fg aria-pressed:border-host-fg aria-pressed:bg-host-fg aria-pressed:text-host-bg"
+          class="eyebrow min-h-11 border-b-2 border-transparent px-1 text-host-subtle transition-colors duration-150 hover:text-host-fg aria-pressed:border-host-fg aria-pressed:text-host-fg"
           data-filter={status}
           aria-pressed="false"
         >

@@ -234,4 +234,14 @@ describe('TascasCardModel', () => {
     expect(link.getAttribute('target')).toBe('_blank');
     expect(link.getAttribute('rel')).toBe('noopener noreferrer');
   });
+
+  it('stays one flat surface: hairline zones, never a rounded card inside the frame', () => {
+    const { container } = render(<TascasCardModel />);
+    expect(
+      container.querySelector(
+        '[class*="rounded-lg"], [class*="rounded-xl"], [class*="rounded-2xl"]',
+      ),
+    ).toBeNull();
+    expect(container.querySelector('[class*="shadow-"]')).toBeNull();
+  });
 });

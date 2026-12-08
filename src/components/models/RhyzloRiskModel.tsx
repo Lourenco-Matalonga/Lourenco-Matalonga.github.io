@@ -18,7 +18,8 @@ import {
  * caution, 61–100 high) and the on-chain signals behind the score.
  * Pure React + SVG + CSS; the arc's motion lives in `global.css` (`.rz-*`), and the score numeral
  * counts in step with it via requestAnimationFrame. The panel's `--rz-tone` is a registered
- * `<color>` property, so switching profiles tints the instrument well smoothly.
+ * `<color>` property, so switching profiles tints the instrument well smoothly. The model is one
+ * flat instrument: tabs, gauge and signals are zones divided by hairlines, never nested boxes.
  */
 
 export type RiskTone = 'safe' | 'warn' | 'danger';
@@ -173,16 +174,8 @@ function motionAllowed(): boolean {
 function Glyph({ tone }: { tone: RiskTone }): ReactElement {
   const { color, Icon } = TONE[tone];
   return (
-    <span
-      aria-hidden="true"
-      className="inline-flex size-5 shrink-0 items-center justify-center rounded-md"
-      style={{
-        color,
-        background: `color-mix(in oklab, ${color} 14%, transparent)`,
-        boxShadow: `inset 0 0 0 1px color-mix(in oklab, ${color} 30%, transparent)`,
-      }}
-    >
-      <Icon className="size-3" strokeWidth={2.5} />
+    <span aria-hidden="true" className="inline-flex size-4 shrink-0 items-center justify-center">
+      <Icon className="size-3.5" strokeWidth={2.5} style={{ color }} />
     </span>
   );
 }
@@ -308,12 +301,12 @@ export default function RhyzloRiskModel(): ReactElement {
 
   return (
     <>
-      <p className="eyebrow text-p-muted">Working model · Risk engine</p>
+      <p className="sr-only">Working model · Risk engine</p>
 
       <div
         role="tablist"
         aria-label="Sample token profiles"
-        className="grid grid-cols-3 gap-1 rounded-xl border border-p-border bg-[color-mix(in_oklab,var(--p-fg)_4%,var(--p-bg))] p-1"
+        className="grid grid-cols-3 divide-x divide-p-border border-b border-p-border"
       >
         {RISK_PROFILES.map((item, i) => {
           const selected = i === active;
@@ -331,7 +324,7 @@ export default function RhyzloRiskModel(): ReactElement {
               tabIndex={selected ? 0 : -1}
               onClick={() => select(i, false)}
               onKeyDown={(event) => onTabKeyDown(event, i)}
-              className={`rz-tab flex min-h-[44px] items-center justify-center gap-2 rounded-[9px] px-2 py-2 text-center text-[0.8125rem] leading-tight font-medium transition-colors duration-150 ${
+              className={`rz-tab relative flex min-h-[44px] items-center justify-center gap-2 px-2 py-3 text-center text-[0.8125rem] leading-tight font-medium transition-colors duration-150 focus-visible:outline-offset-[-2px] ${
                 selected ? 'text-p-fg' : 'text-p-muted hover:text-p-fg'
               }`}
               data-selected={selected || undefined}
@@ -357,163 +350,162 @@ export default function RhyzloRiskModel(): ReactElement {
         role="tabpanel"
         aria-labelledby={tabId(active)}
         tabIndex={0}
-        className="rz-panel flex flex-1 flex-col gap-4 overflow-hidden rounded-2xl border border-p-border bg-p-surface p-4 shadow-[inset_0_1px_0_color-mix(in_oklab,var(--p-fg)_7%,transparent)] sm:p-5"
+        className="rz-panel flex flex-1 flex-col focus-visible:outline-offset-[-2px]"
         style={{ '--rz-tone': tone.color } as CSSProperties}
       >
-        <div className="font-data flex items-center justify-between gap-3 text-[0.6875rem] text-p-muted">
-          <span>{profile.tokenLabel}</span>
-          <span className="whitespace-nowrap">
-            <span className="sr-only">Issuer </span>
-            <span aria-hidden="true">issuer </span>
-            {profile.issuerHint}
-          </span>
-        </div>
+        <div className="rz-well flex flex-col gap-3 px-4 pt-4 pb-6 sm:px-5">
+          <div className="font-data flex items-center justify-between gap-3 text-[0.6875rem] text-p-muted">
+            <span>{profile.tokenLabel}</span>
+            <span className="whitespace-nowrap">
+              <span className="sr-only">Issuer </span>
+              <span aria-hidden="true">issuer </span>
+              {profile.issuerHint}
+            </span>
+          </div>
 
-        <div className="rz-well relative mx-auto w-full max-w-[19rem] rounded-xl">
-          <svg
-            ref={gaugeRef}
-            viewBox="0 0 260 142"
-            className="rz-gauge block h-auto w-full overflow-visible"
-            style={gaugeStyle}
-            aria-hidden="true"
-            focusable="false"
-          >
-            <path
-              d={TRACK}
-              fill="none"
-              stroke="color-mix(in oklab, var(--p-fg) 8%, var(--p-surface))"
-              strokeWidth="12"
-              strokeLinecap="round"
-            />
-            {BANDS.map((band) => (
-              <path
-                key={band.color}
-                d={band.d}
-                fill="none"
-                stroke={band.color}
-                strokeWidth="2"
-                strokeLinecap="round"
-                opacity="0.85"
-              />
-            ))}
-            <path
-              className="rz-arc"
-              d={TRACK}
-              pathLength={100}
-              fill="none"
-              strokeWidth="12"
-              strokeLinecap="round"
-              strokeDasharray="100 100"
-            />
-            {TICKS.map((t) => (
-              <line
-                key={t.pct}
-                x1={t.x1}
-                y1={t.y1}
-                x2={t.x2}
-                y2={t.y2}
-                stroke={t.major ? 'var(--p-fg)' : 'var(--p-muted)'}
-                strokeWidth={t.major ? 1.5 : 0.75}
-                strokeLinecap="round"
-                opacity={t.major ? 0.85 : 0.5}
-              />
-            ))}
-            <g className="rz-index">
-              <circle
-                cx={INDEX_X}
-                cy={INDEX_Y}
-                r="7.5"
-                fill="var(--p-fg)"
-                stroke="var(--p-surface)"
-                strokeWidth="3"
-              />
-            </g>
-            {TICK_LABELS.map((label) => (
-              <text
-                key={label.pct}
-                x={label.x}
-                y={label.y}
-                textAnchor="middle"
-                className="font-data"
-                fill="var(--p-muted)"
-                fontSize="9"
-              >
-                {label.pct}
-              </text>
-            ))}
-          </svg>
-
-          <div className="absolute inset-x-0 bottom-[2%] flex flex-col items-center gap-2">
-            {/* The digits sit exactly on the gauge's vertical axis; `/100` hangs off their right
-                edge without pulling them off-centre. */}
-            <p className="relative leading-none" data-testid="risk-score">
-              <span className="block text-[2.75rem] font-semibold tracking-[-0.04em] text-p-fg tabular-nums">
-                {shownScore}
-              </span>
-              <span className="font-data absolute bottom-1 left-full ml-1 text-sm text-p-muted">
-                /100
-              </span>
-            </p>
-            <p
-              className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold"
-              style={{
-                color: tone.color,
-                background: `color-mix(in oklab, ${tone.color} 12%, transparent)`,
-                boxShadow: `inset 0 0 0 1px color-mix(in oklab, ${tone.color} 35%, transparent)`,
-              }}
+          <div className="relative mx-auto w-full max-w-[19rem]">
+            <svg
+              ref={gaugeRef}
+              viewBox="0 0 260 142"
+              className="rz-gauge block h-auto w-full overflow-visible"
+              style={gaugeStyle}
+              aria-hidden="true"
+              focusable="false"
             >
-              <ToneIcon aria-hidden="true" className="size-3.5" strokeWidth={2.5} />
-              {profile.level}
-            </p>
+              <path
+                d={TRACK}
+                fill="none"
+                stroke="color-mix(in oklab, var(--p-fg) 8%, var(--p-bg))"
+                strokeWidth="12"
+                strokeLinecap="round"
+              />
+              {BANDS.map((band) => (
+                <path
+                  key={band.color}
+                  d={band.d}
+                  fill="none"
+                  stroke={band.color}
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  opacity="0.85"
+                />
+              ))}
+              <path
+                className="rz-arc"
+                d={TRACK}
+                pathLength={100}
+                fill="none"
+                strokeWidth="12"
+                strokeLinecap="round"
+                strokeDasharray="100 100"
+              />
+              {TICKS.map((t) => (
+                <line
+                  key={t.pct}
+                  x1={t.x1}
+                  y1={t.y1}
+                  x2={t.x2}
+                  y2={t.y2}
+                  stroke={t.major ? 'var(--p-fg)' : 'var(--p-muted)'}
+                  strokeWidth={t.major ? 1.5 : 0.75}
+                  strokeLinecap="round"
+                  opacity={t.major ? 0.85 : 0.5}
+                />
+              ))}
+              <g className="rz-index">
+                <circle
+                  cx={INDEX_X}
+                  cy={INDEX_Y}
+                  r="7.5"
+                  fill="var(--p-fg)"
+                  stroke="var(--p-bg)"
+                  strokeWidth="3"
+                />
+              </g>
+              {TICK_LABELS.map((label) => (
+                <text
+                  key={label.pct}
+                  x={label.x}
+                  y={label.y}
+                  textAnchor="middle"
+                  className="font-data"
+                  fill="var(--p-muted)"
+                  fontSize="9"
+                >
+                  {label.pct}
+                </text>
+              ))}
+            </svg>
+
+            <div className="absolute inset-x-0 bottom-[2%] flex flex-col items-center gap-2">
+              {/* The digits sit exactly on the gauge's vertical axis; `/100` hangs off their right
+                  edge without pulling them off-centre. */}
+              <p className="relative leading-none" data-testid="risk-score">
+                <span className="block text-[2.75rem] font-semibold tracking-[-0.04em] text-p-fg tabular-nums">
+                  {shownScore}
+                </span>
+                <span className="font-data absolute bottom-1 left-full ml-1 text-sm text-p-muted">
+                  /100
+                </span>
+              </p>
+              <p
+                className="inline-flex items-center gap-1.5 text-xs font-semibold"
+                style={{ color: tone.color }}
+              >
+                <ToneIcon aria-hidden="true" className="size-3.5" strokeWidth={2.5} />
+                {profile.level}
+              </p>
+            </div>
           </div>
         </div>
 
-        <div className="overflow-hidden rounded-xl border border-p-border bg-p-bg">
-          <ul aria-label="On-chain signals">
-            {profile.checks.map((check, i) => {
-              const status = STATUS[check.status];
-              return (
-                <li
-                  key={check.name}
-                  className="rz-signal flex min-h-10 items-center gap-3 border-b border-p-border bg-p-bg px-3 py-2 text-[0.8125rem]"
-                  style={{ '--i': i } as CSSProperties}
-                >
-                  <Glyph tone={status.tone} />
-                  <span className="sr-only">{status.label}: </span>
-                  <span className="min-w-0 flex-1 text-p-fg">{check.name}</span>
-                  <span className="font-data text-right text-xs whitespace-nowrap text-p-muted">
-                    {check.detail}
-                  </span>
-                </li>
-              );
-            })}
-          </ul>
-          <a
-            href="https://rhyzlo.com/report"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="rz-signal group flex min-h-[44px] items-center justify-between gap-3 bg-p-bg px-3 py-2 text-[0.8125rem] font-medium text-p-accent hover:bg-[color-mix(in_oklab,var(--p-accent)_8%,var(--p-bg))]"
-            style={{ '--i': profile.checks.length } as CSSProperties}
-          >
-            <span>
-              <span className="font-data">+{MORE_CHECKS}</span> more on-chain checks in the full
-              report
-            </span>
-            <ArrowUpRight
-              aria-hidden="true"
-              className="size-4 shrink-0 transition-transform duration-200 group-hover:translate-x-px group-hover:-translate-y-px"
-              strokeWidth={2}
-            />
-            <span className="sr-only"> (opens in a new tab)</span>
-          </a>
-        </div>
+        <ul
+          aria-label="On-chain signals"
+          className="divide-y divide-p-border border-t border-p-border"
+        >
+          {profile.checks.map((check, i) => {
+            const status = STATUS[check.status];
+            return (
+              <li
+                key={check.name}
+                className="rz-signal flex min-h-10 items-center gap-3 px-4 py-2 text-[0.8125rem] sm:px-5"
+                style={{ '--i': i } as CSSProperties}
+              >
+                <Glyph tone={status.tone} />
+                <span className="sr-only">{status.label}: </span>
+                <span className="min-w-0 flex-1 text-p-fg">{check.name}</span>
+                <span className="font-data text-right text-xs whitespace-nowrap text-p-muted">
+                  {check.detail}
+                </span>
+              </li>
+            );
+          })}
+        </ul>
+        <a
+          href="https://rhyzlo.com/report"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="rz-signal group flex min-h-[44px] items-center justify-between gap-3 border-t border-p-border px-4 py-2 text-[0.8125rem] font-medium text-p-accent hover:bg-[color-mix(in_oklab,var(--p-accent)_6%,transparent)] focus-visible:outline-offset-[-2px] sm:px-5"
+          style={{ '--i': profile.checks.length } as CSSProperties}
+        >
+          <span>
+            <span className="font-data">+{MORE_CHECKS}</span> more on-chain checks in the full
+            report
+          </span>
+          <ArrowUpRight
+            aria-hidden="true"
+            className="size-4 shrink-0 transition-transform duration-200 group-hover:translate-x-px group-hover:-translate-y-px"
+            strokeWidth={2}
+          />
+          <span className="sr-only"> (opens in a new tab)</span>
+        </a>
 
         <p className="sr-only" aria-live="polite" aria-atomic="true">
           {`${profile.name} sample: risk score ${profile.score} out of 100, ${profile.level}.`}
         </p>
       </div>
 
-      <figcaption className="text-[0.8125rem] leading-relaxed text-p-muted">
+      <figcaption className="border-t border-p-border px-4 py-3 text-xs leading-relaxed text-p-muted sm:px-5">
         Illustrative samples, not real tokens. Bands follow Rhyzlo’s real thresholds:{' '}
         <span className="font-data whitespace-nowrap">0–30</span> low,{' '}
         <span className="font-data whitespace-nowrap">31–60</span> caution,{' '}
