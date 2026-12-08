@@ -9,32 +9,27 @@ export interface ModelSlotProps {
   title: string;
 }
 
-interface ModelEntry {
-  Model: ComponentType;
-  /** Extra classes for the figure (e.g. TascasGuide's white card sits on warm paper). */
-  surface: string;
-}
-
-const MODELS: Record<ModelId, ModelEntry> = {
-  rhyzlo: { Model: RhyzloRiskModel, surface: '' },
-  tascasguide: { Model: TascasCardModel, surface: 'bg-p-bg' },
+const MODELS: Record<ModelId, ComponentType> = {
+  rhyzlo: RhyzloRiskModel,
+  tascasguide: TascasCardModel,
 };
 
 /**
  * Mount point for a project's interactive Working Model.
  *
  * Rendered to static HTML at build time (fully readable without JS), then hydrated with
- * `client:visible` so the island's JS only loads once the plate scrolls into view. The outer box
- * keeps a reserved minimum height so hydration never shifts layout.
+ * `client:visible` so the island's JS only loads once the stage scrolls into view. The stage
+ * paints the backdrop; the figure keeps a reserved minimum height so hydration never shifts
+ * layout.
  */
 export default function ModelSlot({ projectModelId, title }: ModelSlotProps): ReactElement {
-  const { Model, surface } = MODELS[projectModelId];
+  const Model = MODELS[projectModelId];
 
   return (
     <figure
       data-model-slot={projectModelId}
       aria-label={`${title} working model`}
-      className={`relative flex h-full min-h-[360px] flex-col gap-5 p-6 sm:p-8 ${surface}`.trim()}
+      className="relative flex h-full min-h-[360px] flex-col gap-5 p-5 sm:p-7"
     >
       <Model />
     </figure>

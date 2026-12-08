@@ -25,7 +25,7 @@ const onFront = (container: HTMLElement): ReturnType<typeof within> =>
 const EXPECTED_SPOTS = [
   ['Adega Rio Douro (Casa Piedade)', 'Porto'],
   ['O Abel', 'Bragança'],
-  ['Casa Primavera — Taberna Soares', 'Viana do Castelo'],
+  ['Casa Primavera – Taberna Soares', 'Viana do Castelo'],
   ['Taberna Trovador', 'Guimarães'],
   ['O Telheiro', 'Aveiro'],
   ['Zé Manel dos Ossos', 'Coimbra'],
@@ -62,6 +62,7 @@ describe('TascasCardModel', () => {
     fireEvent.click(toggle);
     expect(toggle.hasAttribute('aria-pressed')).toBe(false);
     expect(toggle.textContent).toBe('Back to card');
+    expect(toggle.querySelector('svg.lucide')).toBeTruthy();
     expect(announcement()).toBe('Showing map for Adega Rio Douro (Casa Piedade).');
     expect(container.querySelector('.tc-card')?.hasAttribute('data-flipped')).toBe(true);
 
@@ -82,7 +83,8 @@ describe('TascasCardModel', () => {
       'https://www.google.com/maps/search/?api=1&query=41.14812,-8.64935',
     );
     expect(maps.getAttribute('rel')).toBe('noopener noreferrer');
-    expect(maps.className).toContain('btn-secondary');
+    expect(maps.className).toContain('btn-ghost');
+    expect(maps.querySelector('svg.lucide-arrow-up-right')).toBeTruthy();
 
     fireEvent.click(toggle);
     expect(toggle.textContent).toBe('See on map');
@@ -108,13 +110,26 @@ describe('TascasCardModel', () => {
     expect(document.activeElement).toBe(front);
   });
 
-  it('keeps the in-card controls secondary to the plate’s primary CTA', () => {
-    render(<TascasCardModel />);
+  it('keeps the in-card controls secondary to the showcase’s primary CTA', () => {
+    const { container } = render(<TascasCardModel />);
     for (const name of [/See on map/, /Next tasca/]) {
       const button = screen.getByRole('button', { name });
-      expect(button.className).toContain('btn-secondary');
+      expect(button.className).toContain('btn-ghost');
       expect(button.className).not.toContain('btn-primary');
+      expect(button.className).not.toContain('btn-brand');
     }
+    // No Unicode check, cross or arrow glyphs (U+2713, U+2715, U+2197, U+2192, U+2190).
+    expect(container.textContent).not.toMatch(/[\u2713\u2715\u2197\u2192\u2190]/u);
+  });
+
+  it('never slants the quote or any label: upright Geist only', () => {
+    const { container } = render(<TascasCardModel />);
+    // No slant utility classes, no inline font-style and no <i>/<em> anywhere on the card.
+    expect(
+      container.querySelector('[class*="ital"], [font-style], [style*="font-style"]'),
+    ).toBeNull();
+    expect(container.querySelector('i, em')).toBeNull();
+    expect(container.querySelector('blockquote')?.className).toContain('font-[450]');
   });
 
   it('cycles through six real spots across the North and wraps back to 01 / 06', () => {
@@ -163,21 +178,28 @@ describe('TascasCardModel', () => {
     );
   });
 
-  it('plots all 222 real coordinates as a constellation, plus town labels, N arrow and scale', () => {
+  it('plots all 224 real coordinates as a glowing constellation, plus labels, N arrow and scale', () => {
     const { container } = render(<TascasCardModel />);
+    expect(TOTAL_VERIFIED_SPOTS).toBe(224);
     expect(TASCAS_CONSTELLATION).toHaveLength(TOTAL_VERIFIED_SPOTS);
 
     const dots = container.querySelector('[data-testid="tasca-constellation"]');
-    expect(dots?.getAttribute('data-count')).toBe('222');
-    expect(dots?.getAttribute('stroke')).toBe('#1D3BB3');
-    expect(CONSTELLATION_PATH.match(/M/g)).toHaveLength(222);
+    expect(dots?.getAttribute('data-count')).toBe('224');
+    expect(dots?.getAttribute('stroke')).toBe('#C9D6FF');
+    // A cobalt halo path sits under the bright core.
+    expect(dots?.parentElement?.querySelectorAll('path')).toHaveLength(2);
+    expect(dots?.parentElement?.classList.contains('tc-dots')).toBe(true);
+    expect(CONSTELLATION_PATH.match(/M/g)).toHaveLength(224);
 
     const map = container.querySelector('svg[role="img"]');
     const labels = [...(map?.querySelectorAll('text') ?? [])].map((t) => t.textContent);
     expect(labels).toEqual(
       expect.arrayContaining(['Viana', 'Porto', 'Bragança', 'Coimbra', 'N', '50 km']),
     );
-    expect(map?.getAttribute('aria-label')).toContain('all 222 verified tascas');
+    expect(map?.getAttribute('aria-label')).toContain('all 224 verified tascas');
+    // The gold pin drop with a night centre.
+    const pin = map?.querySelector('.tc-pin path');
+    expect(pin?.getAttribute('fill')).toBe('#F5C518');
   });
 
   it('projects every real coordinate inside the map frame, and every spot onto the constellation', () => {
@@ -204,8 +226,10 @@ describe('TascasCardModel', () => {
 
   it('links to the full guide safely', () => {
     render(<TascasCardModel />);
-    expect(screen.getByText(/6 of 222 verified spots/)).toBeTruthy();
-    const link = screen.getByRole('link', { name: /Explore full map on tascasguide\.github\.io/ });
+    expect(screen.getByText(/6 of 224 verified spots/)).toBeTruthy();
+    const link = screen.getByRole('link', {
+      name: /Explore the full map on tascasguide\.github\.io/,
+    });
     expect(link.getAttribute('href')).toBe('https://tascasguide.github.io/');
     expect(link.getAttribute('target')).toBe('_blank');
     expect(link.getAttribute('rel')).toBe('noopener noreferrer');

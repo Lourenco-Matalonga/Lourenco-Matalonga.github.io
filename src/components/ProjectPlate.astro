@@ -1,11 +1,17 @@
 ---
 import type { CollectionEntry } from 'astro:content';
-import { formatPlateNumber, getPrimaryAction, storyHref, themeToCssVars } from '../lib/projects';
-import AzulejoFrieze from './AzulejoFrieze.astro';
-import ModelSlot from './models/ModelSlot';
+import { ArrowRight, ArrowUpRight, Check } from 'lucide-react';
+import { getPrimaryAction, storyHref, themeToCssVars } from '../lib/projects';
+import GitHubMark from './GitHubMark.astro';
 import PrimaryActionLink from './PrimaryActionLink.astro';
+import ProjectGlyph from './ProjectGlyph.astro';
+import ProjectStage from './ProjectStage.astro';
 import StatusBadge from './StatusBadge.astro';
 
+/**
+ * Home page showcase: a host-neutral info column beside the project's stage. Odd-indexed
+ * projects swap sides on desktop while the DOM order (info, then stage) stays the same.
+ */
 interface Props {
   project: CollectionEntry<'projects'>;
   index: number;
@@ -13,107 +19,89 @@ interface Props {
 
 const { project, index } = Astro.props;
 const { data, id } = project;
-const { theme } = data;
 const primary = getPrimaryAction(project);
-const titleId = `plate-title-${id}`;
-const plateNo = formatPlateNumber(index);
+const titleId = `showcase-title-${id}`;
+const flip = index % 2 === 1;
 ---
 
 <article
   id={id}
-  class="plate relative overflow-hidden"
-  style={themeToCssVars(theme)}
-  data-scheme={theme.scheme}
-  data-model={data.modelId}
-  data-project-accent={theme.accent}
+  class="showcase project-scope"
+  style={themeToCssVars(data.theme)}
   aria-labelledby={titleId}
-  transition:name={`plate-${id}`}
+  data-spotlight
 >
-  {theme.texture === 'azulejo' ? (
-    <AzulejoFrieze id={id} class="border-b border-p-border" />
-  ) : (
-    <div class="plate-signature" aria-hidden="true" />
-  )}
-
-  <div class="grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1.08fr)]">
-    <div
-      class:list={['flex flex-col gap-7 p-6 sm:p-10', theme.scheme === 'light' && 'bg-p-surface']}
-    >
-      <div class="flex items-center justify-between gap-4">
-        <span class="font-data text-xs text-p-muted">
-          <span class="sr-only">Project </span>
-          {plateNo}
-        </span>
-        <StatusBadge status={data.status} year={data.year} class="text-p-fg" />
+  <div
+    class:list={[
+      'grid gap-2',
+      flip
+        ? 'lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]'
+        : 'lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]',
+    ]}
+  >
+    <div class:list={['flex flex-col p-6 sm:p-9', flip && 'lg:order-2']}>
+      <div class="flex items-center gap-3">
+        <ProjectGlyph modelId={data.modelId} title={data.title} />
+        <StatusBadge status={data.status} year={data.year} />
       </div>
 
-      <header>
-        {data.subtitle && <p class="eyebrow text-p-muted">{data.subtitle}</p>}
+      <header class="mt-8">
+        {data.subtitle && <p class="eyebrow text-p-ink">{data.subtitle}</p>}
         <h3
           id={titleId}
-          class="font-display mt-2 text-[clamp(2.5rem,1.8rem+3vw,4rem)] leading-[0.95] font-medium tracking-[-0.025em]"
+          class="mt-3 text-[clamp(2.25rem,1.5rem+2.6vw,3.5rem)] leading-[0.98] font-[650] tracking-[-0.04em]"
           transition:name={`title-${id}`}
         >
           {data.title}
         </h3>
-        <p class="mt-5 max-w-[46ch] text-lg leading-relaxed text-p-fg/90">{data.oneLiner}</p>
+        <p class="mt-4 max-w-[42ch] text-[1.0625rem] leading-relaxed text-host-muted">
+          {data.oneLiner}
+        </p>
       </header>
 
-      <div class="flex flex-wrap gap-3">
-        {primary.external && <PrimaryActionLink action={primary} />}
-        <a class="btn btn-secondary" href={storyHref(project)}>
-          Read the story<span class="sr-only"> of {data.title}</span>
-          <span class="btn-glyph btn-glyph-move" aria-hidden="true">
-            →
-          </span>
-        </a>
-      </div>
-
-      {data.metrics.length > 0 && (
-        <dl class="grid grid-cols-3 border-t border-l border-p-border">
-          {data.metrics.map((metric) => (
-            <div class="flex flex-col-reverse justify-end gap-1 border-r border-b border-p-border px-3 py-3 sm:px-4">
-              <dt class="eyebrow metric-label text-p-muted">{metric.label}</dt>
-              <dd class="font-data text-xl leading-tight font-medium whitespace-nowrap sm:text-2xl">
-                {metric.value}
-              </dd>
-            </div>
-          ))}
-        </dl>
-      )}
-
-      <div class="mt-auto flex flex-col gap-3 text-sm">
-        <p class="text-p-muted">
-          <span class="text-p-fg">{data.role}</span>
-          <span aria-hidden="true"> · </span>
-          <span class="font-data">{data.year}</span>
-        </p>
-        <ul class="flex flex-wrap gap-1.5" aria-label="Stack">
-          {data.stack.map((item) => (
-            <li class="font-data border border-p-border px-2 py-0.5 text-xs text-p-muted">
+      {data.highlights.length > 0 && (
+        <ul class="mt-6 grid gap-2.5" aria-label="Highlights">
+          {data.highlights.map((item) => (
+            <li class="flex items-center gap-2.5 text-[0.9375rem] text-host-fg">
+              <Check className="size-4 shrink-0 text-p-ink" aria-hidden="true" strokeWidth={2.25} />
               {item}
             </li>
           ))}
         </ul>
-      </div>
-    </div>
+      )}
 
-    <div
-      class:list={[
-        'relative border-t border-p-border bg-p-surface lg:border-t-0 lg:border-l',
-        theme.texture === 'grid' && 'texture-grid',
-      ]}
-    >
-      {data.modelId ? (
-        <ModelSlot client:visible projectModelId={data.modelId} title={data.title} />
-      ) : (
-        <div
-          class="flex h-full min-h-[280px] items-end justify-between p-6 sm:p-8"
-          aria-hidden="true"
-        >
-          <span class="font-display text-[8rem] leading-none text-p-border">{plateNo}</span>
+      <div class="mt-8 flex flex-wrap gap-2.5">
+        {primary.external && <PrimaryActionLink action={primary} />}
+        <a class="btn btn-ghost" href={storyHref(project)}>
+          Read the story<span class="sr-only"> of {data.title}</span>
+          <ArrowRight className="icon-move size-4" aria-hidden="true" strokeWidth={2} />
+        </a>
+        {data.repoUrl && (
+          <a class="btn btn-ghost" href={data.repoUrl} target="_blank" rel="noopener noreferrer">
+            <GitHubMark class="size-4" />
+            Source<span class="sr-only"> code of {data.title} on GitHub</span>
+            <ArrowUpRight className="icon-up size-4" aria-hidden="true" strokeWidth={2} />
+            <span class="sr-only"> (opens in a new tab)</span>
+          </a>
+        )}
+      </div>
+
+      {data.metrics.length > 0 && (
+        <div class="mt-auto pt-10">
+          <dl class="grid grid-cols-3 gap-4 border-t border-host-rule pt-6">
+            {data.metrics.map((metric) => (
+              <div class="flex flex-col-reverse justify-end gap-2">
+                <dt class="eyebrow metric-label text-[0.65625rem] text-host-subtle">
+                  {metric.label}
+                </dt>
+                <dd class="metric-value text-host-fg">{metric.value}</dd>
+              </div>
+            ))}
+          </dl>
         </div>
       )}
     </div>
+
+    <ProjectStage project={project} class:list={['min-h-[420px]', flip && 'lg:order-1']} />
   </div>
 </article>

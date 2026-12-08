@@ -9,22 +9,31 @@ export interface ContactLink {
 export const site = {
   name: 'Lourenço Matalonga',
   shortName: 'LM',
-  title: 'Lourenço Matalonga — Working Models',
+  title: 'Lourenço Matalonga · Free tools, built in the open',
   description:
-    'Independent builder shipping practical web products end to end—from XRP Ledger trust infrastructure to curated local guides.',
+    'Free, open tools by Lourenço Matalonga: Rhyzlo checks any XRP Ledger token for risk in under two seconds, and TascasGuide maps 224 hand-checked tascas across Northern Portugal.',
   url: 'https://lourenco-matalonga.github.io',
   locale: 'en',
+  /** The source of this site. */
+  repoUrl: 'https://github.com/Lourenco-Matalonga/Lourenco-Matalonga.github.io',
   intro: {
-    eyebrow: 'Independent builder · Portugal',
-    headline: 'Practical web products, built end to end.',
+    eyebrow: 'Open-source builder · Portugal',
+    headline: ['Free tools,', 'built in the open.'],
     subline:
-      'Two live products today: Rhyzlo scores any XRP Ledger token 0–100 in under two seconds. TascasGuide maps 222 hand-verified tascas across Northern Portugal.',
+      "I'm Lourenço. I design, build, and ship useful software, then give it away for free. No paywalls, no accounts. Two tools are live today, with more on the way.",
   },
   email: {
     label: 'Email',
     value: 'lourencosousalopes@gmail.com',
     href: 'mailto:lourencosousalopes@gmail.com',
     external: false,
+  } satisfies ContactLink,
+  ideaHref: 'mailto:lourencosousalopes@gmail.com?subject=Tool%20idea',
+  github: {
+    label: 'GitHub',
+    value: 'Lourenco-Matalonga',
+    href: 'https://github.com/Lourenco-Matalonga',
+    external: true,
   } satisfies ContactLink,
   social: [
     {

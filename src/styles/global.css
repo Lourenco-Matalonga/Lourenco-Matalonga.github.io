@@ -1,87 +1,133 @@
 @import 'tailwindcss';
 
-/* Self-hosted variable fonts. Each stylesheet ships latin + latin-ext subsets via
-   unicode-range, so Portuguese glyphs (ã ç õ é í á ó) render in the real typeface. */
-@import '@fontsource-variable/fraunces/full.css';
-/* True Fraunces italics (pull-quotes, river labels) — never a faux browser slant. */
-@import '@fontsource-variable/fraunces/full-italic.css';
-@import '@fontsource-variable/instrument-sans/index.css';
+/* Self-hosted variable fonts (latin + latin-ext via unicode-range, so Portuguese glyphs such as
+   ã ç õ é render in the real typeface). No slanted styles are loaded on purpose: nothing on this
+   site is slanted. */
+@import '@fontsource-variable/geist/index.css';
 @import '@fontsource-variable/geist-mono/index.css';
 
 @custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
+@custom-variant light (&:where([data-theme='light'], [data-theme='light'] *));
 
 /* ---------------------------------------------------------------------------
-   Host frame tokens — neutral, owns zero brand colour.
+   Host tokens. Dark is the default; light only applies when the visitor picks it.
+   The host owns no brand colour: project colour only ever arrives through
+   `.project-scope` and the low-opacity `--aura` lights.
    --------------------------------------------------------------------------- */
 :root {
-  color-scheme: light;
-  --host-bg: #f6f4ef;
-  --host-surface: #efece5;
-  --host-fg: #16150f;
-  --host-muted: #5e5b52;
-  --host-rule: rgba(22, 21, 15, 0.13);
-  --host-rule-strong: rgba(22, 21, 15, 0.28);
-  --host-focus: #16150f;
-
-  /* Status shapes (supplementary to the text label — never colour alone). */
-  --status-live: #047857;
-  --status-beta: #b45309;
-  --status-progress: currentColor;
-  --status-archive: #78756c;
-
-  /* Set by the accent-bleed script while a project plate is hovered/focused. */
-  --active-accent: var(--host-rule-strong);
-}
-
-:root[data-theme='dark'] {
   color-scheme: dark;
-  --host-bg: #111110;
-  --host-surface: #181816;
-  --host-fg: #f2f0ea;
-  --host-muted: #a3a097;
-  --host-rule: rgba(242, 240, 234, 0.13);
-  --host-rule-strong: rgba(242, 240, 234, 0.3);
-  --host-focus: #f2f0ea;
+  --host-bg: #06070a;
+  --host-surface: #0c0e14;
+  --host-chip: #131620;
+  --host-chip-hover: #1a1e2b;
+  --host-glass: rgba(12, 14, 20, 0.74);
+  --host-fg: #f4f5f8;
+  --host-muted: #a3a9b8;
+  --host-subtle: #7d8394;
+  --host-rule: rgba(255, 255, 255, 0.08);
+  --host-rule-strong: rgba(255, 255, 255, 0.14);
+  --host-focus: #f4f5f8;
+
+  /* A razor 1px specular top edge, and two depths of shadow. */
+  --edge: inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  --shadow-card: 0 1px 0 rgba(0, 0, 0, 0.4), 0 24px 48px -24px rgba(0, 0, 0, 0.8);
+  --shadow-float: 0 16px 40px -12px rgba(0, 0, 0, 0.7);
+  --grid-line: rgba(255, 255, 255, 0.035);
+  --aura-strength: 13%;
+
+  --btn-bg: #f4f5f8;
+  --btn-fg: #06070a;
+
   --status-live: #34d399;
   --status-beta: #fbbf24;
-  --status-archive: #8f8c83;
+  --status-progress: currentColor;
+  --status-archive: #7d8394;
+
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
-/* No-JS fallback: follow the system preference when no explicit theme is set. */
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme]) {
-    color-scheme: dark;
-    --host-bg: #111110;
-    --host-surface: #181816;
-    --host-fg: #f2f0ea;
-    --host-muted: #a3a097;
-    --host-rule: rgba(242, 240, 234, 0.13);
-    --host-rule-strong: rgba(242, 240, 234, 0.3);
-    --host-focus: #f2f0ea;
-    --status-live: #34d399;
-    --status-beta: #fbbf24;
-    --status-archive: #8f8c83;
-  }
+:root[data-theme='light'] {
+  color-scheme: light;
+  --host-bg: #fafafb;
+  --host-surface: #ffffff;
+  --host-chip: #f1f2f5;
+  --host-chip-hover: #e8eaef;
+  --host-glass: rgba(255, 255, 255, 0.8);
+  --host-fg: #0b0d12;
+  --host-muted: #555b69;
+  --host-subtle: #666c7a;
+  --host-rule: rgba(11, 13, 18, 0.09);
+  --host-rule-strong: rgba(11, 13, 18, 0.16);
+  --host-focus: #0b0d12;
+
+  --edge: inset 0 1px 0 #ffffff;
+  --shadow-card: 0 1px 2px rgba(11, 13, 18, 0.05), 0 24px 48px -28px rgba(11, 13, 18, 0.22);
+  --shadow-float: 0 12px 32px -14px rgba(11, 13, 18, 0.2);
+  --grid-line: rgba(11, 13, 18, 0.05);
+  --aura-strength: 10%;
+
+  --btn-bg: #0b0d12;
+  --btn-fg: #ffffff;
+
+  --status-live: #047857;
+  --status-beta: #b45309;
+  --status-archive: #666c7a;
 }
 
 @theme inline {
   --color-host-bg: var(--host-bg);
   --color-host-surface: var(--host-surface);
+  --color-host-chip: var(--host-chip);
   --color-host-fg: var(--host-fg);
   --color-host-muted: var(--host-muted);
+  --color-host-subtle: var(--host-subtle);
   --color-host-rule: var(--host-rule);
+  --color-host-rule-strong: var(--host-rule-strong);
 
   --color-p-bg: var(--p-bg);
   --color-p-surface: var(--p-surface);
   --color-p-fg: var(--p-fg);
   --color-p-muted: var(--p-muted);
   --color-p-accent: var(--p-accent);
+  --color-p-accent-solid: var(--p-accent-solid);
   --color-p-accent-fg: var(--p-accent-fg);
   --color-p-border: var(--p-border);
+  --color-p-ink: var(--p-ink);
 
-  --font-display: 'Fraunces Variable', 'Iowan Old Style', Georgia, serif;
-  --font-sans: 'Instrument Sans Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-sans: 'Geist Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-display: var(--font-sans);
   --font-mono: 'Geist Mono Variable', ui-monospace, 'SFMono-Regular', Menlo, monospace;
+}
+
+/* ---------------------------------------------------------------------------
+   Project scope: one render serves both host themes.
+   Dark host: the project's night palette (`--n-*`).
+   Light host: the product's own native palette (`--native-*`).
+   `--p-ink` is the accent as text on *host* surfaces (the info column).
+   --------------------------------------------------------------------------- */
+.project-scope {
+  --p-bg: var(--n-bg);
+  --p-surface: var(--n-surface);
+  --p-fg: var(--n-fg);
+  --p-muted: var(--n-muted);
+  --p-accent: var(--n-accent);
+  --p-accent-solid: var(--n-accent-solid);
+  --p-accent-fg: var(--n-accent-fg);
+  --p-border: var(--n-border);
+  --p-ink: var(--n-accent);
+}
+:root[data-theme='light'] .project-scope {
+  --p-bg: var(--native-bg);
+  --p-surface: var(--native-surface);
+  --p-fg: var(--native-fg);
+  --p-muted: var(--native-muted);
+  --p-accent: var(--native-accent);
+  --p-accent-solid: var(--native-accent);
+  --p-accent-fg: var(--native-accent-fg);
+  --p-border: var(--native-border);
+  /* Darken the accent toward ink so it clears 5.5:1+ as text on light surfaces. */
+  --p-ink: color-mix(in oklab, var(--native-accent) 60%, #0b0d12);
 }
 
 /* ---------------------------------------------------------------------------
@@ -92,10 +138,17 @@
     background-color: var(--host-bg);
     color: var(--host-fg);
     font-family: var(--font-sans);
+    font-optical-sizing: auto;
     -webkit-text-size-adjust: 100%;
     text-rendering: optimizeLegibility;
     -webkit-font-smoothing: antialiased;
-    scroll-padding-top: 5rem;
+    -moz-osx-font-smoothing: grayscale;
+    scroll-padding-top: 88px;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
   }
 
   body {
@@ -104,26 +157,23 @@
   }
 
   ::selection {
-    background-color: var(--host-fg);
-    color: var(--host-bg);
+    background-color: color-mix(in oklab, var(--host-fg) 22%, transparent);
+    color: var(--host-fg);
   }
 
   :focus-visible {
     outline: 2px solid var(--focus-ring, var(--host-focus));
     outline-offset: 3px;
-    border-radius: 2px;
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
   }
 }
 
 @layer components {
-  .font-display {
-    font-family: var(--font-display);
-    font-optical-sizing: auto;
-    font-variation-settings:
-      'SOFT' 0,
-      'WONK' 0;
-  }
-
   .font-data {
     font-family: var(--font-mono);
     font-variant-numeric: tabular-nums;
@@ -132,111 +182,37 @@
 
   .eyebrow {
     font-family: var(--font-mono);
-    font-size: 0.75rem;
+    font-size: 0.71875rem;
     line-height: 1rem;
+    font-weight: 500;
     letter-spacing: 0.08em;
     text-transform: uppercase;
   }
 
-  /* Hairlines that pick up the hovered project's accent (150ms bleed). */
-  .bleed-rule {
-    border-color: var(--host-rule);
-    transition:
-      border-color 150ms ease,
-      color 150ms ease;
-  }
-  :root[data-accent-active] .bleed-rule {
-    border-color: color-mix(in oklab, var(--active-accent) 55%, var(--host-rule));
-  }
-
-  /* JS-only controls stay hidden until the head script lifts the `no-js` guard. */
-  .no-js .theme-toggle {
-    display: none;
-  }
-
-  /* Launch rail (home hero) -------------------------------------------------- */
-  .launch-rail {
-    border: 1px solid var(--host-rule-strong);
-    background: var(--host-bg);
-  }
-  .launch-row {
-    position: relative;
-    display: grid;
-    grid-template-columns: 1.5rem minmax(0, 1fr);
-    gap: 0.25rem 0.75rem;
-    align-items: start;
-    padding: 1rem 1rem 1rem 1rem;
-    transition: background-color 150ms ease;
-  }
-  .launch-row + .launch-row {
-    border-top: 1px solid var(--host-rule);
-  }
-  .launch-row::before {
-    content: '';
-    position: absolute;
-    inset: -1px auto -1px -1px;
-    width: 3px;
-    background: var(--row-accent);
-    transform: scaleY(0);
-    transform-origin: top;
-    transition: transform 150ms ease;
-  }
-  .launch-row:hover,
-  .launch-row:focus-within {
-    background: color-mix(in oklab, var(--row-accent) 6%, var(--host-bg));
-  }
-  .launch-row:hover::before,
-  .launch-row:focus-within::before {
-    transform: none;
-  }
-  .launch-row > span:first-child {
-    padding-top: 0.4rem;
-  }
-  .launch-link {
-    grid-column: 2;
-    justify-self: start;
+  /* Mono pill chip (hero, footer). */
+  .chip-mono {
     display: inline-flex;
     align-items: center;
     gap: 0.5rem;
-    min-height: 44px;
-    margin-top: 0.5rem;
-    padding: 0.5rem 0.875rem;
-    font-size: 0.875rem;
-    font-weight: 500;
-    color: var(--host-fg);
+    height: 1.75rem;
+    padding-inline: 0.75rem;
+    border-radius: 999px;
     border: 1px solid var(--host-rule-strong);
-    border-radius: 2px;
-    transition:
-      border-color 150ms ease,
-      background-color 150ms ease,
-      color 150ms ease;
+    background: color-mix(in oklab, var(--host-chip) 70%, transparent);
+    box-shadow: var(--edge);
+    color: var(--host-muted);
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    white-space: nowrap;
   }
-  .launch-link:hover,
-  .launch-row:hover .launch-link {
-    border-color: var(--host-fg);
-  }
-  .launch-link:hover {
-    background: var(--host-fg);
-    color: var(--host-bg);
-  }
-  .launch-link:hover .btn-glyph-up {
-    transform: translate(1px, -1px);
-  }
-  @media (min-width: 30rem) {
-    .launch-row {
-      grid-template-columns: 1.5rem minmax(0, 1fr) auto;
-      align-items: center;
-      padding: 1.125rem 1.25rem;
-    }
-    .launch-row > span:first-child {
-      padding-top: 0;
-      align-self: start;
-      margin-top: 0.4rem;
-    }
-    .launch-link {
-      grid-column: 3;
-      margin-top: 0;
-    }
+
+  /* JS-only controls stay hidden until the head script lifts the `no-js` guard. */
+  .no-js .theme-toggle,
+  .no-js .theme-divider {
+    display: none;
   }
 
   .skip-link {
@@ -245,8 +221,9 @@
     top: 1rem;
     z-index: 100;
     transform: translateY(-200%);
-    background: var(--host-fg);
-    color: var(--host-bg);
+    background: var(--btn-bg);
+    color: var(--btn-fg);
+    border-radius: 12px;
     padding: 0.75rem 1rem;
     font-weight: 600;
     min-height: 44px;
@@ -257,144 +234,844 @@
     transform: none;
   }
 
-  /* Buttons ----------------------------------------------------------------- */
+  /* Floating glass header ------------------------------------------------------ */
+  .site-header {
+    position: sticky;
+    top: 12px;
+    z-index: 40;
+    margin-top: 12px;
+    padding-inline: 12px;
+  }
+  .header-capsule {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    max-width: 1200px;
+    height: 56px;
+    margin-inline: auto;
+    padding: 0 6px 0 8px;
+    border-radius: 16px;
+    border: 1px solid var(--host-rule);
+    background: var(--host-glass);
+    -webkit-backdrop-filter: blur(16px) saturate(160%);
+    backdrop-filter: blur(16px) saturate(160%);
+    box-shadow: var(--edge), var(--shadow-float);
+  }
+  .nav-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    min-height: 40px;
+    padding-inline: 0.75rem;
+    border-radius: 10px;
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--host-muted);
+    transition:
+      color 150ms ease,
+      background-color 150ms ease;
+  }
+  .nav-link:hover {
+    color: var(--host-fg);
+    background: color-mix(in oklab, var(--host-fg) 6%, transparent);
+  }
+
+  /* Buttons ---------------------------------------------------------------------- */
   .btn {
     display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: 0.5rem;
-    min-height: 44px;
-    padding: 0.625rem 1.125rem;
-    font-size: 0.9375rem;
-    font-weight: 600;
-    line-height: 1.25rem;
-    border-radius: 2px;
+    min-height: 46px;
+    padding: 0 1.125rem;
+    border-radius: 12px;
     border: 1px solid transparent;
+    font-size: 0.9375rem;
+    font-weight: 550;
+    line-height: 1.25rem;
+    letter-spacing: -0.01em;
+    white-space: nowrap;
     text-decoration: none;
     transition:
       background-color 150ms ease,
       border-color 150ms ease,
       color 150ms ease,
-      transform 150ms ease;
+      box-shadow 150ms ease,
+      transform 150ms var(--ease-out);
   }
   .btn:active {
     transform: translateY(1px);
   }
-  .btn-primary {
-    background: var(--p-accent, var(--host-fg));
-    color: var(--p-accent-fg, var(--host-bg));
+  .btn svg {
+    flex-shrink: 0;
+    transition: transform 200ms var(--ease-out);
   }
-  .btn-primary:hover {
-    background: color-mix(in oklab, var(--p-accent, var(--host-fg)) 88%, var(--p-fg, #000));
+  .btn:hover .icon-up {
+    transform: translate(1px, -1px);
   }
-  .btn-secondary {
-    color: var(--p-fg, var(--host-fg));
-    border-color: color-mix(in oklab, var(--p-fg, var(--host-fg)) 28%, transparent);
-  }
-  .btn-secondary:hover {
-    border-color: var(--p-fg, var(--host-fg));
-  }
-  .btn-glyph {
-    font-family: var(--font-mono);
-    font-weight: 400;
-    transition: transform 150ms ease;
-  }
-  .btn:hover .btn-glyph-move {
+  .btn:hover .icon-move {
     transform: translateX(2px);
   }
-  .btn:hover .btn-glyph-up {
-    transform: translate(1px, -1px);
+  .btn:hover .icon-back {
+    transform: translateX(-2px);
+  }
+  /* Host primary: the brightest object on the page. */
+  .btn-primary {
+    background: var(--btn-bg);
+    color: var(--btn-fg);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.35),
+      0 1px 2px rgba(0, 0, 0, 0.3);
+  }
+  .btn-primary:hover {
+    background: color-mix(in oklab, var(--btn-bg) 88%, var(--host-muted));
+  }
+  /* Brand primary: the project's own solid accent. */
+  .btn-brand {
+    --focus-ring: var(--p-accent-solid);
+    background: var(--p-accent-solid);
+    color: var(--p-accent-fg);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.22),
+      0 10px 28px -14px color-mix(in oklab, var(--aura, var(--p-accent-solid)) 80%, transparent);
+  }
+  .btn-brand:hover {
+    background: color-mix(in oklab, var(--p-accent-solid) 88%, white);
+  }
+  .btn-ghost {
+    color: var(--host-fg);
+    background: color-mix(in oklab, var(--host-fg) 3%, transparent);
+    border-color: var(--host-rule-strong);
+    box-shadow: var(--edge);
+  }
+  .btn-ghost:hover {
+    background: var(--host-chip-hover);
+    border-color: color-mix(in oklab, var(--host-fg) 22%, transparent);
+  }
+  /* Inside a project stage, ghost buttons take the stage's palette. */
+  .stage .btn-ghost,
+  .tc-back .btn-ghost {
+    color: var(--p-fg);
+    background: color-mix(in oklab, var(--p-fg) 5%, transparent);
+    border-color: color-mix(in oklab, var(--p-fg) 16%, transparent);
+    box-shadow: inset 0 1px 0 color-mix(in oklab, var(--p-fg) 8%, transparent);
+  }
+  .stage .btn-ghost:hover,
+  .tc-back .btn-ghost:hover {
+    background: color-mix(in oklab, var(--p-fg) 10%, transparent);
+    border-color: color-mix(in oklab, var(--p-fg) 30%, transparent);
   }
 
   .text-link {
     text-decoration: underline;
     text-decoration-thickness: 1px;
-    text-underline-offset: 0.2em;
-    text-decoration-color: color-mix(in oklab, currentColor 40%, transparent);
+    text-underline-offset: 0.22em;
+    text-decoration-color: color-mix(in oklab, currentColor 35%, transparent);
     transition: text-decoration-color 150ms ease;
   }
   .text-link:hover {
     text-decoration-color: currentColor;
   }
 
-  /* Project plate scope ---------------------------------------------------- */
-  .plate {
-    --focus-ring: var(--p-fg);
-    background-color: var(--p-bg);
-    color: var(--p-fg);
-    border: 1px solid var(--p-border);
-    /* Museum mat: a host-coloured hairline frames every plate off the paper/obsidian, so a dark
-       plate on a dark host (or a light plate on a light host) still reads as one object. */
-    outline: 1px solid var(--host-rule-strong);
-    outline-offset: 6px;
+  .quiet-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    min-height: 44px;
+    padding-inline: 0.5rem;
+    border-radius: 10px;
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--host-subtle);
+    transition: color 150ms ease;
   }
-  /* Metric labels: never split a compound like "ON-CHAIN" at its hyphen on narrow screens. */
+  .quiet-link:hover {
+    color: var(--host-fg);
+  }
+  .quiet-link svg {
+    transition: transform 200ms var(--ease-out);
+  }
+  .quiet-link:hover svg {
+    transform: translateY(2px);
+  }
+
+  /* Status pill ------------------------------------------------------------------ */
+  .status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    height: 1.625rem;
+    padding: 0 0.625rem 0 0.5625rem;
+    border-radius: 999px;
+    border: 1px solid var(--host-rule-strong);
+    background: color-mix(in oklab, var(--host-fg) 3%, transparent);
+    color: var(--host-fg);
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+  .status-dot {
+    position: relative;
+    width: 6px;
+    height: 6px;
+    flex-shrink: 0;
+    border-radius: 999px;
+    background: var(--status-live);
+    box-shadow: 0 0 8px color-mix(in oklab, var(--status-live) 70%, transparent);
+  }
+  .status-dot::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: inherit;
+    animation: status-ping 2.4s var(--ease-out) infinite;
+  }
+  @keyframes status-ping {
+    0% {
+      transform: scale(1);
+      opacity: 0.55;
+    }
+    70%,
+    100% {
+      transform: scale(3.2);
+      opacity: 0;
+    }
+  }
+
+  /* Hero ------------------------------------------------------------------------- */
+  .hero {
+    position: relative;
+    isolation: isolate;
+  }
+  .hero-backdrop,
+  .band-backdrop {
+    position: absolute;
+    inset: -96px 0 0;
+    z-index: -1;
+    overflow: hidden;
+    pointer-events: none;
+  }
+  .hero-grid,
+  .band-grid {
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+      linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+    background-size: 56px 56px;
+    background-position: 50% 0;
+    -webkit-mask-image: radial-gradient(ellipse 62% 72% at 50% 0%, #000 25%, transparent 72%);
+    mask-image: radial-gradient(ellipse 62% 72% at 50% 0%, #000 25%, transparent 72%);
+  }
+  /* Two restrained, directional top lights, one per flagship, angled down from above. */
+  .hero-light,
+  .band-light {
+    position: absolute;
+    inset: 0;
+    opacity: 0.8;
+    transition: opacity 600ms var(--ease-out);
+  }
+  .hero-light-a {
+    background: radial-gradient(
+      ellipse 42% 58% at 24% 0%,
+      color-mix(in oklab, var(--light-a) 18%, transparent),
+      transparent 72%
+    );
+  }
+  .hero-light-b {
+    background: radial-gradient(
+      ellipse 42% 58% at 76% 0%,
+      color-mix(in oklab, var(--light-b) 18%, transparent),
+      transparent 72%
+    );
+  }
+  :root[data-theme='light'] .hero-light,
+  :root[data-theme='light'] .band-light {
+    opacity: 0.6;
+  }
+  /* Hovering a dock tile leans the light toward its project. */
+  .hero:has([data-dock-index='0']:is(:hover, :focus-visible)) .hero-light-a,
+  .hero:has([data-dock-index='1']:is(:hover, :focus-visible)) .hero-light-b {
+    opacity: 1;
+  }
+  .hero:has([data-dock-index='0']:is(:hover, :focus-visible)) .hero-light-b,
+  .hero:has([data-dock-index='1']:is(:hover, :focus-visible)) .hero-light-a {
+    opacity: 0.35;
+  }
+
+  .hero-title {
+    font-size: clamp(2.5rem, 1.2rem + 5.2vw, 4.75rem);
+    font-weight: 650;
+    letter-spacing: -0.045em;
+    line-height: 0.98;
+  }
+
+  /* Launch dock -------------------------------------------------------------------- */
+  .dock {
+    max-width: 720px;
+    margin-inline: auto;
+    padding: 6px;
+    border-radius: 20px;
+    border: 1px solid var(--host-rule);
+    background: var(--host-glass);
+    -webkit-backdrop-filter: blur(16px) saturate(160%);
+    backdrop-filter: blur(16px) saturate(160%);
+    box-shadow: var(--edge), var(--shadow-float);
+    text-align: left;
+  }
+  .dock-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.5rem 0.75rem 0.625rem;
+    color: var(--host-subtle);
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .dock-tile {
+    display: grid;
+    grid-template-columns: 44px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 14px;
+    min-height: 68px;
+    padding: 0 14px 0 12px;
+    border-radius: 14px;
+    border: 1px solid var(--host-rule);
+    background: var(--host-chip);
+    box-shadow: var(--edge);
+    transition:
+      transform 450ms var(--ease-spring),
+      border-color 200ms ease,
+      background-color 200ms ease;
+  }
+  .dock-tile:hover,
+  .dock-tile:focus-visible {
+    transform: translateY(-2px);
+    background: var(--host-chip-hover);
+    border-color: color-mix(in oklab, var(--aura) 42%, var(--host-rule));
+  }
+  .dock-tile svg.icon-up {
+    transition: transform 200ms var(--ease-out);
+  }
+  .dock-tile:hover svg.icon-up {
+    transform: translate(1px, -1px);
+  }
+
+  /* Project glyph ---------------------------------------------------------------- */
+  .glyph {
+    display: block;
+    flex-shrink: 0;
+    border-radius: 12px;
+    box-shadow:
+      inset 0 0 0 1px rgba(255, 255, 255, 0.08),
+      0 1px 2px rgba(0, 0, 0, 0.35);
+  }
+
+  /* Section heading -------------------------------------------------------------- */
+  .section-head {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    color: var(--host-subtle);
+  }
+  .section-head::after {
+    content: '';
+    order: 1;
+    flex: 1;
+    height: 1px;
+    background: var(--host-rule);
+  }
+  .section-head > :last-child {
+    order: 2;
+  }
+
+  /* Showcase shell ------------------------------------------------------------------ */
+  .showcase-item {
+    position: relative;
+    isolation: isolate;
+  }
+  .showcase-item::before {
+    content: '';
+    position: absolute;
+    inset: -10% -8%;
+    z-index: -1;
+    pointer-events: none;
+    background: radial-gradient(
+      48% 56% at var(--aura-x, 68%) 50%,
+      color-mix(in oklab, var(--aura) var(--aura-strength), transparent),
+      transparent 72%
+    );
+  }
+  .showcase-item[data-flip]::before {
+    --aura-x: 32%;
+  }
+  .showcase {
+    border-radius: 28px;
+    border: 1px solid var(--host-rule);
+    background: var(--host-surface);
+    box-shadow: var(--edge), var(--shadow-card);
+    padding: 8px;
+  }
+
+  /* Metrics ------------------------------------------------------------------------ */
+  .metric-value {
+    font-size: 1.75rem;
+    line-height: 1;
+    font-weight: 600;
+    letter-spacing: -0.035em;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
   .metric-label {
     hyphens: manual;
     overflow-wrap: normal;
   }
-  @media (max-width: 30rem) {
-    .metric-label {
-      font-size: 0.6875rem;
-      letter-spacing: 0.04em;
-    }
-  }
-  /* Signature trim for plates without a frieze: a crisp 2px accent rule across the top. */
-  .plate-signature {
-    height: 2px;
-    background: var(--p-accent);
-  }
-  .plate[data-scheme='dark'] {
+
+  /* Stage -------------------------------------------------------------------------- */
+  .stage {
+    --focus-ring: var(--p-accent);
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    border-radius: 20px;
+    border: 1px solid var(--p-border);
+    background: var(--p-bg);
+    color: var(--p-fg);
+    overflow: hidden;
     color-scheme: dark;
-    --status-live: #34d399;
-    --status-beta: #fbbf24;
-    --status-archive: var(--p-muted);
+    box-shadow: inset 0 1px 0 color-mix(in oklab, var(--p-fg) 7%, transparent);
   }
-  .plate[data-scheme='light'] {
+  :root[data-theme='light'] .stage[data-scheme='light'] {
     color-scheme: light;
-    --status-live: #047857;
-    --status-beta: #b45309;
-    --status-archive: var(--p-muted);
   }
-  .plate ::selection {
-    background-color: var(--p-accent);
-    color: var(--p-accent-fg);
+  .stage-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    height: 52px;
+    padding-inline: 8px 6px;
+    border-bottom: 1px solid var(--p-border);
+    background: color-mix(in oklab, var(--p-surface) 78%, var(--p-bg));
   }
-  /* TascasGuide's own voice: a softer, wonkier Fraunces inside its plate only. */
-  [data-model='tascasguide'] .font-display {
-    font-variation-settings:
-      'SOFT' 70,
-      'WONK' 1;
+  .stage-domain {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    min-height: 36px;
+    padding-inline: 0.625rem;
+    border-radius: 9px;
+    color: var(--p-muted);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    transition:
+      color 150ms ease,
+      background-color 150ms ease;
+  }
+  .stage-domain:hover {
+    color: var(--p-fg);
+    background: color-mix(in oklab, var(--p-fg) 6%, transparent);
   }
 
-  .texture-grid {
+  /* Zero-JS segmented toggle: native radios in a fieldset; `:has()` swaps the views. */
+  .seg {
+    display: inline-flex;
+    gap: 2px;
+    min-inline-size: 0;
+    margin: 0;
+    padding: 3px;
+    border-radius: 11px;
+    border: 1px solid var(--p-border);
+    background: color-mix(in oklab, var(--p-fg) 4%, var(--p-bg));
+  }
+  .seg-input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: 0;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .seg-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4375rem;
+    height: 34px;
+    padding-inline: 0.75rem;
+    border-radius: 8px;
+    color: var(--p-muted);
+    font-size: 0.8125rem;
+    font-weight: 500;
+    white-space: nowrap;
+    cursor: pointer;
+    user-select: none;
+    transition:
+      color 150ms ease,
+      background-color 200ms ease,
+      box-shadow 200ms ease;
+  }
+  .seg-label:hover {
+    color: var(--p-fg);
+  }
+  .seg-input:checked + .seg-label {
+    color: var(--p-fg);
+    background: color-mix(in oklab, var(--p-fg) 9%, var(--p-surface));
+    box-shadow:
+      inset 0 1px 0 color-mix(in oklab, var(--p-fg) 12%, transparent),
+      0 1px 2px rgba(0, 0, 0, 0.3);
+  }
+  .seg-input:checked + .seg-label svg {
+    color: var(--p-accent);
+  }
+  .seg-input:focus-visible + .seg-label {
+    outline: 2px solid var(--p-accent);
+    outline-offset: 1px;
+  }
+  .seg-short {
+    display: none;
+  }
+  @media (max-width: 30rem) {
+    .seg-long {
+      display: none;
+    }
+    .seg-short {
+      display: inline;
+    }
+  }
+
+  .stage-views {
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    flex: 1;
+    background: var(--p-bg);
+  }
+  .stage-views::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+  }
+  .stage-view {
+    grid-area: 1 / 1;
+    min-width: 0;
+    transition:
+      opacity 280ms var(--ease-out),
+      transform 280ms var(--ease-out),
+      filter 280ms var(--ease-out),
+      visibility 0s linear 0s;
+  }
+  .stage-view:is([data-view='live'], [data-view='solo']) {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.875rem;
+    padding: clamp(1rem, 3.2vw, 2rem);
+  }
+  .stage-view[data-view='live'],
+  .stage:has(.seg-input[value='live']:checked) .stage-view[data-view='demo'] {
+    opacity: 0;
+    visibility: hidden;
+    transform: scale(0.985);
+    filter: blur(4px);
+    pointer-events: none;
+    transition:
+      opacity 280ms var(--ease-out),
+      transform 280ms var(--ease-out),
+      filter 280ms var(--ease-out),
+      visibility 0s linear 280ms;
+  }
+  .stage:has(.seg-input[value='live']:checked) .stage-view[data-view='live'] {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+    filter: none;
+    pointer-events: auto;
+    transition:
+      opacity 280ms var(--ease-out),
+      transform 280ms var(--ease-out),
+      filter 280ms var(--ease-out),
+      visibility 0s linear 0s;
+  }
+
+  /* Stage backdrops, driven by the project's texture. */
+  .stage[data-texture='grid'] .stage-views {
+    background:
+      radial-gradient(
+        70% 55% at 50% 0%,
+        color-mix(in oklab, var(--aura) 14%, transparent),
+        transparent 70%
+      ),
+      var(--p-bg);
+  }
+  .stage[data-texture='grid'] .stage-views::before {
     background-image:
       linear-gradient(
         to right,
-        color-mix(in oklab, var(--p-fg) 7%, transparent) 1px,
+        color-mix(in oklab, var(--p-fg) 5%, transparent) 1px,
         transparent 1px
       ),
       linear-gradient(
         to bottom,
-        color-mix(in oklab, var(--p-fg) 7%, transparent) 1px,
+        color-mix(in oklab, var(--p-fg) 5%, transparent) 1px,
         transparent 1px
       );
     background-size: 32px 32px;
-    background-position: -1px -1px;
+    background-position: 50% -1px;
+    -webkit-mask-image: radial-gradient(ellipse 85% 75% at 50% 25%, #000 30%, transparent 80%);
+    mask-image: radial-gradient(ellipse 85% 75% at 50% 25%, #000 30%, transparent 80%);
+  }
+  .stage[data-texture='azulejo'] .stage-views {
+    background:
+      radial-gradient(46% 34% at 50% 0%, rgba(245, 197, 24, 0.11), transparent 72%),
+      radial-gradient(
+        70% 60% at 50% 100%,
+        color-mix(in oklab, var(--aura) 16%, transparent),
+        transparent 72%
+      ),
+      var(--p-bg);
+  }
+  .stage[data-texture='azulejo'] .stage-views::before {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36' height='36' viewBox='0 0 36 36'%3E%3Cg fill='none' stroke='%238FAAFF' stroke-width='1'%3E%3Cpath d='M18 3 33 18 18 33 3 18Z'/%3E%3Ccircle cx='18' cy='18' r='5'/%3E%3C/g%3E%3C/svg%3E");
+    background-size: 36px 36px;
+    background-position: 50% 0;
+    opacity: 0.07;
+    -webkit-mask-image: radial-gradient(ellipse 80% 70% at 50% 40%, #000 20%, transparent 78%);
+    mask-image: radial-gradient(ellipse 80% 70% at 50% 40%, #000 20%, transparent 78%);
+  }
+  :root[data-theme='light'] .stage[data-texture='azulejo'] .stage-views::before {
+    filter: brightness(0.35) saturate(2);
+    opacity: 0.08;
   }
 
-  /* Long-form case study typography --------------------------------------- */
+  /* Live preview window ------------------------------------------------------------ */
+  .preview {
+    --preview-chrome: color-mix(in oklab, var(--n-surface) 70%, var(--n-bg));
+    position: relative;
+    display: block;
+    width: 100%;
+    max-width: 760px;
+    border-radius: 14px;
+    overflow: hidden;
+    border: 1px solid color-mix(in oklab, var(--n-fg) 12%, transparent);
+    background: var(--preview-chrome);
+    box-shadow:
+      inset 0 1px 0 color-mix(in oklab, var(--n-fg) 10%, transparent),
+      0 30px 60px -30px rgba(0, 0, 0, 0.85),
+      0 0 0 1px rgba(0, 0, 0, 0.25);
+    transition:
+      transform 400ms var(--ease-spring),
+      box-shadow 300ms ease;
+  }
+  .preview:hover {
+    transform: translateY(-2px);
+  }
+  .preview-bar {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    height: 36px;
+    padding-inline: 0.75rem;
+    border-bottom: 1px solid color-mix(in oklab, var(--n-fg) 8%, transparent);
+  }
+  .preview-url {
+    display: inline-flex;
+    flex: 1;
+    align-items: center;
+    justify-content: center;
+    gap: 0.375rem;
+    height: 22px;
+    border-radius: 6px;
+    background: color-mix(in oklab, var(--n-fg) 6%, transparent);
+    color: color-mix(in oklab, var(--n-fg) 62%, transparent);
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+  }
+  .preview-open {
+    color: color-mix(in oklab, var(--n-fg) 55%, transparent);
+    transition:
+      color 150ms ease,
+      transform 200ms var(--ease-out);
+  }
+  .preview:hover .preview-open {
+    color: var(--n-fg);
+    transform: translate(1px, -1px);
+  }
+  .preview-shot {
+    position: relative;
+    aspect-ratio: 16 / 10;
+    background: var(--n-bg);
+  }
+  .preview-shot img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: top center;
+    transition: filter 400ms ease;
+  }
+  .preview-shot::before,
+  .preview-shot::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 400ms ease;
+  }
+  /* A light product screenshot on the dark host: a warm multiply grade and a gentle fade into
+     the project's night, lifted to true brightness on hover or focus. */
+  :root:not([data-theme='light']) .preview[data-grade='warm'] .preview-shot img {
+    filter: brightness(0.92) saturate(0.95);
+  }
+  :root:not([data-theme='light']) .preview[data-grade='warm'] .preview-shot::before {
+    background: #efe9da;
+    mix-blend-mode: multiply;
+    opacity: 1;
+  }
+  :root:not([data-theme='light']) .preview[data-grade='warm'] .preview-shot::after {
+    background: linear-gradient(
+      180deg,
+      transparent 58%,
+      color-mix(in oklab, var(--n-bg) 60%, transparent)
+    );
+    opacity: 1;
+  }
+  :root:not([data-theme='light']) .preview[data-grade='warm']:is(:hover, :focus-visible) img {
+    filter: none;
+  }
+  :root:not([data-theme='light'])
+    .preview[data-grade='warm']:is(:hover, :focus-visible)
+    .preview-shot::before,
+  :root:not([data-theme='light'])
+    .preview[data-grade='warm']:is(:hover, :focus-visible)
+    .preview-shot::after {
+    opacity: 0;
+  }
+
+  /* Spotlight: a razor-subtle specular surface and a 1px border sheen that follow the
+     pointer (`--mx` / `--my` from scripts/spotlight.ts). Fine pointers only. */
+  [data-spotlight] {
+    position: relative;
+    isolation: isolate;
+  }
+  [data-spotlight] > * {
+    position: relative;
+    z-index: 1;
+  }
+  @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    [data-spotlight]::before,
+    [data-spotlight]::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 300ms ease;
+    }
+    [data-spotlight]::after {
+      z-index: 0;
+      background: radial-gradient(
+        520px circle at var(--mx, 50%) var(--my, 0%),
+        color-mix(in oklab, var(--host-fg) 3.5%, transparent),
+        transparent 45%
+      );
+    }
+    [data-spotlight]::before {
+      z-index: 2;
+      inset: -1px;
+      padding: 1px;
+      background: radial-gradient(
+        320px circle at var(--mx, 50%) var(--my, 0%),
+        color-mix(in oklab, var(--aura, var(--host-fg)) 55%, var(--host-fg)),
+        transparent 55%
+      );
+      -webkit-mask:
+        linear-gradient(#000 0 0) content-box,
+        linear-gradient(#000 0 0);
+      -webkit-mask-composite: xor;
+      mask:
+        linear-gradient(#000 0 0) content-box exclude,
+        linear-gradient(#000 0 0);
+    }
+    [data-spotlight]:hover::after {
+      opacity: 1;
+    }
+    [data-spotlight]:hover::before {
+      opacity: 0.45;
+    }
+  }
+
+  /* Footer band ------------------------------------------------------------------------- */
+  .footer-band {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    border-radius: 28px;
+    border: 1px solid var(--host-rule);
+    background: var(--host-surface);
+    box-shadow: var(--edge), var(--shadow-card);
+  }
+  .footer-band .band-backdrop {
+    inset: 0;
+  }
+  /* The hero's grid and lights, mirrored: they rise from the band's floor. */
+  .footer-band .band-grid {
+    -webkit-mask-image: radial-gradient(ellipse 70% 90% at 50% 100%, #000 20%, transparent 72%);
+    mask-image: radial-gradient(ellipse 70% 90% at 50% 100%, #000 20%, transparent 72%);
+    background-position: 50% 100%;
+  }
+  .band-light-a {
+    background: radial-gradient(
+      ellipse 45% 70% at 18% 100%,
+      color-mix(in oklab, var(--light-a) 14%, transparent),
+      transparent 72%
+    );
+  }
+  .band-light-b {
+    background: radial-gradient(
+      ellipse 45% 70% at 82% 100%,
+      color-mix(in oklab, var(--light-b) 14%, transparent),
+      transparent 72%
+    );
+  }
+
+  /* Story page ------------------------------------------------------------------------- */
+  .plinth {
+    border-radius: 28px;
+    padding: clamp(0.75rem, 2.5vw, 2rem);
+    background:
+      radial-gradient(
+        60% 70% at 50% 0%,
+        color-mix(in oklab, var(--aura) 16%, transparent),
+        transparent 72%
+      ),
+      var(--n-bg);
+    border: 1px solid var(--n-border);
+    box-shadow: inset 0 1px 0 color-mix(in oklab, var(--n-fg) 8%, transparent);
+  }
+
   .prose-story {
     font-size: 1.0625rem;
-    line-height: 1.7;
+    line-height: 1.72;
     color: var(--host-fg);
     max-width: 68ch;
+    counter-reset: story-section;
   }
   .prose-story > * + * {
     margin-top: 1.1em;
-  }
-  .prose-story {
-    counter-reset: story-section;
   }
   .prose-story h2::before {
     counter-increment: story-section;
@@ -402,22 +1079,18 @@
     display: block;
     margin-bottom: 0.75rem;
     font-family: var(--font-mono);
-    font-size: 0.75rem;
+    font-size: 0.71875rem;
     line-height: 1rem;
     letter-spacing: 0.08em;
-    color: var(--host-muted);
+    color: var(--host-subtle);
   }
   .prose-story h2 {
-    font-family: var(--font-display);
-    font-variation-settings:
-      'SOFT' 0,
-      'WONK' 0;
     font-size: clamp(1.5rem, 1.2rem + 1vw, 1.875rem);
     line-height: 1.2;
-    font-weight: 500;
-    letter-spacing: -0.01em;
+    font-weight: 620;
+    letter-spacing: -0.03em;
     margin-top: 2.5em;
-    padding-top: 1.25rem;
+    padding-top: 1.5rem;
     border-top: 1px solid var(--host-rule);
   }
   .prose-story h2:first-child {
@@ -428,7 +1101,7 @@
   }
   .prose-story p,
   .prose-story li {
-    color: color-mix(in oklab, var(--host-fg) 88%, var(--host-bg));
+    color: color-mix(in oklab, var(--host-fg) 80%, var(--host-bg));
   }
   .prose-story strong {
     color: var(--host-fg);
@@ -449,41 +1122,68 @@
     content: '';
     position: absolute;
     left: 0.25rem;
-    top: 0.72em;
+    top: 0.75em;
     width: 0.5rem;
     height: 1px;
-    background: var(--host-fg);
+    background: var(--host-subtle);
   }
   .prose-story a {
+    color: var(--host-fg);
     text-decoration: underline;
     text-decoration-thickness: 1px;
-    text-underline-offset: 0.2em;
+    text-underline-offset: 0.22em;
+    text-decoration-color: color-mix(in oklab, var(--host-fg) 35%, transparent);
+  }
+  .prose-story a:hover {
+    text-decoration-color: currentColor;
   }
 }
 
 /* ---------------------------------------------------------------------------
-   Working models — motion and 3D for the hydrated islands. Every rule below
-   renders its final frame without JS; reduced motion makes each change instant.
+   Working models: motion for the hydrated islands. Every rule renders its final
+   frame without JS; reduced motion makes each change instant.
    --------------------------------------------------------------------------- */
+@property --rz-tone {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #22c38e;
+}
+
 @layer components {
-  /* Rhyzlo tabs: the active profile gets a lifted surface and a crisp 2px accent indicator. */
+  /* Rhyzlo: the active tab lifts, with a glowing tone dot. */
   .rz-tab[data-selected] {
     background: color-mix(in oklab, var(--p-fg) 8%, var(--p-surface));
-    box-shadow: inset 0 -2px 0 var(--p-accent);
+    box-shadow:
+      inset 0 1px 0 color-mix(in oklab, var(--p-fg) 12%, transparent),
+      0 1px 2px rgba(0, 0, 0, 0.35),
+      0 0 0 1px color-mix(in oklab, var(--p-accent) 28%, transparent);
+  }
+  .rz-tab[data-selected] .rz-dot {
+    box-shadow: 0 0 8px currentColor;
   }
 
-  /* Rhyzlo risk arc */
+  /* The panel's tone tints the instrument well behind the gauge. */
+  .rz-panel {
+    transition: --rz-tone 550ms ease;
+  }
+  .rz-well {
+    background: radial-gradient(
+      62% 80% at 50% 78%,
+      color-mix(in oklab, var(--rz-tone) 12%, transparent),
+      transparent 72%
+    );
+  }
+
   .rz-arc {
     stroke: var(--rz-tone);
     stroke-dashoffset: var(--rz-offset);
-    transition:
-      stroke-dashoffset 550ms cubic-bezier(0.22, 1, 0.36, 1),
-      stroke 550ms ease;
+    filter: drop-shadow(0 0 5px color-mix(in oklab, var(--rz-tone) 55%, transparent));
+    transition: stroke-dashoffset 550ms var(--ease-out);
   }
   .rz-index {
     transform: rotate(var(--rz-turn));
     transform-origin: 130px 122px;
-    transition: transform 550ms cubic-bezier(0.22, 1, 0.36, 1);
+    transition: transform 550ms var(--ease-out);
   }
   .rz-panel[data-asleep] .rz-arc {
     stroke-dashoffset: 100;
@@ -498,8 +1198,9 @@
   .rz-signal {
     transition:
       opacity 320ms ease,
-      transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
-    transition-delay: calc(180ms + var(--i, 0) * 80ms);
+      transform 320ms var(--ease-out),
+      background-color 150ms ease;
+    transition-delay: calc(180ms + var(--i, 0) * 80ms), calc(180ms + var(--i, 0) * 80ms), 0ms;
   }
   .rz-panel[data-asleep] .rz-signal {
     opacity: 0;
@@ -508,40 +1209,86 @@
   }
 
   /* TascasGuide card flip: both faces share one grid cell, so the card is always as tall as
-     its tallest face and flipping never shifts layout. */
+     its tallest face and flipping never shifts layout. Paper never touches obsidian: the
+     card sits on the cobalt night of its stage. */
   .tc-scene {
+    width: 100%;
+    max-width: 440px;
+    margin-inline: auto;
     perspective: 1400px;
   }
   .tc-card {
     display: grid;
     height: 100%;
     transform-style: preserve-3d;
-    transition: transform 620ms cubic-bezier(0.22, 1, 0.36, 1);
+    transition: transform 620ms var(--ease-out);
   }
   .tc-card[data-flipped] {
     transform: rotateY(180deg);
   }
   .tc-face {
+    position: relative;
     grid-area: 1 / 1;
-    background: #ffffff;
-    border: 1px solid var(--p-border);
-    box-shadow:
-      0 1px 0 var(--p-border),
-      0 18px 32px -24px rgba(17, 19, 21, 0.45);
+    border-radius: 18px;
+    overflow: hidden;
     backface-visibility: hidden;
     -webkit-backface-visibility: hidden;
   }
+  /* Front: lamp-lit paper with high-contrast ink. */
   .tc-front {
-    border-top: 3px solid var(--p-accent);
+    --p-fg: #111315;
+    --p-muted: #525860;
+    --p-accent: #1d3bb3;
+    --p-border: rgba(17, 19, 21, 0.14);
+    --focus-ring: #1d3bb3;
+    color-scheme: light;
+    color: var(--p-fg);
+    background: linear-gradient(180deg, #f4f1e8, #eae6da);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.8),
+      0 0 0 1px rgba(17, 19, 21, 0.08),
+      0 30px 60px -28px rgba(59, 107, 255, 0.55),
+      0 18px 36px -24px rgba(0, 0, 0, 0.55);
   }
+  /* A 6px azulejo band across the top of the card face. */
+  .tc-front::before {
+    content: '';
+    position: absolute;
+    inset: 0 0 auto;
+    height: 6px;
+    background-color: #1d3bb3;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 18 18'%3E%3Crect width='18' height='18' fill='%231D3BB3'/%3E%3Cpath d='M9 1.5 16.5 9 9 16.5 1.5 9Z' fill='%23F1EEE4'/%3E%3Ccircle cx='9' cy='9' r='3.6' fill='%231D3BB3'/%3E%3Ccircle cx='9' cy='9' r='1.8' fill='%23F5C518'/%3E%3C/svg%3E");
+    background-size: 6px 6px;
+    background-position: 50% 0;
+  }
+  /* Back: a cobalt-night constellation map. */
   .tc-back {
+    --p-fg: #eef1ff;
+    --p-muted: #a9b4e0;
+    --p-accent: #8faaff;
+    --p-border: #27336e;
+    --focus-ring: #8faaff;
+    color-scheme: dark;
+    color: var(--p-fg);
     transform: rotateY(180deg);
-    border-top: 3px solid #f5c518;
+    background: linear-gradient(180deg, #0f1842, #0b1236);
+    border: 1px solid #27336e;
+    box-shadow:
+      inset 0 1px 0 rgba(143, 170, 255, 0.16),
+      0 30px 60px -28px rgba(59, 107, 255, 0.5),
+      0 18px 36px -24px rgba(0, 0, 0, 0.6);
+  }
+  .tc-dots {
+    opacity: 0;
+    transition: opacity 700ms ease 250ms;
+  }
+  .tc-card[data-flipped] .tc-dots {
+    opacity: 1;
   }
   .tc-pin {
     transform-box: fill-box;
     transform-origin: 50% 100%;
-    animation: tc-pin-drop 520ms cubic-bezier(0.34, 1.56, 0.64, 1) 260ms both;
+    animation: tc-pin-drop 520ms var(--ease-spring) 260ms both;
   }
   .tc-pin-pulse {
     transform-box: fill-box;
@@ -571,18 +1318,6 @@
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .tc-card {
-    transition: none;
-  }
-  .tc-pin {
-    animation: none;
-  }
-  .tc-pin-pulse {
-    display: none;
-  }
-}
-
 /* ---------------------------------------------------------------------------
    Motion
    --------------------------------------------------------------------------- */
@@ -593,7 +1328,20 @@
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
     scroll-behavior: auto !important;
+  }
+  .status-dot::after,
+  .tc-pin-pulse {
+    display: none;
+  }
+  .tc-pin {
+    animation: none;
+  }
+  .dock-tile:hover,
+  .dock-tile:focus-visible,
+  .preview:hover {
+    transform: none;
   }
   ::view-transition-group(*),
   ::view-transition-old(*),

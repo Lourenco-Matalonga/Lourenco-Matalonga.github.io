@@ -1,9 +1,11 @@
 ---
 import type { GetStaticPaths } from 'astro';
 import { getCollection, render, type CollectionEntry } from 'astro:content';
-import AzulejoFrieze from '../../components/AzulejoFrieze.astro';
-import ModelSlot from '../../components/models/ModelSlot';
+import { ArrowDown, ArrowLeft, ArrowRight, ArrowUpRight, Check, Lock } from 'lucide-react';
+import GitHubMark from '../../components/GitHubMark.astro';
 import PrimaryActionLink from '../../components/PrimaryActionLink.astro';
+import ProjectGlyph from '../../components/ProjectGlyph.astro';
+import ProjectStage from '../../components/ProjectStage.astro';
 import StatusBadge from '../../components/StatusBadge.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import {
@@ -32,118 +34,153 @@ interface Props {
 
 const { project, next } = Astro.props;
 const { data, id } = project;
-const { theme } = data;
+const { theme, screenshot } = data;
 const { Content } = await render(project);
 const primary = getPrimaryAction(project);
 const hasNext = next.id !== id;
-const launchDomain = primary.external ? (data.domainLabel ?? domainFromUrl(primary.href)) : null;
+const domain = data.url ? (data.domainLabel ?? domainFromUrl(data.url)) : null;
+const vars = themeToCssVars(theme);
+const lights = { '--light-a': theme.aura, '--light-b': theme.aura2 ?? theme.aura };
 ---
 
 <BaseLayout title={data.title} description={data.oneLiner} ogType="article">
-  <article aria-labelledby="story-title">
-    <div class="mx-auto max-w-7xl px-5 pt-6 sm:px-8">
-      <a
-        href="/#work"
-        class="inline-flex min-h-11 items-center gap-2 text-sm font-medium text-host-muted transition-colors duration-150 hover:text-host-fg"
-      >
-        <span class="font-data" aria-hidden="true">
-          ←
-        </span>{' '}
-        All projects
-      </a>
-    </div>
+  <article aria-labelledby="story-title" class="project-scope" style={vars}>
+    <header class="hero">
+      <div class="hero-backdrop" aria-hidden="true" style={lights}>
+        <div class="hero-grid"></div>
+        <div class="hero-light hero-light-a"></div>
+        <div class="hero-light hero-light-b"></div>
+      </div>
 
-    <header class="mx-auto mt-2 max-w-7xl px-5 sm:px-8">
-      <div
-        class="plate relative overflow-hidden"
-        style={themeToCssVars(theme)}
-        data-scheme={theme.scheme}
-        data-model={data.modelId}
-        data-project-accent={theme.accent}
-        transition:name={`plate-${id}`}
-      >
-        {theme.texture === 'azulejo' ? (
-          <AzulejoFrieze id={id} class="border-b border-p-border" />
-        ) : (
-          <div class="plate-signature" aria-hidden="true" />
-        )}
-        <div class:list={['grid', data.modelId && 'lg:grid-cols-[minmax(0,1fr)_minmax(0,1.08fr)]']}>
-          <div
-            class:list={[
-              'flex flex-col gap-8 p-6 sm:p-10',
-              data.modelId ? 'lg:justify-center' : 'lg:flex-row lg:items-end lg:justify-between',
-              theme.scheme === 'light' && 'bg-p-surface',
-            ]}
-          >
-            <div>
-              <div class="flex flex-wrap items-center gap-x-4 gap-y-2">
-                {data.subtitle && <p class="eyebrow text-p-muted">{data.subtitle}</p>}
-                <StatusBadge status={data.status} year={data.year} />
-              </div>
-              <h1
-                id="story-title"
-                class:list={[
-                  'font-display mt-3 leading-[0.92] font-medium tracking-[-0.03em]',
-                  data.modelId
-                    ? 'text-[clamp(3rem,1.75rem+3.5vw,4.75rem)]'
-                    : 'text-[clamp(3rem,2rem+5vw,6rem)]',
-                ]}
-                transition:name={`title-${id}`}
-              >
-                {data.title}
-              </h1>
-              <p class="mt-5 max-w-[52ch] text-lg leading-relaxed text-p-fg/90">{data.oneLiner}</p>
-            </div>
-            {primary.external && (
-              <PrimaryActionLink
-                action={primary}
-                class={data.modelId ? 'self-start' : 'self-start lg:self-end'}
-              />
-            )}
-            {data.metrics.length > 0 && (
-              <dl class="grid grid-cols-3 border-t border-l border-p-border">
-                {data.metrics.map((metric) => (
-                  <div class="flex flex-col-reverse justify-end gap-1 border-r border-b border-p-border px-3 py-3 sm:px-4">
-                    <dt class="eyebrow metric-label text-p-muted">{metric.label}</dt>
-                    <dd class="font-data text-xl leading-tight font-medium whitespace-nowrap sm:text-2xl">
-                      {metric.value}
-                    </dd>
-                  </div>
-                ))}
-              </dl>
-            )}
-          </div>
+      <div class="mx-auto max-w-[1200px] px-5 pt-6 sm:px-8">
+        <a href="/#projects" class="quiet-link -ml-2">
+          <ArrowLeft className="size-4" aria-hidden="true" strokeWidth={2} />
+          All projects
+        </a>
+      </div>
+
+      <div class="mx-auto flex max-w-[1200px] flex-col items-center px-5 pt-10 text-center sm:px-8 sm:pt-14">
+        <div class="flex items-center gap-3">
+          <ProjectGlyph modelId={data.modelId} title={data.title} size={52} />
+          <StatusBadge status={data.status} year={data.year} />
+        </div>
+        {data.subtitle && <p class="eyebrow mt-8 text-p-ink">{data.subtitle}</p>}
+        <h1
+          id="story-title"
+          class="mt-3 text-[clamp(3rem,1.6rem+5vw,5.5rem)] leading-[0.95] font-[650] tracking-[-0.05em]"
+          transition:name={`title-${id}`}
+        >
+          {data.title}
+        </h1>
+        <p class="mt-6 max-w-[52ch] text-lg leading-relaxed text-host-muted sm:text-xl">
+          {data.oneLiner}
+        </p>
+        <div class="mt-9 flex flex-wrap justify-center gap-2.5">
+          {primary.external && <PrimaryActionLink action={primary} />}
+          {data.repoUrl && (
+            <a class="btn btn-ghost" href={data.repoUrl} target="_blank" rel="noopener noreferrer">
+              <GitHubMark class="size-4" />
+              Source<span class="sr-only"> code on GitHub</span>
+              <ArrowUpRight className="icon-up size-4" aria-hidden="true" strokeWidth={2} />
+              <span class="sr-only"> (opens in a new tab)</span>
+            </a>
+          )}
           {data.modelId && (
-            <div
-              class:list={[
-                'relative border-t border-p-border bg-p-surface lg:border-t-0 lg:border-l',
-                theme.texture === 'grid' && 'texture-grid',
-              ]}
-            >
-              <ModelSlot client:visible projectModelId={data.modelId} title={data.title} />
-            </div>
+            <a class="btn btn-ghost" href="#model">
+              Try the model
+              <ArrowDown className="size-4" aria-hidden="true" strokeWidth={2} />
+            </a>
           )}
         </div>
+        {data.highlights.length > 0 && (
+          <ul
+            class="mt-8 flex flex-wrap justify-center gap-x-6 gap-y-2 text-[0.9375rem] text-host-fg"
+            aria-label="Highlights"
+          >
+            {data.highlights.map((item) => (
+              <li class="flex items-center gap-2">
+                <Check className="size-4 text-p-ink" aria-hidden="true" strokeWidth={2.25} />
+                {item}
+              </li>
+            ))}
+          </ul>
+        )}
       </div>
     </header>
 
-    <div class="mx-auto mt-12 grid max-w-7xl gap-12 px-5 sm:px-8 lg:grid-cols-[minmax(0,16rem)_minmax(0,1fr)] lg:gap-16">
+    {screenshot && data.url && (
+      <figure class="mx-auto mt-14 max-w-[1200px] px-3 sm:mt-16 sm:px-5">
+        <div class="plinth">
+          <a
+            class="preview mx-auto max-w-[1040px]"
+            href={data.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            data-grade={theme.scheme === 'light' ? 'warm' : undefined}
+          >
+            <span class="preview-bar" aria-hidden="true">
+              <span class="size-4 shrink-0" />
+              <span class="preview-url">
+                <Lock className="size-3" strokeWidth={2} />
+                {domain}
+              </span>
+              <ArrowUpRight className="preview-open size-4 shrink-0" strokeWidth={2} />
+            </span>
+            <span class="preview-shot block">
+              <img
+                src={screenshot.src}
+                alt={screenshot.alt}
+                width="1600"
+                height="1000"
+                loading="eager"
+                fetchpriority="high"
+                decoding="async"
+              />
+            </span>
+            <span class="sr-only">Open {domain} (opens in a new tab)</span>
+          </a>
+        </div>
+        <figcaption class="font-data mt-3 text-center text-[0.6875rem] tracking-wide text-host-subtle">
+          {domain} · live capture, {screenshot.captured}
+        </figcaption>
+      </figure>
+    )}
+
+    {data.metrics.length > 0 && (
+      <dl class="mx-auto mt-14 grid max-w-[960px] grid-cols-3 px-5 sm:px-8">
+        {data.metrics.map((metric, index) => (
+          <div
+            class:list={[
+              'flex flex-col-reverse items-center gap-2 py-2 text-center',
+              index > 0 && 'border-l border-host-rule',
+            ]}
+          >
+            <dt class="eyebrow metric-label text-[0.65625rem] text-host-subtle">{metric.label}</dt>
+            <dd class="text-[clamp(1.75rem,1.2rem+1.8vw,2.25rem)] leading-none font-semibold tracking-[-0.04em] whitespace-nowrap tabular-nums">
+              {metric.value}
+            </dd>
+          </div>
+        ))}
+      </dl>
+    )}
+
+    <div class="mx-auto mt-20 grid max-w-[1200px] gap-12 px-5 sm:px-8 lg:grid-cols-[220px_minmax(0,1fr)] lg:gap-20">
       <aside aria-label="Project facts" class="lg:sticky lg:top-24 lg:self-start">
-        <dl class="grid grid-cols-2 gap-x-6 gap-y-5 text-sm lg:grid-cols-1">
+        <dl class="grid grid-cols-2 gap-x-6 gap-y-6 text-sm lg:grid-cols-1">
           <div>
-            <dt class="eyebrow text-host-muted">Role</dt>
-            <dd class="mt-1">{data.role}</dd>
+            <dt class="eyebrow text-host-subtle">Role</dt>
+            <dd class="mt-1.5 text-host-fg">{data.role}</dd>
           </div>
           <div>
-            <dt class="eyebrow text-host-muted">Year</dt>
-            <dd class="font-data mt-1">{data.year}</dd>
+            <dt class="eyebrow text-host-subtle">Year</dt>
+            <dd class="font-data mt-1.5 text-host-fg">{data.year}</dd>
           </div>
           <div class="col-span-2 lg:col-span-1">
-            <dt class="eyebrow text-host-muted">Stack</dt>
-            <dd class="mt-2">
+            <dt class="eyebrow text-host-subtle">Stack</dt>
+            <dd class="mt-2.5">
               <ul class="flex flex-wrap gap-1.5">
                 {data.stack.map((item) => (
-                  <li class="font-data border border-host-rule px-2 py-0.5 text-xs text-host-muted">
+                  <li class="font-data rounded-lg border border-host-rule bg-host-chip px-2 py-1 text-xs text-host-muted">
                     {item}
                   </li>
                 ))}
@@ -152,10 +189,28 @@ const launchDomain = primary.external ? (data.domainLabel ?? domainFromUrl(prima
           </div>
           {data.repoUrl && (
             <div>
-              <dt class="eyebrow text-host-muted">Source</dt>
-              <dd class="mt-1">
-                <a class="text-link" href={data.repoUrl} target="_blank" rel="noopener noreferrer">
-                  View on GitHub<span class="sr-only"> (opens in a new tab)</span>
+              <dt class="eyebrow text-host-subtle">Source</dt>
+              <dd class="mt-1.5">
+                <a
+                  class="text-link inline-flex items-center gap-1.5 text-host-fg"
+                  href={data.repoUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  <GitHubMark class="size-3.5" />
+                  GitHub
+                  <span class="sr-only"> (opens in a new tab)</span>
+                </a>
+              </dd>
+            </div>
+          )}
+          {data.modelId && (
+            <div>
+              <dt class="eyebrow text-host-subtle">Demo</dt>
+              <dd class="mt-1.5">
+                <a class="text-link inline-flex items-center gap-1.5 text-host-fg" href="#model">
+                  Try the model
+                  <ArrowDown className="size-3.5" aria-hidden="true" strokeWidth={2} />
                 </a>
               </dd>
             </div>
@@ -169,59 +224,56 @@ const launchDomain = primary.external ? (data.domainLabel ?? domainFromUrl(prima
     </div>
   </article>
 
-  {launchDomain && (
-    <section aria-labelledby="launch-band-heading" class="mx-auto mt-24 max-w-7xl px-5 sm:px-8">
-      <div
-        class="plate relative overflow-hidden"
-        style={themeToCssVars(theme)}
-        data-scheme={theme.scheme}
-        data-model={data.modelId}
-        data-project-accent={theme.accent}
-      >
-        {theme.texture === 'azulejo' ? (
-          <AzulejoFrieze id={`${id}-band`} class="border-b border-p-border" />
-        ) : (
-          <div class="plate-signature" aria-hidden="true" />
-        )}
-        <div
-          class:list={[
-            'flex flex-col gap-6 p-6 sm:flex-row sm:items-end sm:justify-between sm:p-10',
-            theme.scheme === 'light' && 'bg-p-surface',
-          ]}
-        >
-          <div>
-            <p class="eyebrow text-p-muted">Live now · {launchDomain}</p>
+  {data.modelId && (
+    <section
+      id="model"
+      aria-labelledby="model-heading"
+      class="mx-auto mt-28 max-w-[1200px] px-3 sm:px-5"
+    >
+      <div class="showcase project-scope" style={vars} data-spotlight>
+        <div class="grid gap-2 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+          <div class="flex flex-col justify-center p-6 sm:p-9">
+            <p class="eyebrow text-p-ink">Try it</p>
             <h2
-              id="launch-band-heading"
-              class="font-display mt-3 max-w-[20ch] text-[clamp(1.875rem,1.4rem+2vw,3rem)] leading-[1.02] font-medium tracking-[-0.02em]"
+              id="model-heading"
+              class="mt-3 max-w-[16ch] text-[clamp(1.875rem,1.3rem+2vw,2.75rem)] leading-[1.04] font-[650] tracking-[-0.04em]"
             >
-              The working model is a sketch. {data.title} is the real thing.
+              The model is a sketch. {data.title} is the real thing.
             </h2>
+            <p class="mt-4 max-w-[40ch] text-host-muted">
+              This demo runs on sample data in your browser. The live tool does the real work.
+            </p>
+            {primary.external && <PrimaryActionLink action={primary} class="mt-8 self-start" />}
           </div>
-          <PrimaryActionLink action={primary} class="self-start sm:self-auto" />
+          <ProjectStage project={project} mode="demo" instance="story" class="min-h-[420px]" />
         </div>
       </div>
     </section>
   )}
 
   {hasNext && (
-    <nav aria-label="Next project" class="mx-auto mt-16 max-w-7xl px-5 sm:px-8">
+    <nav aria-label="Next project" class="mx-auto mt-16 max-w-[1200px] px-3 sm:px-5">
       <a
         href={storyHref(next)}
-        class="bleed-rule group flex min-h-11 flex-col gap-2 border-t pt-6"
-        data-project-accent={next.data.theme.accent}
+        class="showcase project-scope group block"
+        style={themeToCssVars(next.data.theme)}
+        data-spotlight
       >
-        <span class="eyebrow text-host-muted">Next project</span>
-        <span class="font-display flex items-baseline gap-3 text-4xl font-medium tracking-tight sm:text-5xl">
-          {next.data.title}
-          <span
-            class="font-data text-2xl text-host-muted transition-transform duration-150 group-hover:translate-x-1"
-            aria-hidden="true"
-          >
-            →
+        <div class="flex flex-col gap-6 p-6 sm:flex-row sm:items-center sm:justify-between sm:p-9">
+          <div class="flex items-center gap-5">
+            <ProjectGlyph modelId={next.data.modelId} title={next.data.title} size={56} />
+            <div>
+              <p class="eyebrow text-host-subtle">Next project</p>
+              <p class="mt-1.5 text-[clamp(1.875rem,1.4rem+1.6vw,2.75rem)] leading-none font-[650] tracking-[-0.04em]">
+                {next.data.title}
+              </p>
+              <p class="mt-2.5 max-w-[56ch] text-host-muted">{next.data.oneLiner}</p>
+            </div>
+          </div>
+          <span class="inline-flex size-12 shrink-0 items-center justify-center self-end rounded-xl border border-host-rule-strong bg-host-chip text-host-fg transition-transform duration-200 group-hover:translate-x-1 sm:self-center">
+            <ArrowRight className="size-5" aria-hidden="true" strokeWidth={2} />
           </span>
-        </span>
-        <span class="text-host-muted">{next.data.oneLiner}</span>
+        </div>
       </a>
     </nav>
   )}

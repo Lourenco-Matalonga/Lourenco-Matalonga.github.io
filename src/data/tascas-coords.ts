@@ -1,6 +1,11 @@
-/** Verified [lat, lon] coordinates of all 222 spots from tascasguide.github.io (rounded to 3 decimals for SVG constellation plotting). */
+/**
+ * Verified [lat, lon] coordinates of all 224 spots on tascasguide.github.io, taken from the
+ * guide's public dataset (`src/data/places.json`, December 2026 edition) and rounded to 3
+ * decimals (~100 m) for the SVG constellation.
+ */
 export const TASCAS_CONSTELLATION: readonly (readonly [number, number])[] = [
   [41.148, -8.649],
+  [41.147, -8.592],
   [41.166, -8.656],
   [41.149, -8.586],
   [41.145, -8.608],
@@ -160,6 +165,7 @@ export const TASCAS_CONSTELLATION: readonly (readonly [number, number])[] = [
   [40.724, -8.11],
   [40.748, -8.652],
   [40.75, -8.651],
+  [40.707, -8.554],
   [40.899, -8.212],
   [40.27, -8.282],
   [41.692, -8.828],

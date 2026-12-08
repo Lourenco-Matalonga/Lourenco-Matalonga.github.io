@@ -1,13 +1,15 @@
+import { ArrowRight, ArrowUpRight, Map as MapIcon, RotateCcw } from 'lucide-react';
 import { useEffect, useId, useRef, useState, type ReactElement } from 'react';
 import { TASCAS_CONSTELLATION } from '../../data/tascas-coords';
 
 /**
  * Working model · TascasGuide card.
  *
- * Six real, verified spots from tascasguide.github.io, spread across the North, on a guide card
- * that flips to a hand-drawn map of Northern Portugal ("de Coimbra para cima") carrying all 222
- * verified spots as a constellation. Pure React + SVG + CSS; the flip and pin motion live in
- * `global.css` (`.tc-*`) and collapse to an instant switch under reduced motion.
+ * Six real, verified spots from tascasguide.github.io, spread across the North, on a lamp-lit
+ * paper guide card that flips to a cobalt-night map of Northern Portugal ("de Coimbra para
+ * cima") carrying all 224 verified spots as a constellation. Pure React + SVG + CSS; the flip
+ * and pin motion live in `global.css` (`.tc-*`) and collapse to an instant switch under reduced
+ * motion.
  */
 
 export type TascaCity =
@@ -60,7 +62,7 @@ export const TASCA_SPOTS: readonly TascaSpot[] = [
   },
   {
     id: 'casa-primavera',
-    name: 'Casa Primavera — Taberna Soares',
+    name: 'Casa Primavera – Taberna Soares',
     city: 'Viana do Castelo',
     price: '€10–16',
     dishes: 'Pratos do dia · Vinho em jarras pintadas à mão',
@@ -116,7 +118,8 @@ export const TASCA_SPOTS: readonly TascaSpot[] = [
   },
 ];
 
-export const TOTAL_VERIFIED_SPOTS = 222;
+/** Verified spots on tascasguide.github.io (December 2026 edition). */
+export const TOTAL_VERIFIED_SPOTS = 224;
 
 export function mapsHref(spot: Pick<TascaSpot, 'lat' | 'lon'>): string {
   return `https://www.google.com/maps/search/?api=1&query=${spot.lat},${spot.lon}`;
@@ -141,8 +144,8 @@ export function projectToMap(lat: number, lon: number): { x: number; y: number }
 }
 
 /**
- * All 222 verified spots as one path of zero-length round-capped segments: a single DOM node
- * (≈3 KB of markup) instead of 222 circles.
+ * All 224 verified spots as one path of zero-length round-capped segments: a single DOM node
+ * (about 3 KB of markup) instead of 224 circles. Drawn twice: a cobalt halo and a bright core.
  */
 export const CONSTELLATION_PATH = TASCAS_CONSTELLATION.map(([lat, lon]) => {
   const { x, y } = projectToMap(lat, lon);
@@ -151,10 +154,23 @@ export const CONSTELLATION_PATH = TASCAS_CONSTELLATION.map(([lat, lon]) => {
 
 const pad = (n: number): string => String(n).padStart(2, '0');
 
-/* Azulejo palette — gold is decorative only (it fails contrast as text on white). */
-const TINT = '#E9EDFB';
+/* Card ink and gold. Gold is decorative only (it fails contrast as text on paper). */
 const GOLD = '#F5C518';
-const COBALT = '#1D3BB3';
+const CITY_TINT = '#E2E7F8';
+
+/* The map face is always cobalt night: paper never touches obsidian, and night never sits on
+   paper without a card edge between them. */
+const NIGHT = {
+  frame: '#0B1236',
+  land: '#111B4C',
+  ocean: '#070B24',
+  line: '#8FAAFF',
+  label: '#EEF1FF',
+  muted: '#8794CC',
+  halo: '#3B6BFF',
+  core: '#C9D6FF',
+  pinCenter: '#0A1030',
+} as const;
 
 const COAST =
   'M43 14L42.7 29.5L43.5 35.6L44.5 41L45.3 46.1L46.6 50.9L47.6 53.9L48.3 59L47.1 65.2L45.8 71.3L44.5 78.4L42.7 87.9L40.7 101';
@@ -197,64 +213,75 @@ function NorthMap({ spot, pinKey }: { spot: TascaSpot; pinKey: string }): ReactE
       role="img"
       aria-label={`Map of Northern Portugal showing all ${TOTAL_VERIFIED_SPOTS} verified tascas, with ${spot.name} marked in ${spot.city}`}
     >
-      <rect x={VIEW.x} y={VIEW.y} width={VIEW.w} height={VIEW.h} fill="#EEEDE8" />
-      <path d={PORTUGAL} fill="#FFFFFF" />
-      <path d={OCEAN} fill={TINT} />
+      <rect x={VIEW.x} y={VIEW.y} width={VIEW.w} height={VIEW.h} fill={NIGHT.frame} />
+      <path d={PORTUGAL} fill={NIGHT.land} />
+      <path d={OCEAN} fill={NIGHT.ocean} />
       {[30, 42, 66, 78, 90].map((y) => (
         <path
           key={y}
           d={`M35.6 ${y}q1.2-1 2.4 0t2.4 0`}
           fill="none"
-          stroke="var(--p-accent)"
+          stroke={NIGHT.line}
           strokeWidth="0.35"
-          opacity="0.35"
+          opacity="0.3"
         />
       ))}
       <path
         d={BORDER}
         fill="none"
-        stroke="var(--p-muted)"
+        stroke={NIGHT.muted}
         strokeWidth="0.45"
         strokeDasharray="1.4 1.1"
-        opacity="0.7"
+        opacity="0.75"
       />
       <path
         d={COAST}
         fill="none"
-        stroke="var(--p-accent)"
-        strokeWidth="0.7"
+        stroke={NIGHT.line}
+        strokeWidth="0.6"
         strokeLinejoin="round"
+        opacity="0.85"
       />
       <path
         d={DOURO}
         fill="none"
-        stroke="var(--p-accent)"
-        strokeWidth="0.6"
+        stroke={NIGHT.line}
+        strokeWidth="0.55"
         strokeLinecap="round"
-        opacity="0.8"
+        opacity="0.6"
       />
       <path
         d={MONDEGO}
         fill="none"
-        stroke="var(--p-accent)"
-        strokeWidth="0.6"
+        stroke={NIGHT.line}
+        strokeWidth="0.55"
         strokeLinecap="round"
-        opacity="0.8"
+        opacity="0.6"
       />
 
-      {/* All 222 verified spots. */}
-      <path
-        d={CONSTELLATION_PATH}
-        fill="none"
-        stroke={COBALT}
-        strokeOpacity="0.24"
-        strokeWidth="1.15"
-        strokeLinecap="round"
-        data-testid="tasca-constellation"
-        data-count={TASCAS_CONSTELLATION.length}
-      />
+      {/* All 224 verified spots: a soft cobalt halo under a bright core. */}
+      <g className="tc-dots">
+        <path
+          d={CONSTELLATION_PATH}
+          fill="none"
+          stroke={NIGHT.halo}
+          strokeOpacity="0.38"
+          strokeWidth="2.6"
+          strokeLinecap="round"
+        />
+        <path
+          d={CONSTELLATION_PATH}
+          fill="none"
+          stroke={NIGHT.core}
+          strokeOpacity="0.9"
+          strokeWidth="1"
+          strokeLinecap="round"
+          data-testid="tasca-constellation"
+          data-count={TASCAS_CONSTELLATION.length}
+        />
+      </g>
 
-      <g className="font-data" fill="var(--p-muted)" fontSize="3.2">
+      <g className="font-data" fill={NIGHT.muted} fontSize="3.2">
         <text x="30" y="62" transform="rotate(-90 30 62)" textAnchor="middle" letterSpacing="0.6">
           ATLÂNTICO
         </text>
@@ -262,7 +289,7 @@ function NorthMap({ spot, pinKey }: { spot: TascaSpot; pinKey: string }): ReactE
           ESPANHA
         </text>
       </g>
-      <g className="font-display" fill="var(--p-accent)" fontSize="3.6" fontStyle="italic">
+      <g fill={NIGHT.line} fontSize="3.4" fontWeight="500" opacity="0.85">
         <text x="74" y="51" textAnchor="middle">
           Douro
         </text>
@@ -275,17 +302,23 @@ function NorthMap({ spot, pinKey }: { spot: TascaSpot; pinKey: string }): ReactE
         const { x, y } = projectToMap(place.lat, place.lon);
         return (
           <g key={place.label}>
-            <circle cx={x} cy={y} r="1.1" fill="#FFFFFF" stroke="var(--p-fg)" strokeWidth="0.5" />
+            <circle
+              cx={x}
+              cy={y}
+              r="1.1"
+              fill={NIGHT.label}
+              stroke={NIGHT.land}
+              strokeWidth="0.5"
+            />
             <text
               x={x + place.dx}
               y={y + place.dy}
               textAnchor={place.anchor}
-              className="font-data"
-              fill="var(--p-fg)"
+              fill={NIGHT.label}
               fontSize="4"
-              fontWeight="500"
-              stroke="#FFFFFF"
-              strokeWidth="0.9"
+              fontWeight="600"
+              stroke={NIGHT.land}
+              strokeWidth="1"
               paintOrder="stroke"
             >
               {place.label}
@@ -296,8 +329,8 @@ function NorthMap({ spot, pinKey }: { spot: TascaSpot; pinKey: string }): ReactE
 
       {/* North arrow */}
       <g transform="translate(30.5 20)" aria-hidden="true">
-        <path d="M0 -4.2L2.1 1.6L0 0.5L-2.1 1.6Z" fill="var(--p-fg)" />
-        <text y="6.6" textAnchor="middle" className="font-data" fill="var(--p-fg)" fontSize="3.4">
+        <path d="M0 -4.2L2.1 1.6L0 0.5L-2.1 1.6Z" fill={NIGHT.label} />
+        <text y="6.6" textAnchor="middle" className="font-data" fill={NIGHT.label} fontSize="3.4">
           N
         </text>
       </g>
@@ -307,7 +340,7 @@ function NorthMap({ spot, pinKey }: { spot: TascaSpot; pinKey: string }): ReactE
         <path
           d={`M${scaleX} ${scaleY - 1}v1h${FIFTY_KM}v-1`}
           fill="none"
-          stroke="var(--p-fg)"
+          stroke={NIGHT.label}
           strokeWidth="0.5"
         />
         <text
@@ -315,7 +348,7 @@ function NorthMap({ spot, pinKey }: { spot: TascaSpot; pinKey: string }): ReactE
           y={scaleY - 2.2}
           textAnchor="middle"
           className="font-data"
-          fill="var(--p-fg)"
+          fill={NIGHT.label}
           fontSize="3"
         >
           50 km
@@ -324,14 +357,14 @@ function NorthMap({ spot, pinKey }: { spot: TascaSpot; pinKey: string }): ReactE
 
       <g key={pinKey} transform={`translate(${pin.x} ${pin.y})`}>
         <circle className="tc-pin-pulse" r="2.4" fill="none" stroke={GOLD} strokeWidth="0.8" />
-        <g className="tc-pin">
+        <g className="tc-pin" style={{ filter: `drop-shadow(0 0 1.6px ${GOLD})` }}>
           <path
             d="M0 0C-1.3-2.6-3.6-4.4-3.6-7.2a3.6 3.6 0 1 1 7.2 0C3.6-4.4 1.3-2.6 0 0Z"
-            fill="var(--p-accent)"
-            stroke="#FFFFFF"
-            strokeWidth="0.7"
+            fill={GOLD}
+            stroke={NIGHT.pinCenter}
+            strokeWidth="0.5"
           />
-          <circle cy="-7.2" r="1.45" fill={GOLD} />
+          <circle cy="-7.2" r="1.45" fill={NIGHT.pinCenter} />
         </g>
       </g>
     </svg>
@@ -354,8 +387,8 @@ export default function TascasCardModel(): ReactElement {
   const count = TASCA_SPOTS.length;
 
   /* After a flip, move focus onto the face that just turned up (each face is a programmatic
-     focus stop, `tabIndex={-1}`), so the next Tab lands on that face's own controls — e.g.
-     straight onto "Open in Google Maps" — instead of skipping past them. */
+     focus stop, `tabIndex={-1}`), so the next Tab lands on that face's own controls (e.g.
+     straight onto "Open in Google Maps") instead of skipping past them. */
   useEffect(() => {
     if (!flipFocus.current) return;
     flipFocus.current = false;
@@ -395,11 +428,11 @@ export default function TascasCardModel(): ReactElement {
 
       <div id={sceneId} className="tc-scene @container flex-1">
         <div className="tc-card min-h-[19rem]" data-flipped={isMap || undefined}>
-          {/* Front — the guide card */}
+          {/* Front: the guide card, on lamp-lit paper */}
           <article
             ref={frontRef}
             tabIndex={-1}
-            className="tc-face tc-front flex flex-col gap-4 p-5 sm:p-6"
+            className="tc-face tc-front flex flex-col gap-4 px-5 pt-7 pb-5 sm:px-6 sm:pt-8"
             inert={isMap}
             aria-hidden={isMap || undefined}
             aria-label={`${spot.name}, ${spot.city}`}
@@ -407,13 +440,13 @@ export default function TascasCardModel(): ReactElement {
             <div className="flex items-center justify-between gap-3">
               <span
                 className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold text-p-accent"
-                style={{ background: TINT }}
+                style={{ background: CITY_TINT }}
               >
                 <span aria-hidden="true" className="size-1.5 rounded-full bg-p-accent" />
                 {spot.city}
                 <span className="sr-only">, Northern Portugal</span>
               </span>
-              <span className="font-data border border-p-border px-2 py-0.5 text-xs text-p-fg">
+              <span className="font-data rounded-lg border border-p-border px-2 py-0.5 text-xs text-p-fg">
                 <span className="sr-only">Price per person </span>
                 {spot.price}
               </span>
@@ -421,7 +454,7 @@ export default function TascasCardModel(): ReactElement {
 
             <p
               lang="pt-PT"
-              className="font-display text-[clamp(1.5rem,1.25rem+1vw,1.875rem)] leading-[1.08] font-medium tracking-[-0.01em] text-p-fg"
+              className="text-[clamp(1.5rem,1.25rem+1vw,1.75rem)] leading-[1.08] font-[650] tracking-[-0.03em] text-p-fg"
             >
               {spot.name}
             </p>
@@ -433,7 +466,7 @@ export default function TascasCardModel(): ReactElement {
 
             <blockquote
               lang="pt-PT"
-              className="font-display my-auto border-l-2 py-1 pl-4 text-[1.1875rem] leading-snug text-p-fg/90 italic sm:text-[1.3125rem]"
+              className="my-auto border-l-2 py-0.5 pl-4 text-[1.0625rem] leading-snug font-[450] text-[#2a2e35] sm:text-[1.125rem]"
               style={{ borderColor: GOLD }}
             >
               {spot.note}
@@ -444,45 +477,46 @@ export default function TascasCardModel(): ReactElement {
                 Closed <span className="text-p-fg">{spot.closed}</span>
               </li>
               {spot.cashOnly && (
-                <li className="font-data rounded-sm border border-p-fg px-1.5 py-0.5 font-medium text-p-fg">
+                <li className="font-data rounded-md border border-p-fg px-1.5 py-0.5 font-medium text-p-fg">
                   Cash only
                 </li>
               )}
             </ul>
           </article>
 
-          {/* Back — the map */}
+          {/* Back: the cobalt-night map */}
           <div
             ref={backRef}
             tabIndex={-1}
             role="group"
             aria-label={`Map for ${spot.name}`}
-            className="tc-face tc-back grid content-start gap-4 p-3 @md:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] @md:items-center sm:p-4"
+            className="tc-face tc-back grid content-start gap-4 p-3 @sm:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] @sm:items-center"
             inert={!isMap}
             aria-hidden={!isMap || undefined}
           >
-            <div className="w-full overflow-hidden border border-p-border">
+            <div className="mx-auto w-full max-w-[16rem] overflow-hidden rounded-xl border border-p-border @sm:max-w-none">
               <NorthMap spot={spot} pinKey={`${spot.id}-${mapVisits}`} />
             </div>
-            <div className="flex flex-col gap-2.5 px-1 pb-1">
-              <p className="eyebrow text-p-muted">Address</p>
-              <p lang="pt-PT" className="font-display text-lg leading-snug font-medium text-p-fg">
+            <div className="flex flex-col gap-2 px-1 pb-1">
+              <p className="eyebrow hidden text-p-muted @sm:block">Address</p>
+              <p
+                lang="pt-PT"
+                className="text-base leading-snug font-semibold tracking-[-0.015em] text-p-fg"
+              >
                 {spot.name}
               </p>
               <p lang="pt-PT" className="text-sm text-p-fg">
                 {spot.address}
               </p>
-              <p className="font-data text-xs text-p-muted">{spot.coords}</p>
+              <p className="font-data hidden text-xs text-p-muted @sm:block">{spot.coords}</p>
               <a
                 href={mapsHref(spot)}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="btn btn-secondary mt-1 self-start text-sm"
+                className="btn btn-ghost mt-1 min-h-10 w-full gap-1.5 px-3 text-[0.8125rem]"
               >
                 Open in Google Maps
-                <span aria-hidden="true" className="btn-glyph btn-glyph-up">
-                  ↗
-                </span>
+                <ArrowUpRight aria-hidden="true" className="icon-up size-3.5" strokeWidth={2} />
                 <span className="sr-only"> (opens in a new tab)</span>
               </a>
             </div>
@@ -490,20 +524,23 @@ export default function TascasCardModel(): ReactElement {
         </div>
       </div>
 
-      <div className="grid grid-cols-2 gap-3">
+      <div className="mx-auto grid w-full max-w-[440px] grid-cols-2 gap-2.5">
         <button
           type="button"
           aria-controls={sceneId}
           onClick={toggleView}
-          className="btn btn-secondary w-full"
+          className="btn btn-ghost w-full"
         >
+          {isMap ? (
+            <RotateCcw aria-hidden="true" className="size-4" strokeWidth={2} />
+          ) : (
+            <MapIcon aria-hidden="true" className="size-4" strokeWidth={1.75} />
+          )}
           {isMap ? 'Back to card' : 'See on map'}
         </button>
-        <button type="button" onClick={next} className="btn btn-secondary w-full">
+        <button type="button" onClick={next} className="btn btn-ghost w-full">
           Next tasca
-          <span aria-hidden="true" className="btn-glyph btn-glyph-move">
-            →
-          </span>
+          <ArrowRight aria-hidden="true" className="icon-move size-4" strokeWidth={2} />
         </button>
       </div>
 
@@ -511,20 +548,20 @@ export default function TascasCardModel(): ReactElement {
         {announcement}
       </p>
 
-      <figcaption className="flex flex-wrap items-baseline gap-x-1.5 gap-y-1 text-[0.8125rem] text-p-muted">
-        <span>
-          {count} of {TOTAL_VERIFIED_SPOTS} verified spots —
-        </span>
+      <figcaption className="text-center text-[0.8125rem] leading-relaxed text-balance text-p-muted">
+        {count} of {TOTAL_VERIFIED_SPOTS} verified spots.{' '}
         <a
           href="https://tascasguide.github.io/"
           target="_blank"
           rel="noopener noreferrer"
-          className="text-link inline-flex min-h-[44px] items-center font-medium text-p-accent"
+          className="text-link font-medium text-p-accent"
         >
-          Explore full map on tascasguide.github.io
-          <span aria-hidden="true" className="font-data ml-1">
-            ↗
-          </span>
+          Explore the full map on tascasguide.github.io
+          <ArrowUpRight
+            aria-hidden="true"
+            className="ml-1 inline-block size-3.5 align-[-2px]"
+            strokeWidth={2}
+          />
           <span className="sr-only"> (opens in a new tab)</span>
         </a>
       </figcaption>

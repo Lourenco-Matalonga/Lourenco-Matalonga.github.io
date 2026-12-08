@@ -1,4 +1,5 @@
 ---
+import geistLatin from '@fontsource-variable/geist/files/geist-latin-wght-normal.woff2?url';
 import { ClientRouter } from 'astro:transitions';
 import Footer from '../components/Footer.astro';
 import Header from '../components/Header.astro';
@@ -14,14 +15,14 @@ interface Props {
 }
 
 const { title, description = site.description, ogType = 'website', noindex = false } = Astro.props;
-const pageTitle = title ? `${title} — ${site.name}` : site.title;
+const pageTitle = title ? `${title} · ${site.name}` : site.title;
 const canonical = new URL(Astro.url.pathname, Astro.site ?? site.url).href;
 const ogImage = new URL('/og-image.png', Astro.site ?? site.url).href;
-const ogImageAlt = `${site.name} — Working Models: Rhyzlo and TascasGuide`;
+const ogImageAlt = `${site.name}: free tools, built in the open. Rhyzlo and TascasGuide.`;
 ---
 
 <!doctype html>
-<html lang={site.locale} class="no-js">
+<html lang={site.locale} data-theme="dark" class="no-js">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -30,11 +31,11 @@ const ogImageAlt = `${site.name} — Working Models: Rhyzlo and TascasGuide`;
     {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
     <meta name="author" content={site.name} />
     <meta name="generator" content={Astro.generator} />
-    <meta name="color-scheme" content="light dark" />
-    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#F6F4EF" />
-    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#111110" />
+    <meta name="color-scheme" content="dark light" />
+    <meta name="theme-color" content="#06070A" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="sitemap" href="/sitemap-index.xml" />
+    <link rel="preload" href={geistLatin} as="font" type="font/woff2" crossorigin />
 
     <meta property="og:type" content={ogType} />
     <meta property="og:site_name" content={site.name} />
@@ -53,8 +54,9 @@ const ogImageAlt = `${site.name} — Working Models: Rhyzlo and TascasGuide`;
     <meta name="twitter:image" content={ogImage} />
     <meta name="twitter:image:alt" content={ogImageAlt} />
 
-    <!-- Zero-FOUC theme: resolve before first paint, and carry it across client-side navigations.
-         Also lifts the `no-js` guard so JS-only controls (the theme toggle) only appear when they work. -->
+    <!-- Zero-FOUC theme. Dark is the default for everyone; light only applies when the visitor
+         chose it (stored as `theme-v2`). Carried across client-side navigations, and lifts the
+         `no-js` guard so JS-only controls (the theme toggle) only appear when they work. -->
     <script is:inline>
       (() => {
         const root = document.documentElement;
@@ -62,24 +64,26 @@ const ogImageAlt = `${site.name} — Working Models: Rhyzlo and TascasGuide`;
         if (window.__lmThemeBoot) return;
         window.__lmThemeBoot = true;
 
-        const resolve = () => {
-          let stored = null;
-          try {
-            stored = localStorage.getItem('theme');
-          } catch {
-            /* storage unavailable (private mode) — fall back to the system preference */
-          }
-          if (stored === 'light' || stored === 'dark') return stored;
-          return matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        const apply = (doc, theme) => {
+          doc.documentElement.dataset.theme = theme;
+          doc
+            .querySelector('meta[name="theme-color"]')
+            ?.setAttribute('content', theme === 'light' ? '#FAFAFB' : '#06070A');
         };
-        root.dataset.theme = resolve();
+        let stored = null;
+        try {
+          stored = localStorage.getItem('theme-v2');
+        } catch {
+          /* storage unavailable (private mode): stay on the dark default */
+        }
+        apply(document, stored === 'light' ? 'light' : 'dark');
+
         document.addEventListener('astro:before-swap', (event) => {
-          const next = event.newDocument.documentElement;
           // The live document is the source of truth: it holds the visitor's choice even when
           // localStorage is blocked and the toggle could not persist it.
-          const current = document.documentElement.dataset.theme;
-          next.dataset.theme = current === 'light' || current === 'dark' ? current : resolve();
-          next.classList.remove('no-js');
+          const current = document.documentElement.dataset.theme === 'light' ? 'light' : 'dark';
+          apply(event.newDocument, current);
+          event.newDocument.documentElement.classList.remove('no-js');
         });
       })();
     </script>
@@ -91,16 +95,16 @@ const ogImageAlt = `${site.name} — Working Models: Rhyzlo and TascasGuide`;
       Skip to content
     </a>
     <Header />
-    <main id="main" tabindex="-1" class="flex-1 focus:outline-none">
+    <main id="main" tabindex="-1" class="flex-1 overflow-x-clip focus:outline-none">
       <slot />
     </main>
     <Footer />
 
     <script>
-      import { initAccentBleed } from '../scripts/accent-bleed';
+      import { initSpotlight } from '../scripts/spotlight';
       import { initThemeToggle } from '../scripts/theme-toggle';
 
-      initAccentBleed();
+      initSpotlight();
       initThemeToggle();
     </script>
   </body>

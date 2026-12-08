@@ -1,28 +1,35 @@
 ---
+import { ArrowLeft } from 'lucide-react';
 import BaseLayout from '../layouts/BaseLayout.astro';
 ---
 
 <BaseLayout title="Page not found" description="This page doesn't exist." noindex>
-  <section
-    aria-labelledby="nf-heading"
-    class="mx-auto flex max-w-7xl flex-col items-start px-5 py-24 sm:px-8 sm:py-32"
-  >
-    <p class="font-data text-sm text-host-muted">Error 404</p>
-    <h1
-      id="nf-heading"
-      class="font-display mt-4 max-w-[16ch] text-[clamp(2.5rem,1.8rem+3vw,4.5rem)] leading-[1] font-medium tracking-[-0.03em]"
+  <section aria-labelledby="nf-heading" class="hero">
+    <div
+      class="hero-backdrop"
+      aria-hidden="true"
+      style={{ '--light-a': '#7d8394', '--light-b': '#7d8394' }}
     >
-      This page isn’t part of the collection.
-    </h1>
-    <p class="mt-5 max-w-[48ch] text-host-muted">
-      The link may be out of date, or the project may have moved. Everything that’s live is on the
-      front page.
-    </p>
-    <a class="btn btn-primary mt-8" href="/">
-      Back to all projects{' '}
-      <span class="btn-glyph btn-glyph-move" aria-hidden="true">
-        →
-      </span>
-    </a>
+      <div class="hero-grid"></div>
+      <div class="hero-light hero-light-a"></div>
+      <div class="hero-light hero-light-b"></div>
+    </div>
+    <div class="mx-auto flex max-w-[1200px] flex-col items-center px-5 py-24 text-center sm:px-8 sm:py-32">
+      <p class="chip-mono">Error 404</p>
+      <h1
+        id="nf-heading"
+        class="mt-6 max-w-[16ch] text-[clamp(2.5rem,1.6rem+3.4vw,4.5rem)] leading-[1] font-[650] tracking-[-0.045em]"
+      >
+        Nothing lives at this address.
+      </h1>
+      <p class="mt-5 max-w-[46ch] text-host-muted sm:text-lg">
+        The link may be out of date, or the page may have moved. Everything that's live is on the
+        home page.
+      </p>
+      <a class="btn btn-primary mt-9" href="/">
+        <ArrowLeft className="icon-back size-4" aria-hidden="true" strokeWidth={2} />
+        Back to the home page
+      </a>
+    </div>
   </section>
 </BaseLayout>

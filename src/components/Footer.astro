@@ -1,54 +1,94 @@
 ---
-import { ArrowUpRight, Mail } from 'lucide-react';
+import { getCollection } from 'astro:content';
+import { ArrowUpRight, Lightbulb } from 'lucide-react';
 import { site } from '../data/site';
+import { partitionProjects } from '../lib/projects';
+import GitHubMark from './GitHubMark.astro';
 
 const year = new Date().getFullYear();
+const { flagships } = partitionProjects(await getCollection('projects'));
+const lights = {
+  '--light-a': flagships[0]?.data.theme.aura ?? '#7d8394',
+  '--light-b': flagships[1]?.data.theme.aura ?? flagships[0]?.data.theme.aura ?? '#7d8394',
+};
+const elsewhere = [site.email, ...site.social.filter((link) => link.label !== 'GitHub')];
 ---
 
-<footer id="contact" class="bleed-rule mt-24 border-t">
-  <div class="mx-auto grid max-w-7xl gap-10 px-5 py-14 sm:px-8 md:grid-cols-[1fr_auto] md:items-end">
-    <div class="max-w-xl">
-      <p class="eyebrow text-host-muted">Contact</p>
-      <h2 class="font-display mt-3 text-3xl leading-tight font-medium tracking-tight sm:text-4xl">
-        Have a product that needs building?
-      </h2>
-      <p class="mt-3 text-host-muted">
-        I take on a small number of focused projects. The fastest way to reach me is email.
-      </p>
-      <a class="btn btn-primary mt-6" href={site.email.href}>
-        <Mail className="size-4" aria-hidden="true" strokeWidth={1.75} />
-        {site.email.value}
-      </a>
+<footer id="follow" class="mx-auto mt-28 w-full max-w-[1200px] px-3 pb-3 sm:px-5 sm:pb-5">
+  <div class="footer-band" style={lights}>
+    <div class="band-backdrop" aria-hidden="true">
+      <div class="band-grid"></div>
+      <div class="band-light band-light-a"></div>
+      <div class="band-light band-light-b"></div>
     </div>
 
-    <ul class="flex flex-col gap-1 md:items-end" aria-label="Elsewhere">
-      {site.social.map((link) => (
-        <li>
-          <a
-            href={link.href}
-            target="_blank"
-            rel="noopener noreferrer"
-            class="group inline-flex min-h-11 items-center gap-2 text-sm"
-          >
-            <span class="eyebrow w-20 text-host-muted md:text-right">{link.label}</span>
-            <span class="text-link font-medium">{link.value}</span>
-            <ArrowUpRight
-              className="size-4 text-host-muted transition-transform duration-150 group-hover:translate-x-px group-hover:-translate-y-px"
-              aria-hidden="true"
-              strokeWidth={1.75}
-            />
-            <span class="sr-only"> (opens in a new tab)</span>
-          </a>
-        </li>
-      ))}
-    </ul>
-  </div>
-  <div class="bleed-rule border-t">
-    <div class="font-data mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 px-5 py-5 text-xs text-host-muted sm:px-8">
-      <p>
+    <div class="flex flex-col items-center px-6 pt-16 pb-12 text-center sm:px-10 sm:pt-20">
+      <p class="chip-mono">Open &amp; free</p>
+      <h2 class="mt-6 max-w-[18ch] text-[clamp(2rem,1.3rem+2.6vw,3.25rem)] leading-[1.02] font-[650] tracking-[-0.04em]">
+        More free tools are on the way.
+      </h2>
+      <p class="mt-5 max-w-[52ch] text-base leading-relaxed text-host-muted sm:text-lg">
+        Everything I make is free to use, and the code is public where it can be. Follow along on
+        GitHub, or send me an idea for something you wish existed.
+      </p>
+      <div class="mt-8 flex flex-wrap justify-center gap-3">
+        <a
+          class="btn btn-primary"
+          href={site.github.href}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <GitHubMark class="size-4" />
+          Follow on GitHub
+          <ArrowUpRight className="icon-up size-4" aria-hidden="true" strokeWidth={2} />
+          <span class="sr-only"> (opens in a new tab)</span>
+        </a>
+        <a class="btn btn-ghost" href={site.ideaHref}>
+          <Lightbulb className="size-4" aria-hidden="true" strokeWidth={1.75} />
+          Send an idea
+        </a>
+      </div>
+
+      <ul
+        class="mt-10 flex flex-wrap items-center justify-center gap-x-6 gap-y-1 text-sm"
+        aria-label="Elsewhere"
+      >
+        {elsewhere.map((link) => (
+          <li>
+            <a
+              href={link.href}
+              class="inline-flex min-h-11 items-center gap-2 text-host-muted transition-colors duration-150 hover:text-host-fg"
+              {...(link.external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+            >
+              <span class="eyebrow text-host-subtle">{link.label}</span>
+              <span class="font-medium">{link.value}</span>
+              {link.external && (
+                <>
+                  <ArrowUpRight className="size-3.5" aria-hidden="true" strokeWidth={2} />
+                  <span class="sr-only"> (opens in a new tab)</span>
+                </>
+              )}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+
+    <div class="flex flex-wrap items-center justify-between gap-x-6 gap-y-1 border-t border-host-rule px-6 py-4 text-[0.8125rem] text-host-subtle sm:px-8">
+      <p class="font-data">
         © {year} {site.name}
       </p>
-      <p>Built with Astro · Hosted on GitHub Pages</p>
+      <a
+        class="inline-flex min-h-11 items-center gap-1.5 transition-colors duration-150 hover:text-host-fg"
+        href={site.repoUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        <GitHubMark class="size-3.5" />
+        This site is open source
+        <ArrowUpRight className="size-3.5" aria-hidden="true" strokeWidth={2} />
+        <span class="sr-only"> (opens in a new tab)</span>
+      </a>
     </div>
   </div>
 </footer>

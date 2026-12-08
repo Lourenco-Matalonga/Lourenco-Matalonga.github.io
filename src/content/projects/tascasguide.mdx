@@ -1,28 +1,37 @@
 ---
 title: TascasGuide
 subtitle: Tascas do Norte
-oneLiner: A curated road guide to 222 authentic, affordable tascas across Northern Portugal—from Coimbra northward.
-tagline: 222 Northern Portugal tascas
+oneLiner: A hand-checked road guide to 224 cheap, family-run tascas across Northern Portugal, from Coimbra up.
+tagline: 224 tascas across the North
 status: live
 tier: flagship
 modelId: tascasguide
 url: https://tascasguide.github.io/
 domainLabel: tascasguide.github.io
+repoUrl: https://github.com/TascasGuide/tascasguide.github.io
 year: 2026
-role: Creator, Curator & Builder
+role: Curator, designer & builder
 stack:
   - TypeScript
   - Preact
-  - Static Web
-  - Maps
-  - Editorial CSS
+  - MapLibre GL
+  - OpenFreeMap
+  - Offline PWA
 metrics:
-  - value: '222'
-    label: Verified tascas
-  - value: '135'
+  - value: '224'
+    label: Verified spots
+  - value: '100'
     label: Towns & cities
   - value: '12'
-    label: Road routes
+    label: Regions
+highlights:
+  - Free to use
+  - No sign-up
+  - Works offline
+screenshot:
+  src: /screenshots/tascasguide-live.webp
+  alt: 'The tascasguide.github.io explorer: a list of 224 tascas next to a map of Northern Portugal with every spot pinned.'
+  captured: December 2026
 order: 2
 theme:
   scheme: light
@@ -34,46 +43,59 @@ theme:
   accentFg: '#FFFFFF'
   border: '#D8D7D1'
   texture: azulejo
+  aura: '#3B6BFF'
+  aura2: '#F5C518'
+  night:
+    bg: '#0A1030'
+    surface: '#0F1842'
+    fg: '#EEF1FF'
+    muted: '#A9B4E0'
+    accent: '#8FAAFF'
+    accentSolid: '#2F5BF0'
+    accentFg: '#FFFFFF'
+    border: '#27336E'
 ---
 
 ## The best tables never top a ranking
 
-The best meals in Northern Portugal happen in tascas—small, family-run dining rooms with a
+The best meals in Northern Portugal happen in tascas: small, family-run dining rooms with a
 handwritten menu, a daily dish and a bill that rarely needs a second look. They are also the
 hardest places to find. Review platforms reward volume and polish, so search results fill up
 with tourist-facing restaurants while the neighbourhood tasca around the corner, with no website
 and a hand-painted sign, barely registers.
 
-On the road it gets worse: a ranked list doesn't tell you whether a place only takes cash,
-which day it closes, or whether it sits on the way to where you are actually going.
+On the road it gets worse. A ranked list doesn't tell you whether a place only takes cash, which
+day it closes, or whether it sits on the way to where you are actually going.
 
-## A road guide, verified one door at a time
+## A road guide, checked one door at a time
 
-TascasGuide is a curated road guide to the tascas worth stopping for.
+TascasGuide is a free road guide to the tascas worth stopping for.
 
-- **222 spots verified one by one**, from Coimbra northward—each one chosen by hand, not
-  scraped or ranked by an algorithm.
-- **Curated road-trip routes** that string tascas together along real drives, so the guide works
-  as a plan for the day rather than a list of pins.
-- **The details that matter at the door:** price ranges, cash-only notes and closing days, written
-  down before you make the trip.
-- **One-tap Google Maps** on every entry, straight from the guide into turn-by-turn directions.
+- **224 spots in 100 towns and 12 regions**, from Coimbra northward. Each one is picked and
+  checked by hand, not scraped or ranked by an algorithm.
+- **Six road routes** that string tascas together along real drives, so the guide works as a plan
+  for the day rather than a list of pins. There is a motorbike mode too.
+- **The details that matter at the door:** price ranges, cash-only notes and closing days,
+  written down before you make the trip.
+- **One tap to directions** from every entry, straight into Google Maps.
 
 ## Built for one bar of signal
 
-**One static bundle, built for spotty reception.** Inland roads in the North drop to a bar of
-signal without warning. The guide ships as a single, fast static site with no backend and no
-accounts, so once it has loaded, browsing and filtering never wait on a server round-trip.
+**It works offline.** Inland roads in the North drop to a bar of signal without warning. The
+guide saves itself to the device on the first visit, so the list, search and filters keep
+working with no connection at all.
 
-**Azulejo editorial craft.** The design borrows from Portuguese tile work and printed guidebooks—a cobalt-and-white palette, a confident serif and restrained ornament—so the guide feels like
-it belongs to the places it describes rather than to a generic listings app.
+**It looks like where it's from.** The design borrows from Portuguese tile work and printed
+guidebooks: a cobalt-and-white palette, an azulejo border and restrained ornament, so the guide
+feels like it belongs to the places it describes rather than to a generic listings app.
 
-**Mobile-first ergonomics.** It is designed for one hand at a car window or a restaurant door:
-large touch targets, the essentials visible without scrolling, and the directions button always
+**One hand, at a car window.** It is designed for a phone held at a car window or a restaurant
+door: large touch targets, the essentials visible without scrolling, and directions always
 within thumb reach.
 
-## 222 tascas, one tap from directions
+## Open and free
 
-TascasGuide is live at [tascasguide.github.io](https://tascasguide.github.io/). It turns a
-scattered, word-of-mouth tradition into a trustworthy, road-ready reference—222 tascas, verified
-one by one, one tap away from directions.
+TascasGuide is live at [tascasguide.github.io](https://tascasguide.github.io/), and the code is
+public on [GitHub](https://github.com/TascasGuide/tascasguide.github.io). It turns a scattered,
+word-of-mouth tradition into a reference you can trust on the road: 224 tascas, each one tap
+away from directions.

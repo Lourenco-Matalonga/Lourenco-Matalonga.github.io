@@ -1,5 +1,6 @@
 ---
 import { getCollection } from 'astro:content';
+import { ArrowDown } from 'lucide-react';
 import CatalogueTable from '../components/CatalogueTable.astro';
 import LaunchRail from '../components/LaunchRail.astro';
 import ProjectPlate from '../components/ProjectPlate.astro';
@@ -9,39 +10,61 @@ import { hasIndexOfWorks, partitionProjects } from '../lib/projects';
 
 const partitioned = partitionProjects(await getCollection('projects'));
 const { flagships, standard, allSorted } = partitioned;
-const plates = [...flagships, ...standard];
+const showcases = [...flagships, ...standard];
 const showIndex = hasIndexOfWorks(partitioned);
+const liveCount = showcases.filter((p) => p.data.status === 'live').length;
+const lights = {
+  '--light-a': flagships[0]?.data.theme.aura ?? '#7d8394',
+  '--light-b': flagships[1]?.data.theme.aura ?? flagships[0]?.data.theme.aura ?? '#7d8394',
+};
+const [headlineTop, headlineBottom] = site.intro.headline;
 ---
 
 <BaseLayout>
-  <section
-    aria-labelledby="intro-heading"
-    class="mx-auto grid max-w-7xl gap-8 px-5 pt-10 pb-12 sm:px-8 sm:pt-14 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:items-end lg:gap-14 lg:pb-16"
-  >
-    <div>
-      <p class="eyebrow text-host-muted">{site.intro.eyebrow}</p>
-      <h1
-        id="intro-heading"
-        class="font-display mt-4 max-w-[16ch] text-[clamp(2.25rem,1.6rem+3vw,4rem)] text-balance leading-[1.02] font-medium tracking-[-0.03em]"
-      >
-        {site.intro.headline}
+  <section aria-labelledby="intro-heading" class="hero" style={lights}>
+    <div class="hero-backdrop" aria-hidden="true">
+      <div class="hero-grid"></div>
+      <div class="hero-light hero-light-a"></div>
+      <div class="hero-light hero-light-b"></div>
+    </div>
+
+    <div class="mx-auto flex max-w-[1200px] flex-col items-center px-5 pt-16 text-center sm:px-8 sm:pt-20">
+      <p class="chip-mono">{site.intro.eyebrow}</p>
+      <h1 id="intro-heading" class="hero-title mt-6">
+        <span class="block text-host-fg">{headlineTop}</span>
+        <span class="block text-host-muted">{headlineBottom}</span>
       </h1>
-      <p class="mt-5 max-w-[54ch] text-base leading-relaxed text-host-muted sm:text-lg">
+      <p class="mt-6 max-w-[54ch] text-base leading-relaxed text-host-muted sm:text-lg">
         {site.intro.subline}
       </p>
+
+      <LaunchRail projects={flagships} class="mt-10 w-full" />
+
+      <a href="#projects" class="quiet-link mt-5">
+        See how they work
+        <ArrowDown className="size-4" aria-hidden="true" strokeWidth={2} />
+      </a>
     </div>
-    <LaunchRail projects={flagships} />
   </section>
 
-  <section id="work" aria-labelledby="work-heading" class="mx-auto max-w-7xl px-5 sm:px-8">
-    <div class="bleed-rule border-t pt-4 pb-8">
-      <h2 id="work-heading" class="eyebrow text-host-muted">
-        Selected work
+  <section
+    id="projects"
+    aria-labelledby="projects-heading"
+    class="mx-auto mt-14 max-w-[1200px] px-3 sm:mt-20 sm:px-5"
+  >
+    <div class="section-head mb-8 px-2 sm:mb-10">
+      <h2 id="projects-heading" class="eyebrow">
+        Projects
       </h2>
+      <p class="eyebrow">{liveCount} live · more soon</p>
     </div>
-    <ol class="flex flex-col gap-12 sm:gap-16">
-      {plates.map((project, index) => (
-        <li>
+    <ol class="flex flex-col gap-16 sm:gap-24">
+      {showcases.map((project, index) => (
+        <li
+          class="showcase-item"
+          style={{ '--aura': project.data.theme.aura }}
+          data-flip={index % 2 === 1 || undefined}
+        >
           <ProjectPlate project={project} index={index} />
         </li>
       ))}
@@ -52,12 +75,13 @@ const showIndex = hasIndexOfWorks(partitioned);
     <section
       id="index"
       aria-labelledby="index-heading"
-      class="mx-auto mt-24 max-w-7xl px-5 sm:px-8"
+      class="mx-auto mt-28 max-w-[1200px] px-5 sm:px-8"
     >
-      <div class="bleed-rule border-t pt-4 pb-6">
-        <h2 id="index-heading" class="eyebrow text-host-muted">
-          Index of works
+      <div class="section-head mb-6">
+        <h2 id="index-heading" class="eyebrow">
+          Everything else
         </h2>
+        <p class="eyebrow">{allSorted.length} projects</p>
       </div>
       <CatalogueTable projects={allSorted} />
     </section>

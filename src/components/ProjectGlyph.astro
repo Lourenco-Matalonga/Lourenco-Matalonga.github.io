@@ -1,0 +1,89 @@
+---
+import type { ModelId } from '../lib/schema';
+
+/**
+ * A project's app-icon glyph, drawn from its real identity:
+ * Rhyzlo: the three-band risk arc on obsidian teal.
+ * TascasGuide: the guide's own azulejo tile (cobalt field, white rhombus, gold centre).
+ * Anything else falls back to its initial on the project's night surface.
+ */
+interface Props {
+  modelId?: ModelId | undefined;
+  title: string;
+  /** Rendered size in px (the drawing is always crisp: a 44-unit viewBox). */
+  size?: number;
+  class?: string;
+}
+
+const { modelId, title, size = 44, class: className } = Astro.props;
+
+const CX = 22;
+const CY = 28;
+const R = 12;
+const point = (pct: number): string => {
+  const angle = Math.PI * (1 - pct / 100);
+  const x = Math.round((CX + R * Math.cos(angle)) * 100) / 100;
+  const y = Math.round((CY - R * Math.sin(angle)) * 100) / 100;
+  return `${x} ${y}`;
+};
+const band = (from: number, to: number): string => `M${point(from)}A${R} ${R} 0 0 1 ${point(to)}`;
+const BANDS = [
+  { d: band(0, 24), color: '#22C38E' },
+  { d: band(36, 54), color: '#F59E0B' },
+  { d: band(66, 100), color: '#F87171' },
+];
+const needle = (() => {
+  const angle = Math.PI * (1 - 16 / 100);
+  return {
+    x: Math.round((CX + 8.5 * Math.cos(angle)) * 100) / 100,
+    y: Math.round((CY - 8.5 * Math.sin(angle)) * 100) / 100,
+  };
+})();
+---
+
+<svg
+  class:list={['glyph', className]}
+  viewBox="0 0 44 44"
+  width={size}
+  height={size}
+  aria-hidden="true"
+  focusable="false"
+>
+  {modelId === 'rhyzlo' ? (
+    <>
+      <rect width="44" height="44" rx="12" fill="#081013" />
+      <rect width="44" height="44" rx="12" fill="#28AAB8" opacity="0.08" />
+      {BANDS.map((b) => (
+        <path d={b.d} fill="none" stroke={b.color} stroke-width="3" stroke-linecap="round" />
+      ))}
+      <path
+        d={`M${CX} ${CY}L${needle.x} ${needle.y}`}
+        stroke="#F4F7F8"
+        stroke-width="2"
+        stroke-linecap="round"
+      />
+      <circle cx={CX} cy={CY} r="2.4" fill="#F4F7F8" />
+    </>
+  ) : modelId === 'tascasguide' ? (
+    <>
+      <rect width="44" height="44" rx="12" fill="#1D3BB3" />
+      <path d="M22 6.5 37.5 22 22 37.5 6.5 22Z" fill="#F1EEE4" />
+      <circle cx="22" cy="22" r="7.4" fill="#1D3BB3" />
+      <circle cx="22" cy="22" r="3.6" fill="#F5C518" />
+    </>
+  ) : (
+    <>
+      <rect width="44" height="44" rx="12" style="fill: var(--n-surface, var(--host-chip))" />
+      <text
+        x="22"
+        y="28.5"
+        text-anchor="middle"
+        font-size="18"
+        font-weight="650"
+        style="fill: var(--n-accent, var(--host-fg)); font-family: var(--font-sans)"
+      >
+        {title.slice(0, 1).toUpperCase()}
+      </text>
+    </>
+  )}
+</svg>

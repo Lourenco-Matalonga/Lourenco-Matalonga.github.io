@@ -21,7 +21,7 @@ export const STATUS_LABELS: Readonly<Record<ProjectStatus, string>> = {
 };
 
 export interface PrimaryAction {
-  /** Visible label, without decorative glyphs (the UI adds ↗ / → itself). */
+  /** Visible label, without decorative icons (the UI adds them itself). */
   label: string;
   href: string;
   external: boolean;
@@ -33,7 +33,7 @@ export function storyHref(project: ProjectEntry): string {
 }
 
 /**
- * Stable ordering: status (live first) → explicit `order` → newest year → title.
+ * Stable ordering: status (live first), then explicit `order`, then newest year, then title.
  * Never mutates the input.
  */
 export function sortProjects<T extends ProjectEntry>(projects: readonly T[]): T[] {
@@ -75,7 +75,7 @@ export function hasIndexOfWorks(
   return partitioned.standard.length > 0 || partitioned.catalogue.length > 0;
 }
 
-/** Human-readable domain for a URL: `https://www.rhyzlo.com/` → `rhyzlo.com`. */
+/** Human-readable domain for a URL: `https://www.rhyzlo.com/` becomes `rhyzlo.com`. */
 export function domainFromUrl(url: string): string {
   const { hostname, pathname } = new URL(url);
   const host = hostname.replace(/^www\./, '');
@@ -112,7 +112,7 @@ export function getPrimaryAction(project: ProjectEntry): PrimaryAction {
   return { label: `Read the ${title} story`, href: storyHref(project), external: false };
 }
 
-/** Zero-based list index → museum-style catalogue number: `0` → `No. 001`. */
+/** Zero-based list index to museum-style catalogue number: `0` becomes `No. 001`. */
 export function formatCatalogueNumber(index: number): string {
   if (!Number.isInteger(index) || index < 0) {
     throw new RangeError(`Catalogue index must be a non-negative integer, received ${index}`);
@@ -120,20 +120,38 @@ export function formatCatalogueNumber(index: number): string {
   return `No. ${String(index + 1).padStart(3, '0')}`;
 }
 
-/** Two-digit plate index: `0` → `01`. */
+/** Two-digit plate index: `0` becomes `01`. */
 export function formatPlateNumber(index: number): string {
   return String(index + 1).padStart(2, '0');
 }
 
-/** Project theme → scoped CSS custom properties consumed by `.plate` and `p-*` utilities. */
+/**
+ * Project theme to scoped CSS custom properties.
+ *
+ * Emits both palettes: `--native-*` (the product's own colours) and `--n-*` (its night
+ * palette). `.project-scope` in `global.css` resolves the `--p-*` tokens the `p-*` utilities
+ * read from `--n-*` on the dark host and from `--native-*` on the light host, so one render
+ * serves both themes with no JS.
+ */
 export function themeToCssVars(theme: ProjectTheme): Record<string, string> {
+  const { night } = theme;
   return {
-    '--p-bg': theme.bg,
-    '--p-surface': theme.surface,
-    '--p-fg': theme.fg,
-    '--p-muted': theme.muted,
-    '--p-accent': theme.accent,
-    '--p-accent-fg': theme.accentFg,
-    '--p-border': theme.border,
+    '--aura': theme.aura,
+    '--aura-2': theme.aura2 ?? theme.aura,
+    '--native-bg': theme.bg,
+    '--native-surface': theme.surface,
+    '--native-fg': theme.fg,
+    '--native-muted': theme.muted,
+    '--native-accent': theme.accent,
+    '--native-accent-fg': theme.accentFg,
+    '--native-border': theme.border,
+    '--n-bg': night.bg,
+    '--n-surface': night.surface,
+    '--n-fg': night.fg,
+    '--n-muted': night.muted,
+    '--n-accent': night.accent,
+    '--n-accent-solid': night.accentSolid,
+    '--n-accent-fg': night.accentFg,
+    '--n-border': night.border,
   };
 }

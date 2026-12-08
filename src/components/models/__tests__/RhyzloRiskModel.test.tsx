@@ -27,11 +27,16 @@ describe('RhyzloRiskModel', () => {
     const rows = signalRows();
     expect(rows).toHaveLength(4);
     expect(rows.map((row) => row.textContent)).toEqual([
-      '✓Pass: Domain TOMLVerified',
-      '✓Pass: Issuer key & ageBlackholed',
-      '✓Pass: Freeze & clawbackDisabled',
-      '✓Pass: Top-10 holders12%',
+      'Pass: Domain TOMLVerified',
+      'Pass: Issuer key & ageBlackholed',
+      'Pass: Freeze & clawbackDisabled',
+      'Pass: Top-10 holders12%',
     ]);
+    // Status icons are crisp lucide SVGs, hidden from assistive tech (the text label speaks).
+    for (const row of rows) {
+      const icon = row.querySelector('svg');
+      expect(icon?.closest('[aria-hidden="true"]')).toBeTruthy();
+    }
   });
 
   it('wires the tabs to a labelled tabpanel', () => {
@@ -103,7 +108,28 @@ describe('RhyzloRiskModel', () => {
     expect(score()).toBe('88/100');
   });
 
-  it('marks the active tab for the visible 2px indicator', () => {
+  it('uses lucide icons for every status, never Unicode glyphs', () => {
+    const { container } = render(<RhyzloRiskModel />);
+    fireEvent.click(screen.getByRole('tab', { name: /Red-Flag Clone/ }));
+    // No Unicode check, cross or arrow glyphs (U+2713, U+2715, U+2197, U+2192).
+    expect(container.textContent).not.toMatch(/[\u2713\u2715\u2197\u2192]/u);
+    expect(container.querySelectorAll('svg.lucide').length).toBeGreaterThanOrEqual(6);
+    expect(container.querySelector('svg.lucide-x')).toBeTruthy();
+    fireEvent.click(screen.getByRole('tab', { name: /Unverified Token/ }));
+    expect(
+      container.querySelector('svg.lucide-triangle-alert, svg.lucide-alert-triangle'),
+    ).toBeTruthy();
+  });
+
+  it('tints the instrument well with the active tone', () => {
+    const { container } = render(<RhyzloRiskModel />);
+    const panel = container.querySelector<HTMLElement>('.rz-panel');
+    expect(panel?.style.getPropertyValue('--rz-tone')).toBe('#22C38E');
+    fireEvent.click(screen.getByRole('tab', { name: /Red-Flag Clone/ }));
+    expect(panel?.style.getPropertyValue('--rz-tone')).toBe('#F87171');
+  });
+
+  it('marks the active tab for the visible lifted state', () => {
     render(<RhyzloRiskModel />);
     const [verified, unverified] = screen.getAllByRole('tab');
     expect(verified?.hasAttribute('data-selected')).toBe(true);

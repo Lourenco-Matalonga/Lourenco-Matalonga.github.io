@@ -1,5 +1,6 @@
 ---
 import type { CollectionEntry } from 'astro:content';
+import { ArrowRight, ArrowUpRight } from 'lucide-react';
 import { STATUS_LABELS, formatCatalogueNumber, getPrimaryAction, storyHref } from '../lib/projects';
 import { PROJECT_STATUSES } from '../lib/schema';
 import CatalogueFilters from './CatalogueFilters.astro';
@@ -25,7 +26,7 @@ const columns =
     <div class="mb-6 flex flex-wrap items-center gap-2" role="group" aria-label="Filter by status">
       <button
         type="button"
-        class="eyebrow min-h-11 border border-host-rule px-3 aria-pressed:border-host-fg aria-pressed:bg-host-fg aria-pressed:text-host-bg"
+        class="eyebrow min-h-11 rounded-xl border border-host-rule bg-host-chip px-3.5 text-host-muted transition-colors duration-150 hover:text-host-fg aria-pressed:border-host-fg aria-pressed:bg-host-fg aria-pressed:text-host-bg"
         data-filter="all"
         aria-pressed="true"
       >
@@ -34,7 +35,7 @@ const columns =
       {presentStatuses.map((status) => (
         <button
           type="button"
-          class="eyebrow min-h-11 border border-host-rule px-3 aria-pressed:border-host-fg aria-pressed:bg-host-fg aria-pressed:text-host-bg"
+          class="eyebrow min-h-11 rounded-xl border border-host-rule bg-host-chip px-3.5 text-host-muted transition-colors duration-150 hover:text-host-fg aria-pressed:border-host-fg aria-pressed:bg-host-fg aria-pressed:text-host-bg"
           data-filter={status}
           aria-pressed="false"
         >
@@ -46,7 +47,7 @@ const columns =
   )}
 
   <div
-    class:list={['eyebrow hidden border-b border-host-rule pb-3 text-host-muted md:grid', columns]}
+    class:list={['eyebrow hidden border-b border-host-rule pb-3 text-host-subtle md:grid', columns]}
     aria-hidden="true"
   >
     <span>No.</span>
@@ -67,18 +68,17 @@ const columns =
             columns,
           ]}
           data-status={data.status}
-          data-project-accent={data.theme.accent}
         >
           <span class="font-data col-span-2 text-xs text-host-muted md:col-span-1 md:text-sm">
             {formatCatalogueNumber(index)}
           </span>
           <div class="col-span-2 md:col-span-1">
-            <p class="font-display text-xl leading-tight font-medium">
+            <p class="text-xl leading-tight font-semibold tracking-[-0.02em]">
               {data.title}
               {data.subtitle && (
-                <span class="font-sans text-sm font-normal text-host-muted">
+                <span class="text-sm font-normal tracking-normal text-host-muted">
                   {' '}
-                  — {data.subtitle}
+                  · {data.subtitle}
                 </span>
               )}
             </p>
@@ -95,9 +95,7 @@ const columns =
                 rel="noopener noreferrer"
               >
                 Visit<span class="sr-only"> {data.domainLabel ?? data.title}</span>
-                <span class="font-data" aria-hidden="true">
-                  ↗
-                </span>
+                <ArrowUpRight className="size-3.5" aria-hidden="true" strokeWidth={2} />
                 <span class="sr-only"> (opens in a new tab)</span>
               </a>
             )}
@@ -106,9 +104,7 @@ const columns =
               href={storyHref(project)}
             >
               Story<span class="sr-only"> of {data.title}</span>
-              <span class="font-data" aria-hidden="true">
-                →
-              </span>
+              <ArrowRight className="size-3.5" aria-hidden="true" strokeWidth={2} />
             </a>
           </div>
         </li>

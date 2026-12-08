@@ -1,0 +1,127 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { AppWindow, ArrowUpRight, Lock, MousePointerClick } from 'lucide-react';
+import { domainFromUrl, themeToCssVars } from '../lib/projects';
+import AzulejoFrieze from './AzulejoFrieze.astro';
+import ModelSlot from './models/ModelSlot';
+import ProjectGlyph from './ProjectGlyph.astro';
+
+/**
+ * The project's stage: its interactive demo and a real capture of the live product, in the
+ * project's own palette (night on the dark host, native on the light host).
+ *
+ * The Demo | Live switch is zero-JS: native radios in a fieldset (arrow keys work, and it works
+ * with JS disabled) and a `:has()` rule that swaps two views sharing one grid cell, so
+ * switching never shifts layout.
+ */
+interface Props {
+  project: CollectionEntry<'projects'>;
+  /** `demo` shows the interactive model alone (story page). */
+  mode?: 'both' | 'demo';
+  /** Unique suffix for ids and the radio group name when a project's stage appears twice. */
+  instance?: string;
+  class?: string;
+}
+
+const { project, mode = 'both', instance = 'home', class: className } = Astro.props;
+const { data, id } = project;
+const { theme, screenshot, url } = data;
+const domain = url ? (data.domainLabel ?? domainFromUrl(url)) : null;
+const hasModel = Boolean(data.modelId);
+const hasLive = mode === 'both' && Boolean(screenshot && url);
+const showToggle = hasModel && hasLive;
+const group = `stage-${id}-${instance}`;
+---
+
+<div
+  class:list={['stage project-scope', className]}
+  style={themeToCssVars(theme)}
+  data-texture={theme.texture}
+  data-scheme={theme.scheme}
+  data-model={data.modelId}
+>
+  <div class="stage-bar">
+    {showToggle ? (
+      <fieldset class="seg">
+        <legend class="sr-only">{data.title}: choose a view</legend>
+        <input
+          class="seg-input"
+          type="radio"
+          name={group}
+          id={`${group}-demo`}
+          value="demo"
+          checked
+        />
+        <label class="seg-label" for={`${group}-demo`}>
+          <MousePointerClick className="size-[15px]" aria-hidden="true" strokeWidth={1.75} />
+          <span class="seg-long">Interactive demo</span>
+          <span class="seg-short">Demo</span>
+        </label>
+        <input class="seg-input" type="radio" name={group} id={`${group}-live`} value="live" />
+        <label class="seg-label" for={`${group}-live`}>
+          <AppWindow className="size-[15px]" aria-hidden="true" strokeWidth={1.75} />
+          <span class="seg-long">Live preview</span>
+          <span class="seg-short">Live</span>
+        </label>
+      </fieldset>
+    ) : (
+      <p class="eyebrow px-2 text-p-muted">{hasModel ? 'Interactive demo' : 'Live preview'}</p>
+    )}
+    {url && domain && (
+      <a class="stage-domain" href={url} target="_blank" rel="noopener noreferrer">
+        <span class="sr-only min-[480px]:not-sr-only">{domain}</span>
+        <ArrowUpRight className="size-3.5" aria-hidden="true" strokeWidth={2} />
+        <span class="sr-only"> (opens in a new tab)</span>
+      </a>
+    )}
+  </div>
+
+  {theme.texture === 'azulejo' && <AzulejoFrieze id={`${id}-${instance}`} size={18} />}
+
+  <div class="stage-views">
+    {data.modelId && (
+      <div class="stage-view" data-view="demo">
+        <ModelSlot client:visible projectModelId={data.modelId} title={data.title} />
+      </div>
+    )}
+    {(hasLive || (!hasModel && screenshot && url)) && screenshot && url && (
+      <div class="stage-view" data-view={hasModel ? 'live' : 'solo'}>
+        <a
+          class="preview"
+          href={url}
+          target="_blank"
+          rel="noopener noreferrer"
+          data-grade={theme.scheme === 'light' ? 'warm' : undefined}
+        >
+          <span class="preview-bar" aria-hidden="true">
+            <span class="size-4 shrink-0" />
+            <span class="preview-url">
+              <Lock className="size-3" strokeWidth={2} />
+              {domain}
+            </span>
+            <ArrowUpRight className="preview-open size-4 shrink-0" strokeWidth={2} />
+          </span>
+          <span class="preview-shot block">
+            <img
+              src={screenshot.src}
+              alt={screenshot.alt}
+              width="1600"
+              height="1000"
+              loading="lazy"
+              decoding="async"
+            />
+          </span>
+          <span class="sr-only">Open {domain} (opens in a new tab)</span>
+        </a>
+        <p class="font-data text-[0.6875rem] tracking-wide text-p-muted">
+          Live capture · {screenshot.captured}
+        </p>
+      </div>
+    )}
+    {!hasModel && !(screenshot && url) && (
+      <div class="stage-view grid min-h-[280px] place-items-center" data-view="solo">
+        <ProjectGlyph modelId={data.modelId} title={data.title} size={88} />
+      </div>
+    )}
+  </div>
+</div>

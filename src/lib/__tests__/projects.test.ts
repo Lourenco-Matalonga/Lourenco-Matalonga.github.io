@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { readdirSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
@@ -30,6 +30,7 @@ const baseData: ProjectData = {
   role: 'Builder',
   stack: ['TypeScript'],
   metrics: [],
+  highlights: [],
   order: 10,
   theme: {
     scheme: 'light',
@@ -41,8 +42,32 @@ const baseData: ProjectData = {
     accentFg: '#FFFFFF',
     border: '#DDDDDD',
     texture: 'none',
+    aura: '#3B6BFF',
+    night: {
+      bg: '#0A1030',
+      surface: '#0F1842',
+      fg: '#EEF1FF',
+      muted: '#A9B4E0',
+      accent: '#8FAAFF',
+      accentSolid: '#2F5BF0',
+      accentFg: '#FFFFFF',
+      border: '#27336E',
+    },
   },
 };
+
+/** WCAG 2.x relative-luminance contrast ratio between two `#RRGGBB` colours. */
+function contrast(a: string, b: string): number {
+  const luminance = (hex: string): number => {
+    const channels = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255);
+    const [r = 0, g = 0, bl = 0] = channels.map((c) =>
+      c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4,
+    );
+    return 0.2126 * r + 0.7152 * g + 0.0722 * bl;
+  };
+  const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x);
+  return ((hi ?? 0) + 0.05) / ((lo ?? 0) + 0.05);
+}
 
 function makeProject(id: string, overrides: Partial<ProjectData> = {}): ProjectEntry {
   return { id, data: { ...baseData, title: id, ...overrides } };
@@ -209,16 +234,32 @@ describe('formatting helpers', () => {
     expect(domainFromUrl('https://example.com/app/')).toBe('example.com/app');
   });
 
-  it('maps a theme onto scoped CSS variables', () => {
+  it('maps a theme onto both native and night CSS variables, plus its auras', () => {
     expect(themeToCssVars(baseData.theme)).toEqual({
-      '--p-bg': '#FFFFFF',
-      '--p-surface': '#F5F5F5',
-      '--p-fg': '#111111',
-      '--p-muted': '#555555',
-      '--p-accent': '#1D3BB3',
-      '--p-accent-fg': '#FFFFFF',
-      '--p-border': '#DDDDDD',
+      '--aura': '#3B6BFF',
+      '--aura-2': '#3B6BFF',
+      '--native-bg': '#FFFFFF',
+      '--native-surface': '#F5F5F5',
+      '--native-fg': '#111111',
+      '--native-muted': '#555555',
+      '--native-accent': '#1D3BB3',
+      '--native-accent-fg': '#FFFFFF',
+      '--native-border': '#DDDDDD',
+      '--n-bg': '#0A1030',
+      '--n-surface': '#0F1842',
+      '--n-fg': '#EEF1FF',
+      '--n-muted': '#A9B4E0',
+      '--n-accent': '#8FAAFF',
+      '--n-accent-solid': '#2F5BF0',
+      '--n-accent-fg': '#FFFFFF',
+      '--n-border': '#27336E',
     });
+  });
+
+  it('uses a second aura when one is given', () => {
+    const vars = themeToCssVars({ ...baseData.theme, aura2: '#F5C518' });
+    expect(vars['--aura']).toBe('#3B6BFF');
+    expect(vars['--aura-2']).toBe('#F5C518');
   });
 });
 
@@ -234,15 +275,23 @@ describe('projectSchema', () => {
       { ...baseData, theme: { ...baseData.theme, accent: 'blue' } },
       { ...baseData, domainLabel: 'orphan.com' },
       { ...baseData, unknownField: true },
+      { ...baseData, highlights: ['a', 'b', 'c', 'd'] },
+      { ...baseData, highlights: ['x'.repeat(27)] },
+      { ...baseData, theme: { ...baseData.theme, aura: 'teal' } },
+      { ...baseData, theme: { ...baseData.theme, night: { ...baseData.theme.night, bg: '#123' } } },
+      { ...baseData, screenshot: { src: 'shot.webp', alt: 'x', captured: 'Dec 2026' } },
+      { ...baseData, screenshot: { src: '/shot.webp', alt: '', captured: 'Dec 2026' } },
     ];
     for (const candidate of invalid) {
       expect(projectSchema.safeParse(candidate).success).toBe(false);
     }
   });
 
-  it('defaults metrics to an empty list', () => {
-    const { metrics: _metrics, ...withoutMetrics } = baseData;
-    expect(projectSchema.parse(withoutMetrics).metrics).toEqual([]);
+  it('defaults metrics and highlights to empty lists', () => {
+    const { metrics: _metrics, highlights: _highlights, ...bare } = baseData;
+    const parsed = projectSchema.parse(bare);
+    expect(parsed.metrics).toEqual([]);
+    expect(parsed.highlights).toEqual([]);
   });
 });
 
@@ -280,21 +329,72 @@ describe('content: projects/*.mdx frontmatter', () => {
       { value: '20+', label: 'On-chain signals' },
       { value: '4', label: 'XRPL wallets' },
     ]);
+    // Every figure matches the live guide (tascasguide.github.io, December 2026 edition).
     expect(tascas.metrics).toEqual([
-      { value: '222', label: 'Verified tascas' },
-      { value: '135', label: 'Towns & cities' },
-      { value: '12', label: 'Road routes' },
+      { value: '224', label: 'Verified spots' },
+      { value: '100', label: 'Towns & cities' },
+      { value: '12', label: 'Regions' },
     ]);
     for (const metric of [...rhyzlo.metrics, ...tascas.metrics]) {
       expect(metric.value).toMatch(/\d/);
     }
     expect([rhyzlo.tagline, tascas.tagline]).toEqual([
-      'XRPL token risk engine',
-      '222 Northern Portugal tascas',
+      'XRPL token risk checks',
+      '224 tascas across the North',
     ]);
-    expect(rhyzlo.oneLiner).toBe(
-      'Check any XRP Ledger token for risk in under two seconds—free, non-custodial, no account needed.',
-    );
+    expect(tascas.oneLiner).toContain('224');
+  });
+
+  it('promises only what each product really does, and links public source only', () => {
+    const rhyzlo = projectSchema.parse(readFrontmatter('rhyzlo.mdx'));
+    const tascas = projectSchema.parse(readFrontmatter('tascasguide.mdx'));
+
+    expect(rhyzlo.highlights).toEqual(['Free forever', 'No account needed', 'Non-custodial']);
+    expect(tascas.highlights).toEqual(['Free to use', 'No sign-up', 'Works offline']);
+    expect(rhyzlo.repoUrl).toBeUndefined();
+    expect(tascas.repoUrl).toBe('https://github.com/TascasGuide/tascasguide.github.io');
+  });
+
+  it('ships a real, optimised live capture for both flagships', () => {
+    const rhyzlo = projectSchema.parse(readFrontmatter('rhyzlo.mdx'));
+    const tascas = projectSchema.parse(readFrontmatter('tascasguide.mdx'));
+    const publicDir = fileURLToPath(new URL('../../../public', import.meta.url));
+
+    for (const project of [rhyzlo, tascas]) {
+      expect(project.screenshot?.src).toMatch(/^\/screenshots\/.+-live\.webp$/);
+      expect(existsSync(join(publicDir, project.screenshot?.src ?? ''))).toBe(true);
+      expect(project.screenshot?.alt.length).toBeGreaterThan(20);
+    }
+  });
+
+  it('gives both flagships an accessible night palette', () => {
+    for (const file of ['rhyzlo.mdx', 'tascasguide.mdx']) {
+      const { night } = projectSchema.parse(readFrontmatter(file)).theme;
+      // Body and muted text on the night background and surface.
+      expect(contrast(night.fg, night.bg)).toBeGreaterThanOrEqual(7);
+      expect(contrast(night.muted, night.bg)).toBeGreaterThanOrEqual(4.5);
+      expect(contrast(night.muted, night.surface)).toBeGreaterThanOrEqual(4.5);
+      expect(contrast(night.accent, night.surface)).toBeGreaterThanOrEqual(4.5);
+      // The solid brand button.
+      expect(contrast(night.accentFg, night.accentSolid)).toBeGreaterThanOrEqual(4.5);
+    }
+    const tascas = projectSchema.parse(readFrontmatter('tascasguide.mdx')).theme;
+    // The cobalt aura is a glow only; the button fill is the deeper, AA-safe cobalt.
+    expect(tascas.night.accentSolid).toBe('#2F5BF0');
+  });
+
+  it('keeps product copy free of em-dashes and agency wording', () => {
+    for (const file of files) {
+      const project = projectSchema.parse(readFrontmatter(file));
+      const copy = [
+        project.oneLiner,
+        project.tagline,
+        project.subtitle,
+        ...project.highlights,
+      ].join(' ');
+      expect(copy).not.toContain('—');
+      expect(copy).not.toMatch(/selected\s+work|\bhire\b|\bclients?\b/i);
+    }
   });
 
   it('keeps catalogue order values unique', () => {

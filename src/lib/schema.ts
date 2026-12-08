@@ -26,8 +26,27 @@ const httpsUrl = z
   .url()
   .refine((value) => value.startsWith('https://'), 'Links must use https://');
 
+/**
+ * The project's palette on the dark-first host. `accent` is the text-safe tint (links, icons,
+ * eyebrows on `bg`/`surface`); `accentSolid` is the button fill and must clear 4.5:1 against
+ * `accentFg`.
+ */
+export const nightSchema = z
+  .object({
+    bg: hexColor,
+    surface: hexColor,
+    fg: hexColor,
+    muted: hexColor,
+    accent: hexColor,
+    accentSolid: hexColor,
+    accentFg: hexColor,
+    border: hexColor,
+  })
+  .strict();
+
 export const themeSchema = z
   .object({
+    /** The product's own (native) palette, used on the light host. */
     scheme: z.enum(['light', 'dark']),
     bg: hexColor,
     surface: hexColor,
@@ -37,6 +56,23 @@ export const themeSchema = z
     accentFg: hexColor,
     border: hexColor,
     texture: z.enum(TEXTURES),
+    /** Ambient light colour: only ever used as a low-opacity glow, never as text or a fill. */
+    aura: hexColor,
+    /** Optional second light (e.g. TascasGuide's azulejo gold). */
+    aura2: hexColor.optional(),
+    night: nightSchema,
+  })
+  .strict();
+
+export const screenshotSchema = z
+  .object({
+    /** Root-relative path under `public/`, e.g. `/screenshots/rhyzlo-live.webp`. */
+    src: z
+      .string()
+      .regex(/^\/[\w./-]+\.(webp|png|jpg|avif)$/, 'Expected a root-relative image path'),
+    alt: z.string().min(1).max(200),
+    /** Human-readable capture date, e.g. `December 2026`. */
+    captured: z.string().min(1).max(32),
   })
   .strict();
 
@@ -65,6 +101,10 @@ export const projectSchema = z
     stack: z.array(z.string().min(1).max(32)).min(1).max(8),
     /** Real, numeric proof points rendered as a three-column bar. */
     metrics: z.array(metricSchema).max(3).default([]),
+    /** Up to three short, checkable promises, e.g. `No sign-up`. */
+    highlights: z.array(z.string().min(1).max(26)).max(3).default([]),
+    /** A real capture of the live product. */
+    screenshot: screenshotSchema.optional(),
     order: z.number().int().min(0),
     theme: themeSchema,
   })
@@ -80,5 +120,7 @@ export const projectSchema = z
   });
 
 export type ProjectTheme = z.infer<typeof themeSchema>;
+export type NightTheme = z.infer<typeof nightSchema>;
+export type ProjectScreenshot = z.infer<typeof screenshotSchema>;
 export type ProjectMetric = z.infer<typeof metricSchema>;
 export type ProjectData = z.infer<typeof projectSchema>;

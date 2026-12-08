@@ -1,55 +1,67 @@
 ---
 import { getCollection } from 'astro:content';
-import { Moon, Sun } from 'lucide-react';
+import { ArrowUpRight, Moon, Sun } from 'lucide-react';
 import { site } from '../data/site';
 import { hasIndexOfWorks, partitionProjects } from '../lib/projects';
+import GitHubMark from './GitHubMark.astro';
 import Monogram from './Monogram.astro';
 
 const showIndex = hasIndexOfWorks(partitionProjects(await getCollection('projects')));
-
-const nav = [
-  { label: 'Work', href: '/#work', mobile: false },
-  ...(showIndex ? [{ label: 'Index', href: '/#index', mobile: false }] : []),
-  { label: 'Contact', href: '/#contact', mobile: true },
-];
 ---
 
-<header
-  class="bleed-rule sticky top-0 z-40 border-b bg-host-bg/90 backdrop-blur-md supports-[backdrop-filter]:bg-host-bg/80"
-  transition:persist="site-header"
->
-  <div class="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-5 sm:px-8">
+<header class="site-header" transition:persist="site-header">
+  <div class="header-capsule">
     <a
       href="/"
-      class="group -ml-2 inline-flex min-h-11 min-w-0 items-center gap-2.5 rounded-sm px-2"
+      class="inline-flex min-h-11 min-w-0 items-center gap-2.5 rounded-xl px-1.5"
       aria-label={`${site.name}, home`}
     >
       <Monogram class="size-7 shrink-0 text-host-fg" />
-      <span class="truncate text-[0.9375rem] font-semibold tracking-tight">{site.name}</span>
+      <span class="truncate text-[0.9375rem] font-semibold tracking-[-0.015em]">{site.name}</span>
     </a>
 
     <nav aria-label="Primary" class="flex shrink-0 items-center">
-      <ul class="flex items-center">
-        {nav.map((item) => (
-          <li class:list={[!item.mobile && 'hidden sm:block']}>
-            <a
-              href={item.href}
-              class="inline-flex min-h-11 items-center rounded-sm px-2.5 text-sm font-medium text-host-muted transition-colors duration-150 hover:text-host-fg sm:px-3"
-            >
-              {item.label}
+      <ul class="flex items-center gap-0.5">
+        <li class="hidden min-[400px]:block">
+          <a href="/#projects" class="nav-link">
+            Projects
+          </a>
+        </li>
+        {showIndex && (
+          <li class="hidden sm:block">
+            <a href="/#index" class="nav-link">
+              Index
             </a>
           </li>
-        ))}
+        )}
+        <li>
+          <a
+            href={site.github.href}
+            class="nav-link px-2.5 min-[480px]:px-3"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <GitHubMark class="size-4" />
+            <span class="sr-only min-[480px]:not-sr-only">GitHub</span>
+            <ArrowUpRight
+              className="hidden size-3.5 opacity-60 min-[480px]:block"
+              aria-hidden="true"
+              strokeWidth={2}
+            />
+            <span class="sr-only"> (opens in a new tab)</span>
+          </a>
+        </li>
       </ul>
+      <span class="theme-divider mx-1.5 h-5 w-px bg-host-rule-strong" aria-hidden="true"></span>
       <button
         type="button"
         data-theme-toggle
         aria-pressed="false"
-        class="theme-toggle ml-1 inline-flex size-11 items-center justify-center rounded-sm text-host-muted transition-colors duration-150 hover:text-host-fg"
+        class="theme-toggle nav-link size-10 justify-center px-0"
       >
-        <span class="sr-only">Dark theme</span>
-        <Sun className="hidden size-[18px] dark:block" aria-hidden="true" strokeWidth={1.75} />
-        <Moon className="block size-[18px] dark:hidden" aria-hidden="true" strokeWidth={1.75} />
+        <span class="sr-only">Light theme</span>
+        <Sun className="block size-[18px] light:hidden" aria-hidden="true" strokeWidth={1.75} />
+        <Moon className="hidden size-[18px] light:block" aria-hidden="true" strokeWidth={1.75} />
       </button>
     </nav>
   </div>

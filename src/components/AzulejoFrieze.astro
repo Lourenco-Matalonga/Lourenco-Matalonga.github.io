@@ -1,42 +1,35 @@
 ---
 /**
- * A strip of hand-drawn azulejo tiles, matching tascasguide.github.io's own motif: a cobalt
- * quatrefoil rosette with a gold centre, corner quarter-diamonds and a light shared grout line.
+ * A band of azulejo tiles drawn to match tascasguide.github.io's own border: a cobalt field,
+ * a white rhombus, a cobalt inner circle and a gold centre dot.
  *
- * Each tile draws only its top and left edges, so neighbouring tiles share one hairline instead
- * of doubling into a dark seam. The pattern is anchored on the strip's centre (`x="50%"`), so the
- * tiles cropped at either edge are cropped symmetrically at any width.
+ * The pattern is anchored on the band's centre (`x="50%"`), so the tiles cropped at either
+ * edge are cropped symmetrically at any width. `size` is the band height (one tile).
  */
 interface Props {
   id: string;
+  size?: number;
   class?: string;
 }
-const { id, class: className } = Astro.props;
+const { id, size = 18, class: className } = Astro.props;
 const patternId = `azulejo-${id}`;
 ---
 
-<svg class:list={['block w-full', className]} height="36" aria-hidden="true" focusable="false">
+<svg class:list={['block w-full', className]} height={size} aria-hidden="true" focusable="false">
   <defs>
-    <pattern id={patternId} x="50%" width="36" height="36" patternUnits="userSpaceOnUse">
-      <rect width="36" height="36" style="fill: var(--p-surface)"></rect>
-      <path
-        d="M0 0.5H36M0.5 0V36"
-        fill="none"
-        style="stroke: var(--p-accent)"
-        stroke-width="1"
-        stroke-opacity="0.28"
-      ></path>
-      <g fill="none" style="stroke: var(--p-accent)" stroke-width="1.25" stroke-linejoin="round">
-        <path d="M18 4c3 4.5 3 9.5 0 14c-3-4.5-3-9.5 0-14zM18 32c-3-4.5-3-9.5 0-14c3 4.5 3 9.5 0 14z"></path>
-        <path d="M4 18c4.5-3 9.5-3 14 0c-4.5 3-9.5 3-14 0zM32 18c-4.5 3-9.5 3-14 0c4.5-3 9.5-3 14 0z"></path>
-      </g>
-      <path
-        d="M0 0h5L0 5zM36 0h-5l5 5zM0 36h5l-5-5zM36 36h-5l5-5z"
-        style="fill: var(--p-accent)"
-      ></path>
-      <circle cx="18" cy="18" r="3.25" style="fill: var(--p-accent)"></circle>
-      <circle cx="18" cy="18" r="2" fill="#F5C518"></circle>
+    <pattern
+      id={patternId}
+      x="50%"
+      width={size}
+      height={size}
+      viewBox="0 0 18 18"
+      patternUnits="userSpaceOnUse"
+    >
+      <rect width="18" height="18" fill="#1D3BB3"></rect>
+      <path d="M9 1.5 16.5 9 9 16.5 1.5 9Z" fill="#F1EEE4"></path>
+      <circle cx="9" cy="9" r="3.6" fill="#1D3BB3"></circle>
+      <circle cx="9" cy="9" r="1.8" fill="#F5C518"></circle>
     </pattern>
   </defs>
-  <rect width="100%" height="36" fill={`url(#${patternId})`}></rect>
+  <rect width="100%" height={size} fill={`url(#${patternId})`}></rect>
 </svg>
