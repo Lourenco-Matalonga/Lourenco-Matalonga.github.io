@@ -17,7 +17,7 @@ export const site = {
   /** The source of this site. */
   repoUrl: 'https://github.com/Lourenco-Matalonga/Lourenco-Matalonga.github.io',
   intro: {
-    eyebrow: 'Open-source builder · Portugal',
+    eyebrow: 'Open-source builder',
     headline: ['Free tools,', 'built in the open.'],
     subline:
       "I'm Lourenço. I design, build, and ship useful software, then give it away for free. No paywalls, no accounts. Two tools are live today, with more on the way.",
