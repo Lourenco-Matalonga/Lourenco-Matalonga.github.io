@@ -104,7 +104,7 @@ const plateNo = formatPlateNumber(index);
         </span>
       )}
       {data.modelId ? (
-        <ModelSlot projectModelId={data.modelId} title={data.title} />
+        <ModelSlot client:visible projectModelId={data.modelId} title={data.title} />
       ) : (
         <div
           class="flex h-full min-h-[280px] items-end justify-between p-6 sm:p-8"

@@ -2,6 +2,7 @@
 import type { GetStaticPaths } from 'astro';
 import { getCollection, render, type CollectionEntry } from 'astro:content';
 import AzulejoFrieze from '../../components/AzulejoFrieze.astro';
+import ModelSlot from '../../components/models/ModelSlot';
 import PrimaryActionLink from '../../components/PrimaryActionLink.astro';
 import StatusBadge from '../../components/StatusBadge.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
@@ -55,28 +56,49 @@ const hasNext = next.id !== id;
         transition:name={`plate-${id}`}
       >
         {theme.texture === 'azulejo' && <AzulejoFrieze id={id} class="border-b border-p-border" />}
-        <div
-          class:list={[
-            'flex flex-col gap-8 p-6 sm:p-10 lg:flex-row lg:items-end lg:justify-between',
-            theme.texture === 'grid' && 'texture-grid',
-          ]}
-        >
-          <div>
-            <div class="flex flex-wrap items-center gap-x-4 gap-y-2">
-              {data.subtitle && <p class="eyebrow text-p-muted">{data.subtitle}</p>}
-              <StatusBadge status={data.status} year={data.year} />
+        <div class:list={['grid', data.modelId && 'lg:grid-cols-[minmax(0,1fr)_minmax(0,1.08fr)]']}>
+          <div
+            class:list={[
+              'flex flex-col gap-8 p-6 sm:p-10',
+              !data.modelId && 'lg:flex-row lg:items-end lg:justify-between',
+              theme.texture === 'grid' && 'texture-grid',
+            ]}
+          >
+            <div>
+              <div class="flex flex-wrap items-center gap-x-4 gap-y-2">
+                {data.subtitle && <p class="eyebrow text-p-muted">{data.subtitle}</p>}
+                <StatusBadge status={data.status} year={data.year} />
+              </div>
+              <h1
+                id="story-title"
+                class:list={[
+                  'font-display mt-3 leading-[0.92] font-medium tracking-[-0.03em]',
+                  data.modelId
+                    ? 'text-[clamp(3rem,1.75rem+3.5vw,4.75rem)]'
+                    : 'text-[clamp(3rem,2rem+5vw,6rem)]',
+                ]}
+                transition:name={`title-${id}`}
+              >
+                {data.title}
+              </h1>
+              <p class="mt-5 max-w-[52ch] text-lg leading-relaxed text-p-fg/90">{data.oneLiner}</p>
             </div>
-            <h1
-              id="story-title"
-              class="font-display mt-3 text-[clamp(3rem,2rem+5vw,6rem)] leading-[0.92] font-medium tracking-[-0.03em]"
-              transition:name={`title-${id}`}
-            >
-              {data.title}
-            </h1>
-            <p class="mt-5 max-w-[52ch] text-lg leading-relaxed text-p-fg/90">{data.oneLiner}</p>
+            {primary.external && (
+              <PrimaryActionLink
+                action={primary}
+                class={data.modelId ? 'self-start lg:mt-auto' : 'self-start lg:self-end'}
+              />
+            )}
           </div>
-          {primary.external && (
-            <PrimaryActionLink action={primary} class="self-start lg:self-end" />
+          {data.modelId && (
+            <div
+              class:list={[
+                'relative border-t border-p-border bg-p-surface lg:border-t-0 lg:border-l',
+                theme.texture === 'grid' && 'texture-grid',
+              ]}
+            >
+              <ModelSlot client:visible projectModelId={data.modelId} title={data.title} />
+            </div>
           )}
         </div>
       </div>

@@ -346,6 +346,109 @@
 }
 
 /* ---------------------------------------------------------------------------
+   Working models — motion and 3D for the hydrated islands. Every rule below
+   renders its final frame without JS; reduced motion makes each change instant.
+   --------------------------------------------------------------------------- */
+@layer components {
+  /* Rhyzlo risk arc */
+  .rz-arc {
+    stroke: var(--rz-tone);
+    stroke-dashoffset: var(--rz-offset);
+    transition:
+      stroke-dashoffset 550ms cubic-bezier(0.22, 1, 0.36, 1),
+      stroke 550ms ease;
+  }
+  .rz-index {
+    transform: rotate(var(--rz-turn));
+    transform-origin: 130px 122px;
+    transition: transform 550ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .rz-gauge[data-asleep] .rz-arc {
+    stroke-dashoffset: 100;
+    transition: none;
+  }
+  .rz-gauge[data-asleep] .rz-index {
+    transform: rotate(0deg);
+    transition: none;
+  }
+
+  /* TascasGuide card flip: both faces share one grid cell, so the card is always as tall as
+     its tallest face and flipping never shifts layout. */
+  .tc-scene {
+    perspective: 1400px;
+  }
+  .tc-card {
+    display: grid;
+    height: 100%;
+    transform-style: preserve-3d;
+    transition: transform 620ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .tc-card[data-flipped] {
+    transform: rotateY(180deg);
+  }
+  .tc-face {
+    grid-area: 1 / 1;
+    background: #ffffff;
+    border: 1px solid var(--p-border);
+    box-shadow:
+      0 1px 0 var(--p-border),
+      0 18px 32px -24px rgba(17, 19, 21, 0.45);
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+  }
+  .tc-front {
+    border-top: 3px solid var(--p-accent);
+  }
+  .tc-back {
+    transform: rotateY(180deg);
+    border-top: 3px solid #f5c518;
+  }
+  .tc-pin {
+    transform-box: fill-box;
+    transform-origin: 50% 100%;
+    animation: tc-pin-drop 520ms cubic-bezier(0.34, 1.56, 0.64, 1) 260ms both;
+  }
+  .tc-pin-pulse {
+    transform-box: fill-box;
+    transform-origin: center;
+    opacity: 0;
+    animation: tc-pin-pulse 900ms ease-out 640ms 1 both;
+  }
+  @keyframes tc-pin-drop {
+    from {
+      transform: translateY(-9px) scale(0.6);
+      opacity: 0;
+    }
+    to {
+      transform: none;
+      opacity: 1;
+    }
+  }
+  @keyframes tc-pin-pulse {
+    from {
+      transform: scale(0.6);
+      opacity: 0.9;
+    }
+    to {
+      transform: scale(2.6);
+      opacity: 0;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tc-card {
+    transition: none;
+  }
+  .tc-pin {
+    animation: none;
+  }
+  .tc-pin-pulse {
+    display: none;
+  }
+}
+
+/* ---------------------------------------------------------------------------
    Motion
    --------------------------------------------------------------------------- */
 @media (prefers-reduced-motion: reduce) {
