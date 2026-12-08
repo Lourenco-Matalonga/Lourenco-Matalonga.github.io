@@ -1,4 +1,5 @@
 import {
+  useCallback,
   useEffect,
   useId,
   useRef,
@@ -12,8 +13,10 @@ import {
  * Working model · Rhyzlo risk engine.
  *
  * A miniature of rhyzlo.com's token report: three *illustrative* token archetypes (never real,
- * named XRPL tokens), a 0–100 risk arc and the on-chain signals behind the score.
- * Pure React + SVG + CSS; the arc's motion lives in `global.css` (`.rz-*`).
+ * named XRPL tokens), a 0–100 risk arc banded on Rhyzlo's real thresholds (0–30 low, 31–60
+ * caution, 61–100 high) and the on-chain signals behind the score.
+ * Pure React + SVG + CSS; the arc's motion lives in `global.css` (`.rz-*`), and the score numeral
+ * counts in step with it via requestAnimationFrame.
  */
 
 export type RiskTone = 'safe' | 'warn' | 'danger';
@@ -44,12 +47,12 @@ export const RISK_PROFILES: readonly RiskProfile[] = [
     level: 'Low risk',
     tone: 'safe',
     tokenLabel: 'Sample · Verified',
-    issuerHint: 'rVrf...7kQ2',
+    issuerHint: 'rVrf…7kQ2',
     checks: [
-      { name: 'Domain TOML verified', status: 'pass', detail: 'rhyzlo-verified.org' },
-      { name: 'Master key / blackhole', status: 'pass', detail: 'Disabled' },
-      { name: 'Freeze & clawback flags', status: 'pass', detail: 'None set' },
-      { name: 'Top-10 holder share', status: 'pass', detail: '12% spread' },
+      { name: 'Domain TOML', status: 'pass', detail: 'Verified' },
+      { name: 'Issuer key & age', status: 'pass', detail: 'Blackholed' },
+      { name: 'Freeze & clawback', status: 'pass', detail: 'Disabled' },
+      { name: 'Top-10 holders', status: 'pass', detail: '12%' },
     ],
   },
   {
@@ -59,12 +62,12 @@ export const RISK_PROFILES: readonly RiskProfile[] = [
     level: 'Caution',
     tone: 'warn',
     tokenLabel: 'Sample · Unverified',
-    issuerHint: 'rUnv...3mP9',
+    issuerHint: 'rUnv…3mP9',
     checks: [
-      { name: 'Domain TOML verified', status: 'warn', detail: 'Missing' },
-      { name: 'Master key / blackhole', status: 'warn', detail: 'Active' },
-      { name: 'Freeze & clawback flags', status: 'pass', detail: 'None set' },
-      { name: 'Top-10 holder share', status: 'warn', detail: '48% held' },
+      { name: 'Domain TOML', status: 'warn', detail: 'Missing' },
+      { name: 'Issuer key & age', status: 'warn', detail: 'Active key' },
+      { name: 'Freeze & clawback', status: 'pass', detail: 'Disabled' },
+      { name: 'Top-10 holders', status: 'warn', detail: '48%' },
     ],
   },
   {
@@ -74,15 +77,27 @@ export const RISK_PROFILES: readonly RiskProfile[] = [
     level: 'High risk',
     tone: 'danger',
     tokenLabel: 'Sample · High risk',
-    issuerHint: 'rCln...9xZ4',
+    issuerHint: 'rCln…9xZ4',
     checks: [
-      { name: 'Domain TOML verified', status: 'fail', detail: 'Mismatch' },
-      { name: 'Master key / blackhole', status: 'fail', detail: 'Funded <48h' },
-      { name: 'Freeze & clawback flags', status: 'fail', detail: 'Both enabled' },
-      { name: 'Top-10 holder share', status: 'fail', detail: '91% concentrated' },
+      { name: 'Domain TOML', status: 'fail', detail: 'Mismatch' },
+      { name: 'Issuer key & age', status: 'fail', detail: 'New (<48h)' },
+      { name: 'Freeze & clawback', status: 'fail', detail: 'Both set' },
+      { name: 'Top-10 holders', status: 'fail', detail: '91%' },
     ],
   },
 ];
+
+/** Rhyzlo's real score bands: 0–30 low / verified, 31–60 caution, 61–100 high risk. */
+export const RISK_THRESHOLDS = [0, 30, 60, 100] as const;
+
+/** Checks the full rhyzlo.com report runs on top of the four shown here (20+ in total). */
+export const MORE_CHECKS = 16;
+
+export function toneForScore(score: number): RiskTone {
+  if (score <= RISK_THRESHOLDS[1]) return 'safe';
+  if (score <= RISK_THRESHOLDS[2]) return 'warn';
+  return 'danger';
+}
 
 /* Semantic status colours — each clears 4.5:1 on Rhyzlo's #0D0F13 / #07080A surfaces and is
    always paired with a glyph + text label, never used alone. */
@@ -118,19 +133,39 @@ function arc(radius: number, from: number, to: number): string {
 }
 
 const TRACK = arc(R, 0, 100);
+/* Crisp band hairlines on the real thresholds, with a hair gap at each boundary so no two
+   colours ever overlap into a muddy blend. */
+const BAND_GAP = 0.6;
 const BANDS = [
-  { d: arc(R - 13, 0, 33), color: TONE.safe.color },
-  { d: arc(R - 13, 34, 66), color: TONE.warn.color },
-  { d: arc(R - 13, 67, 100), color: TONE.danger.color },
+  { d: arc(R - 13, 0, 30 - BAND_GAP), color: TONE.safe.color },
+  { d: arc(R - 13, 30 + BAND_GAP, 60 - BAND_GAP), color: TONE.warn.color },
+  { d: arc(R - 13, 60 + BAND_GAP, 100), color: TONE.danger.color },
 ];
-const TICKS = Array.from({ length: 21 }, (_, i) => {
-  const pct = i * 5;
-  const major = pct % 25 === 0;
+const TICKS = Array.from({ length: 11 }, (_, i) => {
+  const pct = i * 10;
+  const major = (RISK_THRESHOLDS as readonly number[]).includes(pct);
   const [x1, y1] = polar(R + 9, pct);
   const [x2, y2] = polar(R + (major ? 17 : 13), pct);
   return { pct, major, x1, y1, x2, y2 };
 });
+const TICK_LABELS = RISK_THRESHOLDS.map((pct) => {
+  const [x, y] = polar(R + 26, pct);
+  return { pct, x, y: y + 3 };
+});
 const [INDEX_X, INDEX_Y] = polar(R, 0);
+
+/* The numeral counts with the arc: same 550ms, an ease-out close to the arc's cubic-bezier. */
+const COUNT_MS = 550;
+const easeOut = (t: number): number => 1 - (1 - t) ** 4;
+
+function motionAllowed(): boolean {
+  return (
+    typeof window !== 'undefined' &&
+    typeof window.matchMedia === 'function' &&
+    typeof window.requestAnimationFrame === 'function' &&
+    !window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  );
+}
 
 function Glyph({ tone, size = 'sm' }: { tone: RiskTone; size?: 'sm' | 'md' }): ReactElement {
   const { color, glyph } = TONE[tone];
@@ -149,8 +184,14 @@ function Glyph({ tone, size = 'sm' }: { tone: RiskTone; size?: 'sm' | 'md' }): R
 
 export default function RhyzloRiskModel(): ReactElement {
   const [active, setActive] = useState(0);
+  /** The numeral while it is counting; `null` means "show the real score". */
+  const [counting, setCounting] = useState<number | null>(null);
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const gaugeRef = useRef<SVGSVGElement>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
+  const shownRef = useRef<number>(RISK_PROFILES[0]?.score ?? 0);
+  const targetRef = useRef<number>(RISK_PROFILES[0]?.score ?? 0);
+  const rafRef = useRef(0);
   const baseId = useId();
 
   const profile = RISK_PROFILES[active] ?? RISK_PROFILES[0];
@@ -158,37 +199,78 @@ export default function RhyzloRiskModel(): ReactElement {
   const tone = TONE[profile.tone];
   const panelId = `${baseId}-panel`;
   const tabId = (i: number): string => `${baseId}-tab-${i}`;
+  const shownScore = counting ?? profile.score;
 
-  /* Wake the arc once, the first time it scrolls into view. The SSR / no-JS / reduced-motion
-     render is already the final frame; we only "rewind" it when it is still off-screen at
-     hydration, so the reader never sees it jump backwards. */
+  /** Count the numeral from whatever is on screen to `target`, in step with the arc. */
+  const countTo = useCallback((target: number): void => {
+    cancelAnimationFrame(rafRef.current);
+    const from = shownRef.current;
+    if (from === target || !motionAllowed()) {
+      shownRef.current = target;
+      setCounting(null);
+      return;
+    }
+    const start = performance.now();
+    const step = (now: number): void => {
+      const t = Math.min(1, (now - start) / COUNT_MS);
+      const value = Math.round(from + (target - from) * easeOut(t));
+      shownRef.current = value;
+      setCounting(t < 1 ? value : null);
+      if (t < 1) rafRef.current = requestAnimationFrame(step);
+    };
+    setCounting(from);
+    rafRef.current = requestAnimationFrame(step);
+  }, []);
+
   useEffect(() => {
-    const el = gaugeRef.current;
-    if (!el || typeof IntersectionObserver === 'undefined') return;
-    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
-    const rect = el.getBoundingClientRect();
+    targetRef.current = profile.score;
+  }, [profile.score]);
+
+  useEffect(() => () => cancelAnimationFrame(rafRef.current), []);
+
+  /* Wake the model once, the first time it scrolls into view: the arc sweeps, the numeral counts
+     up and the signal rows stagger in. The SSR / no-JS / reduced-motion render is already the
+     final frame; we only "rewind" it when it is still off-screen at hydration, so the reader
+     never sees it jump backwards. */
+  useEffect(() => {
+    const gauge = gaugeRef.current;
+    const panel = panelRef.current;
+    if (!gauge || !panel || typeof IntersectionObserver === 'undefined') return;
+    if (!motionAllowed()) return;
+    const rect = gauge.getBoundingClientRect();
     if (rect.top < window.innerHeight && rect.bottom > 0) return;
 
-    el.dataset.asleep = '';
+    panel.dataset.asleep = '';
+    let frame = requestAnimationFrame(() => {
+      shownRef.current = 0;
+      setCounting(0);
+    });
     const io = new IntersectionObserver(
       (entries) => {
         if (!entries.some((entry) => entry.isIntersecting)) return;
         io.disconnect();
-        requestAnimationFrame(() => {
-          delete el.dataset.asleep;
+        cancelAnimationFrame(frame);
+        frame = requestAnimationFrame(() => {
+          delete panel.dataset.asleep;
+          shownRef.current = 0;
+          countTo(targetRef.current);
         });
       },
       { threshold: 0.6 },
     );
-    io.observe(el);
+    io.observe(gauge);
     return () => {
       io.disconnect();
-      delete el.dataset.asleep;
+      cancelAnimationFrame(frame);
+      delete panel.dataset.asleep;
     };
-  }, []);
+  }, [countTo]);
 
   const select = (index: number, focus: boolean): void => {
+    const next = RISK_PROFILES[index];
+    if (!next) return;
     setActive(index);
+    if (!panelRef.current?.hasAttribute('data-asleep')) countTo(next.score);
     if (focus) tabRefs.current[index]?.focus();
   };
 
@@ -221,12 +303,7 @@ export default function RhyzloRiskModel(): ReactElement {
 
   return (
     <>
-      <div className="flex items-center justify-between gap-3">
-        <p className="eyebrow text-p-muted">Working model · Risk engine</p>
-        <span className="font-data rounded-full border border-p-border px-2.5 py-0.5 text-[0.6875rem] tracking-wide text-p-muted">
-          Illustrative
-        </span>
-      </div>
+      <p className="eyebrow text-p-muted">Working model · Risk engine</p>
 
       <div
         role="tablist"
@@ -250,7 +327,7 @@ export default function RhyzloRiskModel(): ReactElement {
               onClick={() => select(i, false)}
               onKeyDown={(event) => onTabKeyDown(event, i)}
               className={`rz-tab flex min-h-[44px] items-center justify-center gap-1.5 px-2 py-2 text-center text-[0.8125rem] leading-tight font-medium transition-colors duration-150 ${
-                selected ? 'bg-p-surface text-p-fg' : 'bg-p-bg text-p-muted hover:text-p-fg'
+                selected ? 'text-p-fg' : 'bg-p-bg text-p-muted hover:text-p-fg'
               }`}
               data-selected={selected || undefined}
             >
@@ -266,14 +343,16 @@ export default function RhyzloRiskModel(): ReactElement {
       </div>
 
       <div
+        ref={panelRef}
         id={panelId}
         role="tabpanel"
         aria-labelledby={tabId(active)}
-        className="flex flex-1 flex-col gap-4 border border-p-border bg-p-bg/70 p-4 sm:p-5"
+        tabIndex={0}
+        className="rz-panel flex flex-1 flex-col gap-4 border border-p-border bg-p-surface p-4 sm:p-5"
       >
         <div className="font-data flex items-center justify-between gap-3 text-[0.6875rem] text-p-muted">
           <span>{profile.tokenLabel}</span>
-          <span>
+          <span className="whitespace-nowrap">
             <span className="sr-only">Issuer </span>
             <span aria-hidden="true">issuer </span>
             {profile.issuerHint}
@@ -302,8 +381,8 @@ export default function RhyzloRiskModel(): ReactElement {
                 d={band.d}
                 fill="none"
                 stroke={band.color}
-                strokeWidth="1.5"
-                opacity="0.45"
+                strokeWidth="2"
+                strokeLinecap="butt"
               />
             ))}
             <path
@@ -323,7 +402,7 @@ export default function RhyzloRiskModel(): ReactElement {
                 y2={t.y2}
                 stroke={t.major ? 'var(--p-fg)' : 'var(--p-muted)'}
                 strokeWidth={t.major ? 1.5 : 0.75}
-                opacity={t.major ? 0.9 : 0.6}
+                opacity={t.major ? 0.9 : 0.55}
               />
             ))}
             <g className="rz-index">
@@ -332,38 +411,33 @@ export default function RhyzloRiskModel(): ReactElement {
                 cy={INDEX_Y}
                 r="7.5"
                 fill="var(--p-fg)"
-                stroke="var(--p-bg)"
+                stroke="var(--p-surface)"
                 strokeWidth="3"
               />
             </g>
-            <text
-              x="34"
-              y="139"
-              textAnchor="middle"
-              className="font-data"
-              fill="var(--p-muted)"
-              fontSize="9"
-            >
-              0
-            </text>
-            <text
-              x="226"
-              y="139"
-              textAnchor="middle"
-              className="font-data"
-              fill="var(--p-muted)"
-              fontSize="9"
-            >
-              100
-            </text>
+            {TICK_LABELS.map((label) => (
+              <text
+                key={label.pct}
+                x={label.x}
+                y={label.y}
+                textAnchor="middle"
+                className="font-data"
+                fill="var(--p-muted)"
+                fontSize="9"
+              >
+                {label.pct}
+              </text>
+            ))}
           </svg>
 
           <div className="absolute inset-x-0 bottom-[2%] flex flex-col items-center gap-1.5">
-            <p className="font-data flex items-baseline leading-none" data-testid="risk-score">
-              <span className="text-[2.75rem] font-medium tracking-tight text-p-fg">
-                {profile.score}
+            {/* The digits sit exactly on the gauge's vertical axis; `/100` hangs off their right
+                edge without pulling them off-centre. */}
+            <p className="font-data relative leading-none" data-testid="risk-score">
+              <span className="block text-[2.75rem] font-medium tracking-tight text-p-fg tabular-nums">
+                {shownScore}
               </span>
-              <span className="ml-0.5 text-sm text-p-muted">/100</span>
+              <span className="absolute bottom-1 left-full ml-1 text-sm text-p-muted">/100</span>
             </p>
             <p
               className="inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-semibold"
@@ -381,42 +455,54 @@ export default function RhyzloRiskModel(): ReactElement {
           </div>
         </div>
 
-        <ul aria-label="On-chain signals" className="border-t border-p-border">
-          {profile.checks.map((check) => {
-            const status = STATUS[check.status];
-            return (
-              <li
-                key={check.name}
-                className="flex min-h-9 items-center gap-3 border-b border-p-border py-2 text-[0.8125rem]"
-              >
-                <Glyph tone={status.tone} />
-                <span className="sr-only">{status.label}: </span>
-                <span className="min-w-0 flex-1 text-p-fg">{check.name}</span>
-                <span className="font-data text-right text-xs text-p-muted">{check.detail}</span>
-              </li>
-            );
-          })}
-        </ul>
+        <div className="border border-p-border bg-p-surface">
+          <ul aria-label="On-chain signals">
+            {profile.checks.map((check, i) => {
+              const status = STATUS[check.status];
+              return (
+                <li
+                  key={check.name}
+                  className="rz-signal flex min-h-10 items-center gap-3 border-b border-p-border px-3 py-2 text-[0.8125rem]"
+                  style={{ '--i': i } as CSSProperties}
+                >
+                  <Glyph tone={status.tone} />
+                  <span className="sr-only">{status.label}: </span>
+                  <span className="min-w-0 flex-1 text-p-fg">{check.name}</span>
+                  <span className="font-data text-right text-xs whitespace-nowrap text-p-muted">
+                    {check.detail}
+                  </span>
+                </li>
+              );
+            })}
+          </ul>
+          <a
+            href="https://rhyzlo.com/report"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="rz-signal flex min-h-[44px] items-center justify-between gap-3 px-3 py-2 text-[0.8125rem] font-medium text-p-accent transition-colors duration-150 hover:bg-p-bg"
+            style={{ '--i': profile.checks.length } as CSSProperties}
+          >
+            <span>
+              <span className="font-data">+{MORE_CHECKS}</span> more on-chain checks in the full
+              report
+            </span>
+            <span aria-hidden="true" className="font-data">
+              ↗
+            </span>
+            <span className="sr-only"> (opens in a new tab)</span>
+          </a>
+        </div>
 
         <p className="sr-only" aria-live="polite" aria-atomic="true">
           {`${profile.name} sample: risk score ${profile.score} out of 100, ${profile.level}.`}
         </p>
       </div>
 
-      <figcaption className="flex flex-wrap items-baseline gap-x-1.5 gap-y-1 text-[0.8125rem] text-p-muted">
-        <span>Illustrative scenarios —</span>
-        <a
-          href="https://rhyzlo.com/report"
-          target="_blank"
-          rel="noopener noreferrer"
-          className="text-link inline-flex min-h-[44px] items-center font-medium text-p-accent"
-        >
-          Run live check on rhyzlo.com/report
-          <span aria-hidden="true" className="font-data ml-1">
-            ↗
-          </span>
-          <span className="sr-only"> (opens in a new tab)</span>
-        </a>
+      <figcaption className="text-[0.8125rem] leading-relaxed text-p-muted">
+        Illustrative samples, not real tokens. Bands follow Rhyzlo’s real thresholds:{' '}
+        <span className="font-data whitespace-nowrap">0–30</span> low,{' '}
+        <span className="font-data whitespace-nowrap">31–60</span> caution,{' '}
+        <span className="font-data whitespace-nowrap">61–100</span> high.
       </figcaption>
     </>
   );

@@ -1,0 +1,63 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { domainFromUrl, formatPlateNumber, getPrimaryAction } from '../lib/projects';
+import StatusBadge from './StatusBadge.astro';
+
+/**
+ * Above-the-fold launch rail: every flagship that has a live destination, one scannable row
+ * each, so a visitor can reach a real product within five seconds of landing.
+ */
+interface Props {
+  projects: CollectionEntry<'projects'>[];
+  class?: string;
+}
+
+const { projects, class: className } = Astro.props;
+const rows = projects
+  .map((project) => ({ project, action: getPrimaryAction(project) }))
+  .filter(({ action }) => action.external);
+---
+
+{rows.length > 0 && (
+  <section aria-labelledby="launch-heading" class:list={['launch-rail', className]}>
+    <h2
+      id="launch-heading"
+      class="eyebrow border-b border-host-rule px-4 py-3 text-host-muted sm:px-5"
+    >
+      Launch a live product
+    </h2>
+    <ol>
+      {rows.map(({ project, action }, index) => {
+        const { data } = project;
+        return (
+          <li
+            class="launch-row"
+            style={{ '--row-accent': data.theme.accent }}
+            data-project-accent={data.theme.accent}
+          >
+            <span class="font-data text-xs text-host-muted" aria-hidden="true">
+              {formatPlateNumber(index)}
+            </span>
+            <div class="min-w-0">
+              <p class="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                <span class="font-display text-xl leading-tight font-medium tracking-tight">
+                  {data.title}
+                </span>
+                <StatusBadge status={data.status} year={data.year} class="text-host-muted" />
+              </p>
+              <p class="mt-1 text-sm text-host-muted">{data.tagline ?? data.subtitle}</p>
+            </div>
+            <a class="launch-link" href={action.href} target="_blank" rel="noopener noreferrer">
+              <span class="sr-only">Visit </span>
+              <span class="font-data">{data.domainLabel ?? domainFromUrl(action.href)}</span>
+              <span class="btn-glyph btn-glyph-up" aria-hidden="true">
+                ↗
+              </span>
+              <span class="sr-only"> (opens in a new tab)</span>
+            </a>
+          </li>
+        );
+      })}
+    </ol>
+  </section>
+)}

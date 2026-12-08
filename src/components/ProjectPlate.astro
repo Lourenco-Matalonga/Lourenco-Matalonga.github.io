@@ -20,6 +20,7 @@ const plateNo = formatPlateNumber(index);
 ---
 
 <article
+  id={id}
   class="plate relative overflow-hidden"
   style={themeToCssVars(theme)}
   data-scheme={theme.scheme}
@@ -28,10 +29,16 @@ const plateNo = formatPlateNumber(index);
   aria-labelledby={titleId}
   transition:name={`plate-${id}`}
 >
-  {theme.texture === 'azulejo' && <AzulejoFrieze id={id} class="border-b border-p-border" />}
+  {theme.texture === 'azulejo' ? (
+    <AzulejoFrieze id={id} class="border-b border-p-border" />
+  ) : (
+    <div class="plate-signature" aria-hidden="true" />
+  )}
 
   <div class="grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1.08fr)]">
-    <div class="flex flex-col gap-8 p-6 sm:p-10">
+    <div
+      class:list={['flex flex-col gap-7 p-6 sm:p-10', theme.scheme === 'light' && 'bg-p-surface']}
+    >
       <div class="flex items-center justify-between gap-4">
         <span class="font-data text-xs text-p-muted">
           <span class="sr-only">Project </span>
@@ -52,18 +59,30 @@ const plateNo = formatPlateNumber(index);
         <p class="mt-5 max-w-[46ch] text-lg leading-relaxed text-p-fg/90">{data.oneLiner}</p>
       </header>
 
+      <div class="flex flex-wrap gap-3">
+        {primary.external && <PrimaryActionLink action={primary} />}
+        <a class="btn btn-secondary" href={storyHref(project)}>
+          Read the story<span class="sr-only"> of {data.title}</span>
+          <span class="btn-glyph btn-glyph-move" aria-hidden="true">
+            →
+          </span>
+        </a>
+      </div>
+
       {data.metrics.length > 0 && (
-        <dl class="grid grid-cols-2 border-t border-l border-p-border">
+        <dl class="grid grid-cols-3 border-t border-l border-p-border">
           {data.metrics.map((metric) => (
-            <div class="flex flex-col-reverse gap-1 border-r border-b border-p-border px-4 py-3">
-              <dt class="eyebrow text-p-muted">{metric.label}</dt>
-              <dd class="font-data text-2xl leading-tight font-medium">{metric.value}</dd>
+            <div class="flex flex-col-reverse justify-end gap-1 border-r border-b border-p-border px-3 py-3 sm:px-4">
+              <dt class="eyebrow metric-label text-p-muted">{metric.label}</dt>
+              <dd class="font-data text-xl leading-tight font-medium whitespace-nowrap sm:text-2xl">
+                {metric.value}
+              </dd>
             </div>
           ))}
         </dl>
       )}
 
-      <div class="flex flex-col gap-3 text-sm">
+      <div class="mt-auto flex flex-col gap-3 text-sm">
         <p class="text-p-muted">
           <span class="text-p-fg">{data.role}</span>
           <span aria-hidden="true"> · </span>
@@ -77,16 +96,6 @@ const plateNo = formatPlateNumber(index);
           ))}
         </ul>
       </div>
-
-      <div class="mt-auto flex flex-wrap gap-3 pt-2">
-        {primary.external && <PrimaryActionLink action={primary} />}
-        <a class="btn btn-secondary" href={storyHref(project)}>
-          Read the story<span class="sr-only"> of {data.title}</span>
-          <span class="btn-glyph btn-glyph-move" aria-hidden="true">
-            →
-          </span>
-        </a>
-      </div>
     </div>
 
     <div
@@ -95,14 +104,6 @@ const plateNo = formatPlateNumber(index);
         theme.texture === 'grid' && 'texture-grid',
       ]}
     >
-      {theme.texture === 'grid' && (
-        <span
-          class="font-data pointer-events-none absolute top-3 right-4 text-[0.6875rem] text-p-muted"
-          aria-hidden="true"
-        >
-          x{plateNo} · y00
-        </span>
-      )}
       {data.modelId ? (
         <ModelSlot client:visible projectModelId={data.modelId} title={data.title} />
       ) : (

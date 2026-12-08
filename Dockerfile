@@ -16,7 +16,7 @@ COPY . .
 RUN pnpm build
 
 # ---- Runtime: unprivileged nginx serving the static site on :8080 ---------------------
-FROM nginxinc/nginx-unprivileged:1.27-alpine AS runtime
+FROM nginxinc/nginx-unprivileged:1.28-alpine AS runtime
 COPY --chown=nginx:nginx nginx.conf /etc/nginx/conf.d/default.conf
 COPY --from=builder --chown=nginx:nginx /app/dist /usr/share/nginx/html
 

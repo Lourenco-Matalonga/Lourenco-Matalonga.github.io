@@ -9,9 +9,11 @@ interface Props {
   title?: string;
   description?: string;
   ogType?: 'website' | 'article';
+  /** Keep the page out of search indexes (and drop its canonical), e.g. the 404 page. */
+  noindex?: boolean;
 }
 
-const { title, description = site.description, ogType = 'website' } = Astro.props;
+const { title, description = site.description, ogType = 'website', noindex = false } = Astro.props;
 const pageTitle = title ? `${title} — ${site.name}` : site.title;
 const canonical = new URL(Astro.url.pathname, Astro.site ?? site.url).href;
 const ogImage = new URL('/og-image.png', Astro.site ?? site.url).href;
@@ -19,13 +21,13 @@ const ogImageAlt = `${site.name} — Working Models: Rhyzlo and TascasGuide`;
 ---
 
 <!doctype html>
-<html lang={site.locale}>
+<html lang={site.locale} class="no-js">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{pageTitle}</title>
     <meta name="description" content={description} />
-    <link rel="canonical" href={canonical} />
+    {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
     <meta name="author" content={site.name} />
     <meta name="generator" content={Astro.generator} />
     <meta name="color-scheme" content="light dark" />
@@ -51,23 +53,33 @@ const ogImageAlt = `${site.name} — Working Models: Rhyzlo and TascasGuide`;
     <meta name="twitter:image" content={ogImage} />
     <meta name="twitter:image:alt" content={ogImageAlt} />
 
-    <!-- Zero-FOUC theme: resolve before first paint, and carry it across client-side navigations. -->
+    <!-- Zero-FOUC theme: resolve before first paint, and carry it across client-side navigations.
+         Also lifts the `no-js` guard so JS-only controls (the theme toggle) only appear when they work. -->
     <script is:inline>
       (() => {
-        const KEY = 'theme';
+        const root = document.documentElement;
+        root.classList.remove('no-js');
+        if (window.__lmThemeBoot) return;
+        window.__lmThemeBoot = true;
+
         const resolve = () => {
           let stored = null;
           try {
-            stored = localStorage.getItem(KEY);
+            stored = localStorage.getItem('theme');
           } catch {
             /* storage unavailable (private mode) — fall back to the system preference */
           }
           if (stored === 'light' || stored === 'dark') return stored;
           return matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
         };
-        document.documentElement.dataset.theme = resolve();
+        root.dataset.theme = resolve();
         document.addEventListener('astro:before-swap', (event) => {
-          event.newDocument.documentElement.dataset.theme = resolve();
+          const next = event.newDocument.documentElement;
+          // The live document is the source of truth: it holds the visitor's choice even when
+          // localStorage is blocked and the toggle could not persist it.
+          const current = document.documentElement.dataset.theme;
+          next.dataset.theme = current === 'light' || current === 'dark' ? current : resolve();
+          next.classList.remove('no-js');
         });
       })();
     </script>

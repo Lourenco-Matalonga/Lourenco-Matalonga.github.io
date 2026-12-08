@@ -27,5 +27,13 @@ export default defineConfig(
   },
   { files: ['**/*.{tsx,jsx}'], ...reactHooks.configs.flat.recommended },
   // eslint-plugin-astro already registers the jsx-a11y plugin; reuse its strict rules for React.
-  { files: ['**/*.{tsx,jsx}'], rules: jsxA11y.flatConfigs.strict.rules },
+  {
+    files: ['**/*.{tsx,jsx}'],
+    rules: {
+      ...jsxA11y.flatConfigs.strict.rules,
+      // WAI-ARIA APG: a tabpanel is a focus stop of its own (tabindex="0"); this is the
+      // option jsx-a11y's recommended config ships with.
+      'jsx-a11y/no-noninteractive-tabindex': ['error', { tags: [], roles: ['tabpanel'] }],
+    },
+  },
 );

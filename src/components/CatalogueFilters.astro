@@ -29,7 +29,7 @@
           if (announcer) {
             const label =
               filter === 'all' ? 'all statuses' : STATUS_LABELS[filter as ProjectStatus];
-            announcer.textContent = `Showing ${visible} projects: ${label}`;
+            announcer.textContent = `Showing ${visible} ${visible === 1 ? 'project' : 'projects'}: ${label}`;
           }
         });
       }

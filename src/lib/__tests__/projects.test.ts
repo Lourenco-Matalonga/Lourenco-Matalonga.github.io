@@ -10,6 +10,7 @@ import {
   formatCatalogueNumber,
   formatPlateNumber,
   getPrimaryAction,
+  hasIndexOfWorks,
   partitionProjects,
   sortProjects,
   storyHref,
@@ -119,6 +120,27 @@ describe('partitionProjects', () => {
   });
 });
 
+describe('hasIndexOfWorks', () => {
+  it('hides the index while only flagships exist, so it never repeats the plates', () => {
+    const flagshipsOnly = partitionProjects([
+      makeProject('a', { tier: 'flagship' }),
+      makeProject('b', { tier: 'flagship' }),
+    ]);
+    expect(hasIndexOfWorks(flagshipsOnly)).toBe(false);
+  });
+
+  it('shows the index as soon as there is standard or catalogue work', () => {
+    expect(
+      hasIndexOfWorks(
+        partitionProjects([makeProject('a', { tier: 'flagship' }), makeProject('s')]),
+      ),
+    ).toBe(true);
+    expect(hasIndexOfWorks(partitionProjects([makeProject('c', { tier: 'catalogue' })]))).toBe(
+      true,
+    );
+  });
+});
+
 describe('getPrimaryAction', () => {
   it('links live products to their real domain in a new tab', () => {
     const project = makeProject('rhyzlo', { url: 'https://rhyzlo.com', domainLabel: 'rhyzlo.com' });
@@ -207,7 +229,8 @@ describe('projectSchema', () => {
       { ...baseData, url: 'http://insecure.example.com' },
       { ...baseData, stack: [] },
       { ...baseData, stack: Array.from({ length: 9 }, (_, i) => `t${i}`) },
-      { ...baseData, metrics: Array.from({ length: 5 }, () => ({ label: 'a', value: '1' })) },
+      { ...baseData, metrics: Array.from({ length: 4 }, () => ({ label: 'a', value: '1' })) },
+      { ...baseData, tagline: 'x'.repeat(49) },
       { ...baseData, theme: { ...baseData.theme, accent: 'blue' } },
       { ...baseData, domainLabel: 'orphan.com' },
       { ...baseData, unknownField: true },
@@ -246,6 +269,32 @@ describe('content: projects/*.mdx frontmatter', () => {
     );
     expect([rhyzlo.modelId, tascas.modelId]).toEqual(['rhyzlo', 'tascasguide']);
     expect([rhyzlo.theme.texture, tascas.theme.texture]).toEqual(['grid', 'azulejo']);
+  });
+
+  it('backs both flagships with three real numeric metrics and a launch-rail tagline', () => {
+    const rhyzlo = projectSchema.parse(readFrontmatter('rhyzlo.mdx'));
+    const tascas = projectSchema.parse(readFrontmatter('tascasguide.mdx'));
+
+    expect(rhyzlo.metrics).toEqual([
+      { value: '< 2s', label: 'Token check' },
+      { value: '20+', label: 'On-chain signals' },
+      { value: '4', label: 'XRPL wallets' },
+    ]);
+    expect(tascas.metrics).toEqual([
+      { value: '222', label: 'Verified tascas' },
+      { value: '135', label: 'Towns & cities' },
+      { value: '12', label: 'Road routes' },
+    ]);
+    for (const metric of [...rhyzlo.metrics, ...tascas.metrics]) {
+      expect(metric.value).toMatch(/\d/);
+    }
+    expect([rhyzlo.tagline, tascas.tagline]).toEqual([
+      'XRPL token risk engine',
+      '222 Northern Portugal tascas',
+    ]);
+    expect(rhyzlo.oneLiner).toBe(
+      'Check any XRP Ledger token for risk in under two seconds—free, non-custodial, no account needed.',
+    );
   });
 
   it('keeps catalogue order values unique', () => {

@@ -1,7 +1,11 @@
 ---
 /**
- * A strip of hand-drawn azulejo tiles: a quatrefoil rosette inside a framed square,
- * repeated as a frieze. Colour comes from the plate's accent (cobalt on TascasGuide).
+ * A strip of hand-drawn azulejo tiles, matching tascasguide.github.io's own motif: a cobalt
+ * quatrefoil rosette with a gold centre, corner quarter-diamonds and a light shared grout line.
+ *
+ * Each tile draws only its top and left edges, so neighbouring tiles share one hairline instead
+ * of doubling into a dark seam. The pattern is anchored on the strip's centre (`x="50%"`), so the
+ * tiles cropped at either edge are cropped symmetrically at any width.
  */
 interface Props {
   id: string;
@@ -13,17 +17,25 @@ const patternId = `azulejo-${id}`;
 
 <svg class:list={['block w-full', className]} height="36" aria-hidden="true" focusable="false">
   <defs>
-    <pattern id={patternId} width="36" height="36" patternUnits="userSpaceOnUse">
+    <pattern id={patternId} x="50%" width="36" height="36" patternUnits="userSpaceOnUse">
       <rect width="36" height="36" style="fill: var(--p-surface)"></rect>
-      <g fill="none" style="stroke: var(--p-accent)" stroke-width="1.25">
-        <rect x="0.625" y="0.625" width="34.75" height="34.75"></rect>
+      <path
+        d="M0 0.5H36M0.5 0V36"
+        fill="none"
+        style="stroke: var(--p-accent)"
+        stroke-width="1"
+        stroke-opacity="0.28"
+      ></path>
+      <g fill="none" style="stroke: var(--p-accent)" stroke-width="1.25" stroke-linejoin="round">
         <path d="M18 4c3 4.5 3 9.5 0 14c-3-4.5-3-9.5 0-14zM18 32c-3-4.5-3-9.5 0-14c3 4.5 3 9.5 0 14z"></path>
         <path d="M4 18c4.5-3 9.5-3 14 0c-4.5 3-9.5 3-14 0zM32 18c-4.5 3-9.5 3-14 0c4.5-3 9.5-3 14 0z"></path>
       </g>
-      <g style="fill: var(--p-accent)">
-        <circle cx="18" cy="18" r="2"></circle>
-        <path d="M0 0h5L0 5zM36 0h-5l5 5zM0 36h5l-5-5zM36 36h-5l5-5z"></path>
-      </g>
+      <path
+        d="M0 0h5L0 5zM36 0h-5l5 5zM0 36h5l-5-5zM36 36h-5l5-5z"
+        style="fill: var(--p-accent)"
+      ></path>
+      <circle cx="18" cy="18" r="3.25" style="fill: var(--p-accent)"></circle>
+      <circle cx="18" cy="18" r="2" fill="#F5C518"></circle>
     </pattern>
   </defs>
   <rect width="100%" height="36" fill={`url(#${patternId})`}></rect>

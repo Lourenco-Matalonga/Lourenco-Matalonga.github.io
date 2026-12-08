@@ -7,8 +7,6 @@ on:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 concurrency:
   group: pages
@@ -35,8 +33,6 @@ jobs:
       - run: pnpm test
       - run: pnpm build
 
-      - uses: actions/configure-pages@v5
-
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist
@@ -45,6 +41,10 @@ jobs:
     name: Deploy
     needs: build
     runs-on: ubuntu-latest
+    # Only the job that publishes gets write access to Pages and an OIDC token.
+    permissions:
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}

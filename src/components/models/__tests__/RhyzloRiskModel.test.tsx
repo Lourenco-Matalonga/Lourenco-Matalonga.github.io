@@ -1,6 +1,11 @@
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
-import RhyzloRiskModel, { RISK_PROFILES } from '../RhyzloRiskModel';
+import RhyzloRiskModel, {
+  MORE_CHECKS,
+  RISK_PROFILES,
+  RISK_THRESHOLDS,
+  toneForScore,
+} from '../RhyzloRiskModel';
 
 const score = (): string => screen.getByTestId('risk-score').textContent ?? '';
 const signalRows = (): HTMLElement[] =>
@@ -21,9 +26,12 @@ describe('RhyzloRiskModel', () => {
 
     const rows = signalRows();
     expect(rows).toHaveLength(4);
-    expect(rows[0]?.textContent).toContain('Domain TOML verified');
-    expect(rows[0]?.textContent).toContain('Pass:');
-    expect(rows[0]?.textContent).toContain('rhyzlo-verified.org');
+    expect(rows.map((row) => row.textContent)).toEqual([
+      '✓Pass: Domain TOMLVerified',
+      '✓Pass: Issuer key & ageBlackholed',
+      '✓Pass: Freeze & clawbackDisabled',
+      '✓Pass: Top-10 holders12%',
+    ]);
   });
 
   it('wires the tabs to a labelled tabpanel', () => {
@@ -33,6 +41,8 @@ describe('RhyzloRiskModel', () => {
     expect(tabs).toHaveLength(3);
     const panel = screen.getByRole('tabpanel');
     expect(panel.getAttribute('aria-labelledby')).toBe(tabs[0]?.id);
+    // The panel is a keyboard focus stop of its own (Tab from the active tab lands on it).
+    expect(panel.tabIndex).toBe(0);
     for (const tab of tabs) {
       expect(tab.getAttribute('aria-controls')).toBe(panel.id);
       expect(tab.className).toContain('min-h-[44px]');
@@ -47,13 +57,16 @@ describe('RhyzloRiskModel', () => {
     expect(screen.getByText('Caution')).toBeTruthy();
     expect(signalRows()[0]?.textContent).toContain('Warning:');
     expect(signalRows()[0]?.textContent).toContain('Missing');
-    expect(signalRows()[3]?.textContent).toContain('48% held');
+    expect(signalRows()[1]?.textContent).toContain('Active key');
+    expect(signalRows()[3]?.textContent).toContain('48%');
 
     fireEvent.click(screen.getByRole('tab', { name: /Red-Flag Clone/ }));
     expect(score()).toBe('88/100');
     expect(screen.getByText('High risk')).toBeTruthy();
     expect(signalRows().every((row) => row.textContent?.includes('Fail:'))).toBe(true);
-    expect(signalRows()[3]?.textContent).toContain('91% concentrated');
+    expect(signalRows()[1]?.textContent).toContain('New (<48h)');
+    expect(signalRows()[2]?.textContent).toContain('Both set');
+    expect(signalRows()[3]?.textContent).toContain('91%');
     expect(liveSummary()).toBe('Red-Flag Clone sample: risk score 88 out of 100, High risk.');
   });
 
@@ -90,23 +103,61 @@ describe('RhyzloRiskModel', () => {
     expect(score()).toBe('88/100');
   });
 
-  it('renders the gauge in its final frame for SSR / no-JS', () => {
+  it('marks the active tab for the visible 2px indicator', () => {
+    render(<RhyzloRiskModel />);
+    const [verified, unverified] = screen.getAllByRole('tab');
+    expect(verified?.hasAttribute('data-selected')).toBe(true);
+    expect(unverified?.hasAttribute('data-selected')).toBe(false);
+
+    if (unverified) fireEvent.click(unverified);
+    expect(verified?.hasAttribute('data-selected')).toBe(false);
+    expect(unverified?.hasAttribute('data-selected')).toBe(true);
+  });
+
+  it('renders the gauge and signals in their final frame for SSR / no-JS', () => {
     const { container } = render(<RhyzloRiskModel />);
     const gauge = container.querySelector<SVGSVGElement>('svg.rz-gauge');
     expect(gauge?.getAttribute('aria-hidden')).toBe('true');
-    expect(gauge?.hasAttribute('data-asleep')).toBe(false);
+    expect(container.querySelector('[data-asleep]')).toBeNull();
     expect(gauge?.style.getPropertyValue('--rz-offset')).toBe('86');
+    expect(container.querySelectorAll('.rz-signal')).toHaveLength(5);
   });
 
-  it('labels the scenarios as illustrative and links to the live report safely', () => {
-    render(<RhyzloRiskModel />);
+  it('bands and labels the gauge on Rhyzlo’s real 0 · 30 · 60 · 100 thresholds', () => {
+    const { container } = render(<RhyzloRiskModel />);
+    expect(RISK_THRESHOLDS).toEqual([0, 30, 60, 100]);
+    const labels = [...container.querySelectorAll('svg.rz-gauge text')].map((t) => t.textContent);
+    expect(labels).toEqual(['0', '30', '60', '100']);
 
-    expect(screen.getByText('Illustrative')).toBeTruthy();
-    expect(screen.getByText(/Illustrative scenarios/)).toBeTruthy();
-    const link = screen.getByRole('link', { name: /Run live check on rhyzlo\.com\/report/ });
+    expect([0, 14, 30].map(toneForScore)).toEqual(['safe', 'safe', 'safe']);
+    expect([31, 52, 60].map(toneForScore)).toEqual(['warn', 'warn', 'warn']);
+    expect([61, 88, 100].map(toneForScore)).toEqual(['danger', 'danger', 'danger']);
+    for (const profile of RISK_PROFILES) {
+      expect(toneForScore(profile.score)).toBe(profile.tone);
+    }
+  });
+
+  it('says "illustrative" exactly once and links to the full report safely', () => {
+    const { container } = render(<RhyzloRiskModel />);
+
+    expect(container.textContent?.match(/illustrative/gi)).toHaveLength(1);
+    const link = screen.getByRole('link', { name: /\+16 more on-chain checks in the full report/ });
+    expect(MORE_CHECKS).toBe(16);
     expect(link.getAttribute('href')).toBe('https://rhyzlo.com/report');
     expect(link.getAttribute('target')).toBe('_blank');
     expect(link.getAttribute('rel')).toBe('noopener noreferrer');
+    expect(link.textContent).toContain(' (opens in a new tab)');
+  });
+
+  it('keeps signal labels short and uses a real ellipsis in issuer hints', () => {
+    for (const profile of RISK_PROFILES) {
+      expect(profile.issuerHint).toContain('…');
+      expect(profile.issuerHint).not.toContain('...');
+      for (const check of profile.checks) {
+        expect(check.name.length).toBeLessThanOrEqual(18);
+        expect(check.detail.length).toBeLessThanOrEqual(10);
+      }
+    }
   });
 
   it('only uses sample archetypes, never real token names', () => {

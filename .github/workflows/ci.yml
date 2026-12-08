@@ -1,9 +1,10 @@
 name: CI
 
+# Pushes to main are verified by deploy.yml (lint · typecheck · test · build) before publishing,
+# so CI runs on pull requests (and on demand) to avoid duplicate runs of the same commit.
 on:
-  push:
-    branches: ['**']
   pull_request:
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -32,3 +33,29 @@ jobs:
       - run: pnpm typecheck
       - run: pnpm test
       - run: pnpm build
+
+  docker:
+    name: Docker image
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build the production image
+        run: docker build --target runtime --tag lourenco-matalonga-portfolio:ci .
+
+      - name: Smoke-test the container
+        run: |
+          docker run --detach --name portfolio --publish 8080:8080 --read-only --tmpfs /tmp \
+            --cap-drop ALL --security-opt no-new-privileges:true lourenco-matalonga-portfolio:ci
+          for attempt in $(seq 1 20); do
+            if curl --fail --silent --output /dev/null http://127.0.0.1:8080/; then break; fi
+            sleep 1
+          done
+          curl --fail --silent --show-error --output /dev/null http://127.0.0.1:8080/
+          curl --fail --silent --show-error --output /dev/null http://127.0.0.1:8080/projects/rhyzlo/
+          test "$(curl --silent --output /dev/null --write-out '%{http_code}' http://127.0.0.1:8080/missing)" = 404
+
+      - name: Container logs
+        if: always()
+        run: docker logs portfolio || true

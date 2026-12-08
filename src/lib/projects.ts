@@ -65,6 +65,16 @@ export function partitionProjects<T extends ProjectEntry>(
   };
 }
 
+/**
+ * The "Index of works" table only earns its place once there is work beyond the flagship
+ * plates; with flagships alone it would repeat the plates directly above it.
+ */
+export function hasIndexOfWorks(
+  partitioned: Pick<PartitionedProjects<ProjectEntry>, 'standard' | 'catalogue'>,
+): boolean {
+  return partitioned.standard.length > 0 || partitioned.catalogue.length > 0;
+}
+
 /** Human-readable domain for a URL: `https://www.rhyzlo.com/` → `rhyzlo.com`. */
 export function domainFromUrl(url: string): string {
   const { hostname, pathname } = new URL(url);

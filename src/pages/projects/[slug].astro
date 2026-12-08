@@ -6,7 +6,13 @@ import ModelSlot from '../../components/models/ModelSlot';
 import PrimaryActionLink from '../../components/PrimaryActionLink.astro';
 import StatusBadge from '../../components/StatusBadge.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import { getPrimaryAction, sortProjects, storyHref, themeToCssVars } from '../../lib/projects';
+import {
+  domainFromUrl,
+  getPrimaryAction,
+  sortProjects,
+  storyHref,
+  themeToCssVars,
+} from '../../lib/projects';
 
 export const getStaticPaths = (async () => {
   const projects = sortProjects(await getCollection('projects'));
@@ -30,6 +36,7 @@ const { theme } = data;
 const { Content } = await render(project);
 const primary = getPrimaryAction(project);
 const hasNext = next.id !== id;
+const launchDomain = primary.external ? (data.domainLabel ?? domainFromUrl(primary.href)) : null;
 ---
 
 <BaseLayout title={data.title} description={data.oneLiner} ogType="article">
@@ -55,13 +62,17 @@ const hasNext = next.id !== id;
         data-project-accent={theme.accent}
         transition:name={`plate-${id}`}
       >
-        {theme.texture === 'azulejo' && <AzulejoFrieze id={id} class="border-b border-p-border" />}
+        {theme.texture === 'azulejo' ? (
+          <AzulejoFrieze id={id} class="border-b border-p-border" />
+        ) : (
+          <div class="plate-signature" aria-hidden="true" />
+        )}
         <div class:list={['grid', data.modelId && 'lg:grid-cols-[minmax(0,1fr)_minmax(0,1.08fr)]']}>
           <div
             class:list={[
               'flex flex-col gap-8 p-6 sm:p-10',
-              !data.modelId && 'lg:flex-row lg:items-end lg:justify-between',
-              theme.texture === 'grid' && 'texture-grid',
+              data.modelId ? 'lg:justify-center' : 'lg:flex-row lg:items-end lg:justify-between',
+              theme.scheme === 'light' && 'bg-p-surface',
             ]}
           >
             <div>
@@ -86,8 +97,20 @@ const hasNext = next.id !== id;
             {primary.external && (
               <PrimaryActionLink
                 action={primary}
-                class={data.modelId ? 'self-start lg:mt-auto' : 'self-start lg:self-end'}
+                class={data.modelId ? 'self-start' : 'self-start lg:self-end'}
               />
+            )}
+            {data.metrics.length > 0 && (
+              <dl class="grid grid-cols-3 border-t border-l border-p-border">
+                {data.metrics.map((metric) => (
+                  <div class="flex flex-col-reverse justify-end gap-1 border-r border-b border-p-border px-3 py-3 sm:px-4">
+                    <dt class="eyebrow metric-label text-p-muted">{metric.label}</dt>
+                    <dd class="font-data text-xl leading-tight font-medium whitespace-nowrap sm:text-2xl">
+                      {metric.value}
+                    </dd>
+                  </div>
+                ))}
+              </dl>
             )}
           </div>
           {data.modelId && (
@@ -138,17 +161,6 @@ const hasNext = next.id !== id;
             </div>
           )}
         </dl>
-
-        {data.metrics.length > 0 && (
-          <dl class="mt-8 grid grid-cols-2 border-t border-l border-host-rule">
-            {data.metrics.map((metric) => (
-              <div class="flex flex-col-reverse gap-1 border-r border-b border-host-rule px-3 py-3">
-                <dt class="eyebrow text-host-muted">{metric.label}</dt>
-                <dd class="font-data text-xl leading-tight font-medium">{metric.value}</dd>
-              </div>
-            ))}
-          </dl>
-        )}
       </aside>
 
       <div class="prose-story">
@@ -157,8 +169,43 @@ const hasNext = next.id !== id;
     </div>
   </article>
 
+  {launchDomain && (
+    <section aria-labelledby="launch-band-heading" class="mx-auto mt-24 max-w-7xl px-5 sm:px-8">
+      <div
+        class="plate relative overflow-hidden"
+        style={themeToCssVars(theme)}
+        data-scheme={theme.scheme}
+        data-model={data.modelId}
+        data-project-accent={theme.accent}
+      >
+        {theme.texture === 'azulejo' ? (
+          <AzulejoFrieze id={`${id}-band`} class="border-b border-p-border" />
+        ) : (
+          <div class="plate-signature" aria-hidden="true" />
+        )}
+        <div
+          class:list={[
+            'flex flex-col gap-6 p-6 sm:flex-row sm:items-end sm:justify-between sm:p-10',
+            theme.scheme === 'light' && 'bg-p-surface',
+          ]}
+        >
+          <div>
+            <p class="eyebrow text-p-muted">Live now · {launchDomain}</p>
+            <h2
+              id="launch-band-heading"
+              class="font-display mt-3 max-w-[20ch] text-[clamp(1.875rem,1.4rem+2vw,3rem)] leading-[1.02] font-medium tracking-[-0.02em]"
+            >
+              The working model is a sketch. {data.title} is the real thing.
+            </h2>
+          </div>
+          <PrimaryActionLink action={primary} class="self-start sm:self-auto" />
+        </div>
+      </div>
+    </section>
+  )}
+
   {hasNext && (
-    <nav aria-label="Next project" class="mx-auto mt-24 max-w-7xl px-5 sm:px-8">
+    <nav aria-label="Next project" class="mx-auto mt-16 max-w-7xl px-5 sm:px-8">
       <a
         href={storyHref(next)}
         class="bleed-rule group flex min-h-11 flex-col gap-2 border-t pt-6"

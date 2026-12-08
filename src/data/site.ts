@@ -11,14 +11,14 @@ export const site = {
   shortName: 'LM',
   title: 'Lourenço Matalonga — Working Models',
   description:
-    'Independent builder shipping practical web products end to end — from XRP Ledger trust infrastructure to curated local guides.',
+    'Independent builder shipping practical web products end to end—from XRP Ledger trust infrastructure to curated local guides.',
   url: 'https://lourenco-matalonga.github.io',
   locale: 'en',
   intro: {
-    eyebrow: 'Portfolio · Independent builder',
+    eyebrow: 'Independent builder · Portugal',
     headline: 'Practical web products, built end to end.',
     subline:
-      'I design and ship focused software—from XRP Ledger trust infrastructure to curated local guides. Explore each project below or launch it directly.',
+      'Two live products today: Rhyzlo scores any XRP Ledger token 0–100 in under two seconds. TascasGuide maps 222 hand-verified tascas across Northern Portugal.',
   },
   email: {
     label: 'Email',
@@ -36,7 +36,7 @@ export const site = {
     {
       label: 'LinkedIn',
       value: 'lourenco-matalonga',
-      href: 'https://linkedin.com/in/lourenco-matalonga',
+      href: 'https://www.linkedin.com/in/lourenco-matalonga',
       external: true,
     },
   ] satisfies ContactLink[],

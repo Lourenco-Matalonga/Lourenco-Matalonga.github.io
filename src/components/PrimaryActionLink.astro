@@ -20,7 +20,7 @@ const { action, class: className } = Astro.props;
     <span class="btn-glyph btn-glyph-up" aria-hidden="true">
       ↗
     </span>
-    <span class="sr-only">(opens in a new tab)</span>
+    <span class="sr-only"> (opens in a new tab)</span>
   </a>
 ) : (
   <a class:list={['btn btn-primary', className]} href={action.href}>

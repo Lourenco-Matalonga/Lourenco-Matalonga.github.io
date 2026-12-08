@@ -52,6 +52,8 @@ export const projectSchema = z
     title: z.string().min(1).max(60),
     subtitle: z.string().min(1).max(80).optional(),
     oneLiner: z.string().min(1).max(200),
+    /** Short descriptor for the home page launch rail, e.g. `XRPL token risk engine`. */
+    tagline: z.string().min(1).max(48).optional(),
     status: z.enum(PROJECT_STATUSES),
     tier: z.enum(PROJECT_TIERS),
     modelId: z.enum(MODEL_IDS).optional(),
@@ -61,7 +63,8 @@ export const projectSchema = z
     year: z.number().int().min(2000).max(2100),
     role: z.string().min(1).max(80),
     stack: z.array(z.string().min(1).max(32)).min(1).max(8),
-    metrics: z.array(metricSchema).max(4).default([]),
+    /** Real, numeric proof points rendered as a three-column bar. */
+    metrics: z.array(metricSchema).max(3).default([]),
     order: z.number().int().min(0),
     theme: themeSchema,
   })
