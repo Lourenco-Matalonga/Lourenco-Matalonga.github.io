@@ -1,0 +1,8 @@
+dist
+.astro
+node_modules
+coverage
+pnpm-lock.yaml
+handoff.md
+AGENTS.md
+CLAUDE.md

@@ -1,0 +1,118 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { formatPlateNumber, getPrimaryAction, storyHref, themeToCssVars } from '../lib/projects';
+import AzulejoFrieze from './AzulejoFrieze.astro';
+import ModelSlot from './models/ModelSlot';
+import PrimaryActionLink from './PrimaryActionLink.astro';
+import StatusBadge from './StatusBadge.astro';
+
+interface Props {
+  project: CollectionEntry<'projects'>;
+  index: number;
+}
+
+const { project, index } = Astro.props;
+const { data, id } = project;
+const { theme } = data;
+const primary = getPrimaryAction(project);
+const titleId = `plate-title-${id}`;
+const plateNo = formatPlateNumber(index);
+---
+
+<article
+  class="plate relative overflow-hidden"
+  style={themeToCssVars(theme)}
+  data-scheme={theme.scheme}
+  data-model={data.modelId}
+  data-project-accent={theme.accent}
+  aria-labelledby={titleId}
+  transition:name={`plate-${id}`}
+>
+  {theme.texture === 'azulejo' && <AzulejoFrieze id={id} class="border-b border-p-border" />}
+
+  <div class="grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1.08fr)]">
+    <div class="flex flex-col gap-8 p-6 sm:p-10">
+      <div class="flex items-center justify-between gap-4">
+        <span class="font-data text-xs text-p-muted">
+          <span class="sr-only">Project </span>
+          {plateNo}
+        </span>
+        <StatusBadge status={data.status} year={data.year} class="text-p-fg" />
+      </div>
+
+      <header>
+        {data.subtitle && <p class="eyebrow text-p-muted">{data.subtitle}</p>}
+        <h3
+          id={titleId}
+          class="font-display mt-2 text-[clamp(2.5rem,1.8rem+3vw,4rem)] leading-[0.95] font-medium tracking-[-0.025em]"
+          transition:name={`title-${id}`}
+        >
+          {data.title}
+        </h3>
+        <p class="mt-5 max-w-[46ch] text-lg leading-relaxed text-p-fg/90">{data.oneLiner}</p>
+      </header>
+
+      {data.metrics.length > 0 && (
+        <dl class="grid grid-cols-2 border-t border-l border-p-border">
+          {data.metrics.map((metric) => (
+            <div class="flex flex-col-reverse gap-1 border-r border-b border-p-border px-4 py-3">
+              <dt class="eyebrow text-p-muted">{metric.label}</dt>
+              <dd class="font-data text-2xl leading-tight font-medium">{metric.value}</dd>
+            </div>
+          ))}
+        </dl>
+      )}
+
+      <div class="flex flex-col gap-3 text-sm">
+        <p class="text-p-muted">
+          <span class="text-p-fg">{data.role}</span>
+          <span aria-hidden="true"> · </span>
+          <span class="font-data">{data.year}</span>
+        </p>
+        <ul class="flex flex-wrap gap-1.5" aria-label="Stack">
+          {data.stack.map((item) => (
+            <li class="font-data border border-p-border px-2 py-0.5 text-xs text-p-muted">
+              {item}
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      <div class="mt-auto flex flex-wrap gap-3 pt-2">
+        {primary.external && <PrimaryActionLink action={primary} />}
+        <a class="btn btn-secondary" href={storyHref(project)}>
+          Read the story<span class="sr-only"> of {data.title}</span>
+          <span class="btn-glyph btn-glyph-move" aria-hidden="true">
+            →
+          </span>
+        </a>
+      </div>
+    </div>
+
+    <div
+      class:list={[
+        'relative border-t border-p-border bg-p-surface lg:border-t-0 lg:border-l',
+        theme.texture === 'grid' && 'texture-grid',
+      ]}
+    >
+      {theme.texture === 'grid' && (
+        <span
+          class="font-data pointer-events-none absolute top-3 right-4 text-[0.6875rem] text-p-muted"
+          aria-hidden="true"
+        >
+          x{plateNo} · y00
+        </span>
+      )}
+      {data.modelId ? (
+        <ModelSlot projectModelId={data.modelId} title={data.title} />
+      ) : (
+        <div
+          class="flex h-full min-h-[280px] items-end justify-between p-6 sm:p-8"
+          aria-hidden="true"
+        >
+          <span class="font-display text-[8rem] leading-none text-p-border">{plateNo}</span>
+        </div>
+      )}
+    </div>
+  </div>
+</article>

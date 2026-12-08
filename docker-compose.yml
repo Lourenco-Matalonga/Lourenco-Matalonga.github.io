@@ -1,0 +1,15 @@
+services:
+  web:
+    build:
+      context: .
+      target: runtime
+    image: lourenco-matalonga-portfolio:local
+    ports:
+      - '8080:8080'
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL

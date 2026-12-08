@@ -1,0 +1,88 @@
+---
+title: Rhyzlo
+subtitle: XRPL Trust Infrastructure
+oneLiner: Free, non-custodial token risk scoring and trustline safety infrastructure for the XRP Ledger.
+status: live
+tier: flagship
+modelId: rhyzlo
+url: https://rhyzlo.com
+domainLabel: rhyzlo.com
+year: 2026
+role: Creator & Full-Stack Builder
+stack:
+  - Next.js
+  - TypeScript
+  - XRPL
+  - XLS-70
+  - Tailwind CSS
+metrics:
+  - value: '< 2s'
+    label: Token check
+  - value: '20+'
+    label: On-chain signals
+  - value: '4'
+    label: XRPL wallets
+  - value: Free
+    label: Non-custodial
+order: 1
+theme:
+  scheme: dark
+  bg: '#07080A'
+  surface: '#0D0F13'
+  fg: '#FAFAFA'
+  muted: '#A1A7B3'
+  accent: '#28AAB8'
+  accentFg: '#041214'
+  border: '#202329'
+  texture: grid
+---
+
+## The Problem
+
+Anyone can issue a token on the XRP Ledger, and adding one to a wallet starts with a trustline —
+a standing permission to hold an asset from a specific issuer. That openness is the ledger's
+strength, but it puts the burden of judgement on the holder. Deciding whether an issuer is
+trustworthy means reading raw account flags, checking whether the issuing account is blackholed,
+looking at holder distribution and liquidity, and knowing which settings can be changed later.
+
+Most people skip that work, and the ones who do it repeat it by hand for every token. Old
+trustlines also linger long after a token is forgotten, each one locking part of the wallet's
+reserve.
+
+## What I Built
+
+Rhyzlo turns that manual investigation into a fast, readable answer.
+
+- **An automated 0–100 risk engine.** Paste any XRPL token and Rhyzlo reads the issuer and the
+  token directly from the ledger, evaluates 20+ on-chain signals and returns a score in under two
+  seconds — with every individual check shown, not just the number.
+- **Rhyzlo Verified badges.** Issuers can prove who they are and earn a badge that wallets,
+  explorers and communities can rely on, building on the XLS-70 on-chain credentials standard.
+- **One-click trustline setup and reserve cleanup.** Holders can add a trustline with the safe
+  defaults already filled in, and find and remove the stale, zero-balance trustlines that keep
+  their XRP reserve locked.
+- **Free XRPL token escrow.** Time-locked token escrows with no platform fee, so issuers can make
+  supply commitments that anyone can verify on-chain.
+- **Embeddable risk widgets.** A drop-in widget lets project sites, communities and explorers
+  show a live Rhyzlo score wherever their token is discussed.
+
+## Key Decisions
+
+**Non-custodial by architecture, not by policy.** Rhyzlo never holds keys or funds. Every
+transaction is prepared in the browser and signed in the user's own wallet — four XRPL wallets
+are supported — so there is nothing on Rhyzlo's side worth attacking.
+
+**Zero account friction.** There is no sign-up, email gate or paywall between a holder and a risk
+check. The moment someone is about to trust a token is the moment the answer has to be one paste
+away.
+
+**Transparent check breakdowns.** A single number invites blind trust, which is exactly the
+problem Rhyzlo exists to solve. Each score expands into the individual checks behind it, what
+each one found and why it matters, so people can learn to read the ledger themselves.
+
+## Outcome
+
+Rhyzlo is live at [rhyzlo.com](https://rhyzlo.com) and free to use. It replaced a slow,
+expert-only investigation with a two-second check anyone can run before signing a trustline, and
+it gives honest issuers a verifiable way to stand apart. Built end to end — product design, risk
+model, ledger integration and interface — by one person.

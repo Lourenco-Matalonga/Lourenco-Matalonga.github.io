@@ -1,0 +1,86 @@
+---
+import { ClientRouter } from 'astro:transitions';
+import Footer from '../components/Footer.astro';
+import Header from '../components/Header.astro';
+import { site } from '../data/site';
+import '../styles/global.css';
+
+interface Props {
+  title?: string;
+  description?: string;
+  ogType?: 'website' | 'article';
+}
+
+const { title, description = site.description, ogType = 'website' } = Astro.props;
+const pageTitle = title ? `${title} — ${site.name}` : site.title;
+const canonical = new URL(Astro.url.pathname, Astro.site ?? site.url).href;
+---
+
+<!doctype html>
+<html lang={site.locale}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <meta name="author" content={site.name} />
+    <meta name="generator" content={Astro.generator} />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#F6F4EF" />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#111110" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+
+    <meta property="og:type" content={ogType} />
+    <meta property="og:site_name" content={site.name} />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:locale" content="en_GB" />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content={pageTitle} />
+    <meta name="twitter:description" content={description} />
+
+    <!-- Zero-FOUC theme: resolve before first paint, and carry it across client-side navigations. -->
+    <script is:inline>
+      (() => {
+        const KEY = 'theme';
+        const resolve = () => {
+          let stored = null;
+          try {
+            stored = localStorage.getItem(KEY);
+          } catch {
+            /* storage unavailable (private mode) — fall back to the system preference */
+          }
+          if (stored === 'light' || stored === 'dark') return stored;
+          return matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        };
+        document.documentElement.dataset.theme = resolve();
+        document.addEventListener('astro:before-swap', (event) => {
+          event.newDocument.documentElement.dataset.theme = resolve();
+        });
+      })();
+    </script>
+
+    <ClientRouter fallback="swap" />
+  </head>
+  <body class="flex min-h-dvh flex-col bg-host-bg text-host-fg antialiased">
+    <a class="skip-link" href="#main">
+      Skip to content
+    </a>
+    <Header />
+    <main id="main" tabindex="-1" class="flex-1 focus:outline-none">
+      <slot />
+    </main>
+    <Footer />
+
+    <script>
+      import { initAccentBleed } from '../scripts/accent-bleed';
+      import { initThemeToggle } from '../scripts/theme-toggle';
+
+      initAccentBleed();
+      initThemeToggle();
+    </script>
+  </body>
+</html>

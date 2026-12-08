@@ -1,0 +1,40 @@
+---
+/** Status filter behaviour for <CatalogueTable>; only rendered when filters are shown. */
+---
+
+<script>
+  import { STATUS_LABELS } from '../lib/projects';
+  import type { ProjectStatus } from '../lib/schema';
+
+  function initCatalogueFilters(): void {
+    for (const root of document.querySelectorAll<HTMLElement>('[data-catalogue]')) {
+      if (root.dataset.filtersReady) continue;
+      root.dataset.filtersReady = 'true';
+      const buttons = root.querySelectorAll<HTMLButtonElement>('[data-filter]');
+      const rows = root.querySelectorAll<HTMLElement>('li[data-status]');
+      const announcer = root.querySelector<HTMLElement>('[data-filter-status]');
+
+      for (const button of buttons) {
+        button.addEventListener('click', () => {
+          const filter = button.dataset.filter ?? 'all';
+          let visible = 0;
+          for (const row of rows) {
+            const show = filter === 'all' || row.dataset.status === filter;
+            row.hidden = !show;
+            if (show) visible += 1;
+          }
+          for (const other of buttons) {
+            other.setAttribute('aria-pressed', String(other === button));
+          }
+          if (announcer) {
+            const label =
+              filter === 'all' ? 'all statuses' : STATUS_LABELS[filter as ProjectStatus];
+            announcer.textContent = `Showing ${visible} projects: ${label}`;
+          }
+        });
+      }
+    }
+  }
+
+  document.addEventListener('astro:page-load', initCatalogueFilters);
+</script>

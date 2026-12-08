@@ -1,0 +1,28 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout title="Page not found" description="This page doesn't exist.">
+  <section
+    aria-labelledby="nf-heading"
+    class="mx-auto flex max-w-7xl flex-col items-start px-5 py-24 sm:px-8 sm:py-32"
+  >
+    <p class="font-data text-sm text-host-muted">Error 404</p>
+    <h1
+      id="nf-heading"
+      class="font-display mt-4 max-w-[16ch] text-[clamp(2.5rem,1.8rem+3vw,4.5rem)] leading-[1] font-medium tracking-[-0.03em]"
+    >
+      This page isn’t part of the collection.
+    </h1>
+    <p class="mt-5 max-w-[48ch] text-host-muted">
+      The link may be out of date, or the project may have moved. Everything that’s live is on the
+      front page.
+    </p>
+    <a class="btn btn-primary mt-8" href="/">
+      Back to all projects{' '}
+      <span class="btn-glyph btn-glyph-move" aria-hidden="true">
+        →
+      </span>
+    </a>
+  </section>
+</BaseLayout>

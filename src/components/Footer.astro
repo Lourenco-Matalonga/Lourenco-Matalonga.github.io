@@ -1,0 +1,54 @@
+---
+import { ArrowUpRight, Mail } from 'lucide-react';
+import { site } from '../data/site';
+
+const year = new Date().getFullYear();
+---
+
+<footer id="contact" class="bleed-rule mt-24 border-t">
+  <div class="mx-auto grid max-w-7xl gap-10 px-5 py-14 sm:px-8 md:grid-cols-[1fr_auto] md:items-end">
+    <div class="max-w-xl">
+      <p class="eyebrow text-host-muted">Contact</p>
+      <h2 class="font-display mt-3 text-3xl leading-tight font-medium tracking-tight sm:text-4xl">
+        Have a product that needs building?
+      </h2>
+      <p class="mt-3 text-host-muted">
+        I take on a small number of focused projects. The fastest way to reach me is email.
+      </p>
+      <a class="btn btn-primary mt-6" href={site.email.href}>
+        <Mail className="size-4" aria-hidden="true" strokeWidth={1.75} />
+        {site.email.value}
+      </a>
+    </div>
+
+    <ul class="flex flex-col gap-1 md:items-end" aria-label="Elsewhere">
+      {site.social.map((link) => (
+        <li>
+          <a
+            href={link.href}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="group inline-flex min-h-11 items-center gap-2 text-sm"
+          >
+            <span class="eyebrow w-20 text-host-muted md:text-right">{link.label}</span>
+            <span class="text-link font-medium">{link.value}</span>
+            <ArrowUpRight
+              className="size-4 text-host-muted transition-transform duration-150 group-hover:translate-x-px group-hover:-translate-y-px"
+              aria-hidden="true"
+              strokeWidth={1.75}
+            />
+            <span class="sr-only">(opens in a new tab)</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </div>
+  <div class="bleed-rule border-t">
+    <div class="font-data mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 px-5 py-5 text-xs text-host-muted sm:px-8">
+      <p>
+        © {year} {site.name}
+      </p>
+      <p>Built with Astro · Hosted on GitHub Pages</p>
+    </div>
+  </div>
+</footer>

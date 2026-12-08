@@ -1,0 +1,30 @@
+---
+/**
+ * A strip of hand-drawn azulejo tiles: a quatrefoil rosette inside a framed square,
+ * repeated as a frieze. Colour comes from the plate's accent (cobalt on TascasGuide).
+ */
+interface Props {
+  id: string;
+  class?: string;
+}
+const { id, class: className } = Astro.props;
+const patternId = `azulejo-${id}`;
+---
+
+<svg class:list={['block w-full', className]} height="36" aria-hidden="true" focusable="false">
+  <defs>
+    <pattern id={patternId} width="36" height="36" patternUnits="userSpaceOnUse">
+      <rect width="36" height="36" style="fill: var(--p-surface)"></rect>
+      <g fill="none" style="stroke: var(--p-accent)" stroke-width="1.25">
+        <rect x="0.625" y="0.625" width="34.75" height="34.75"></rect>
+        <path d="M18 4c3 4.5 3 9.5 0 14c-3-4.5-3-9.5 0-14zM18 32c-3-4.5-3-9.5 0-14c3 4.5 3 9.5 0 14z"></path>
+        <path d="M4 18c4.5-3 9.5-3 14 0c-4.5 3-9.5 3-14 0zM32 18c-4.5 3-9.5 3-14 0c4.5-3 9.5-3 14 0z"></path>
+      </g>
+      <g style="fill: var(--p-accent)">
+        <circle cx="18" cy="18" r="2"></circle>
+        <path d="M0 0h5L0 5zM36 0h-5l5 5zM0 36h5l-5-5zM36 36h-5l5-5z"></path>
+      </g>
+    </pattern>
+  </defs>
+  <rect width="100%" height="36" fill={`url(#${patternId})`}></rect>
+</svg>

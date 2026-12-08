@@ -1,0 +1,120 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { STATUS_LABELS, formatCatalogueNumber, getPrimaryAction, storyHref } from '../lib/projects';
+import { PROJECT_STATUSES } from '../lib/schema';
+import CatalogueFilters from './CatalogueFilters.astro';
+import StatusBadge from './StatusBadge.astro';
+
+interface Props {
+  projects: CollectionEntry<'projects'>[];
+  /** Filters only earn their place once the index is long enough to need them. */
+  filterThreshold?: number;
+}
+
+const { projects, filterThreshold = 8 } = Astro.props;
+const showFilters = projects.length >= filterThreshold;
+const presentStatuses = PROJECT_STATUSES.filter((status) =>
+  projects.some((p) => p.data.status === status),
+);
+const columns =
+  'md:grid-cols-[5.5rem_minmax(0,1.6fr)_9rem_4rem_minmax(0,auto)] md:items-center md:gap-6';
+---
+
+<div data-catalogue>
+  {showFilters && (
+    <div class="mb-6 flex flex-wrap items-center gap-2" role="group" aria-label="Filter by status">
+      <button
+        type="button"
+        class="eyebrow min-h-11 border border-host-rule px-3 aria-pressed:border-host-fg aria-pressed:bg-host-fg aria-pressed:text-host-bg"
+        data-filter="all"
+        aria-pressed="true"
+      >
+        All · {projects.length}
+      </button>
+      {presentStatuses.map((status) => (
+        <button
+          type="button"
+          class="eyebrow min-h-11 border border-host-rule px-3 aria-pressed:border-host-fg aria-pressed:bg-host-fg aria-pressed:text-host-bg"
+          data-filter={status}
+          aria-pressed="false"
+        >
+          {STATUS_LABELS[status]} · {projects.filter((p) => p.data.status === status).length}
+        </button>
+      ))}
+      <p class="sr-only" aria-live="polite" data-filter-status />
+    </div>
+  )}
+
+  <div
+    class:list={['eyebrow hidden border-b border-host-rule pb-3 text-host-muted md:grid', columns]}
+    aria-hidden="true"
+  >
+    <span>No.</span>
+    <span>Project</span>
+    <span>Status</span>
+    <span>Year</span>
+    <span class="text-right">Actions</span>
+  </div>
+
+  <ol class="border-b border-host-rule md:border-b-0" aria-label="All projects">
+    {projects.map((project, index) => {
+      const { data } = project;
+      const primary = getPrimaryAction(project);
+      return (
+        <li
+          class:list={[
+            'grid grid-cols-[minmax(0,1fr)_auto] gap-x-4 gap-y-2 border-t border-host-rule py-5 first:border-t-0 md:border-t-0 md:border-b',
+            columns,
+          ]}
+          data-status={data.status}
+          data-project-accent={data.theme.accent}
+        >
+          <span class="font-data col-span-2 text-xs text-host-muted md:col-span-1 md:text-sm">
+            {formatCatalogueNumber(index)}
+          </span>
+          <div class="col-span-2 md:col-span-1">
+            <p class="font-display text-xl leading-tight font-medium">
+              {data.title}
+              {data.subtitle && (
+                <span class="font-sans text-sm font-normal text-host-muted">
+                  {' '}
+                  — {data.subtitle}
+                </span>
+              )}
+            </p>
+            <p class="mt-1 max-w-[60ch] text-sm text-host-muted">{data.oneLiner}</p>
+          </div>
+          <StatusBadge status={data.status} year={data.year} />
+          <span class="font-data text-sm text-host-muted">{data.year}</span>
+          <div class="col-span-2 flex flex-wrap gap-x-5 md:col-span-1 md:justify-end">
+            {primary.external && (
+              <a
+                class="text-link inline-flex min-h-11 items-center gap-1 text-sm font-medium"
+                href={primary.href}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Visit<span class="sr-only"> {data.domainLabel ?? data.title}</span>
+                <span class="font-data" aria-hidden="true">
+                  ↗
+                </span>
+                <span class="sr-only">(opens in a new tab)</span>
+              </a>
+            )}
+            <a
+              class="text-link inline-flex min-h-11 items-center gap-1 text-sm font-medium"
+              href={storyHref(project)}
+            >
+              Story<span class="sr-only"> of {data.title}</span>
+              <span class="font-data" aria-hidden="true">
+                →
+              </span>
+            </a>
+          </div>
+        </li>
+      );
+    })}
+  </ol>
+</div>
+
+{showFilters && <CatalogueFilters />}

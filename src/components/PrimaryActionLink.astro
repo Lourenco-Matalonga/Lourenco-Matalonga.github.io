@@ -1,0 +1,32 @@
+---
+import type { PrimaryAction } from '../lib/projects';
+
+interface Props {
+  action: PrimaryAction;
+  class?: string;
+}
+
+const { action, class: className } = Astro.props;
+---
+
+{action.external ? (
+  <a
+    class:list={['btn btn-primary', className]}
+    href={action.href}
+    target="_blank"
+    rel="noopener noreferrer"
+  >
+    <span>{action.label}</span>
+    <span class="btn-glyph btn-glyph-up" aria-hidden="true">
+      ↗
+    </span>
+    <span class="sr-only">(opens in a new tab)</span>
+  </a>
+) : (
+  <a class:list={['btn btn-primary', className]} href={action.href}>
+    <span>{action.label}</span>
+    <span class="btn-glyph btn-glyph-move" aria-hidden="true">
+      →
+    </span>
+  </a>
+)}

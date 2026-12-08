@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://lourenco-matalonga.github.io/sitemap-index.xml

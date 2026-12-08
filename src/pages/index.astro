@@ -1,0 +1,59 @@
+---
+import { getCollection } from 'astro:content';
+import CatalogueTable from '../components/CatalogueTable.astro';
+import ProjectPlate from '../components/ProjectPlate.astro';
+import { site } from '../data/site';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { partitionProjects } from '../lib/projects';
+
+const { flagships, standard, allSorted } = partitionProjects(await getCollection('projects'));
+const plates = [...flagships, ...standard];
+---
+
+<BaseLayout>
+  <section
+    aria-labelledby="intro-heading"
+    class="mx-auto max-w-7xl px-5 pt-10 pb-8 sm:px-8 sm:pt-14"
+  >
+    <p class="eyebrow text-host-muted">{site.intro.eyebrow}</p>
+    <h1
+      id="intro-heading"
+      class="font-display mt-4 max-w-[18ch] text-[clamp(2.25rem,1.6rem+3.2vw,4.25rem)] leading-[1.02] font-medium tracking-[-0.03em]"
+    >
+      {site.intro.headline}
+    </h1>
+    <p class="mt-4 max-w-[58ch] text-base leading-relaxed text-host-muted sm:text-lg">
+      {site.intro.subline}
+    </p>
+  </section>
+
+  <section id="work" aria-labelledby="work-heading" class="mx-auto max-w-7xl px-5 sm:px-8">
+    <div class="bleed-rule flex items-baseline justify-between border-t pt-4 pb-6">
+      <h2 id="work-heading" class="eyebrow text-host-muted">
+        Selected work
+      </h2>
+      <p class="font-data text-xs text-host-muted">
+        {String(plates.length).padStart(2, '0')} plates
+      </p>
+    </div>
+    <ol class="flex flex-col gap-8 sm:gap-12">
+      {plates.map((project, index) => (
+        <li>
+          <ProjectPlate project={project} index={index} />
+        </li>
+      ))}
+    </ol>
+  </section>
+
+  <section id="index" aria-labelledby="index-heading" class="mx-auto mt-24 max-w-7xl px-5 sm:px-8">
+    <div class="bleed-rule flex items-baseline justify-between border-t pt-4 pb-6">
+      <h2 id="index-heading" class="eyebrow text-host-muted">
+        Index of works
+      </h2>
+      <p class="font-data text-xs text-host-muted">
+        {String(allSorted.length).padStart(3, '0')} entries
+      </p>
+    </div>
+    <CatalogueTable projects={allSorted} />
+  </section>
+</BaseLayout>
