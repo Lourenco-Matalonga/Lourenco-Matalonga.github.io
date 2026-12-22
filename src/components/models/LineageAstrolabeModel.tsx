@@ -32,7 +32,7 @@ const DEFAULT_PATH: LineagePathSample = {
   audit: '37/37 ligações verificadas · 35 Geneall · 1 primária · 1 arquivo',
   hops: [
     { label: 'Carlos Magno', year: '747', house: 'Carolíngios', color: '#FFDF8C', tier: 'Geneall' },
-    { label: 'Hugo I Capeto', year: '941', house: 'Capetianos', color: '#FFDF8C', tier: 'Geneall' },
+    { label: 'Hugo I Capeto', year: '941', house: 'Capetos', color: '#FFDF8C', tier: 'Geneall' },
     {
       label: 'D. Afonso Henriques',
       year: '1109',
@@ -41,7 +41,7 @@ const DEFAULT_PATH: LineagePathSample = {
       tier: 'Geneall',
     },
     {
-      label: 'Cel. Álvaro Silva Sanches',
+      label: 'Cor. Álvaro Silva Sanches',
       year: '1895',
       house: 'Silva Sanches',
       color: '#F0A03C',
@@ -177,7 +177,7 @@ export default function LineageAstrolabeModel(): ReactElement {
         </span>
         <span className="inline-flex items-center gap-1.5 font-mono text-[11px] text-[var(--p-accent)]">
           <ShieldCheck className="size-3.5" aria-hidden="true" strokeWidth={2} />
-          160/160 Geneall audited
+          327/327 Geneall audited
         </span>
       </figcaption>
       <div className="flex flex-1 flex-col justify-between bg-[var(--p-bg)] text-[var(--p-fg)]">
@@ -335,7 +335,7 @@ export default function LineageAstrolabeModel(): ReactElement {
         </div>
 
         <div className="flex items-center justify-between border-t border-[var(--p-border)] px-4 py-2.5 font-mono text-[11px] text-[var(--p-muted)]">
-          <span>221 people · 303 links · 5 houses</span>
+          <span>384 people · 476 links · 19 regions</span>
           <a
             href="https://lourenco-matalonga.github.io/matalonga-genealogy/"
             target="_blank"
