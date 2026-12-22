@@ -29,12 +29,12 @@ const DEFAULT_WORLD: AtlanticoWorldSample = {
   accent: '#F5BD60',
   playUrl: 'https://lourenco-matalonga.github.io/atlantico/#/porto',
   playLabel: 'Play Porto',
-  engineNote: 'Real satellite + 3D OSM buildings · 6 vehicles · Wardrobe · Heists & chases',
+  engineNote: 'Pure Three.js PBR real-OSM streets · ~9,000 streets · 6 vehicles · Heists',
   specs: [
-    { label: 'Map engine', value: 'MapLibre + Three.js', color: '#63B3FF' },
-    { label: 'Vehicles', value: '6 drivable + traffic', color: '#F5BD60' },
-    { label: 'Sandbox', value: 'Wardrobe · Heists · 5★', color: '#DF6A3D' },
-    { label: 'Cameras', value: 'Chase · Wide · Drone', color: '#22C4A8' },
+    { label: 'City engine', value: 'Three.js + Real OSM', color: '#63B3FF' },
+    { label: 'Vehicles', value: '6 PBR + traffic', color: '#F5BD60' },
+    { label: 'Sandbox', value: 'Find Street · Heists · 5★', color: '#DF6A3D' },
+    { label: 'Cameras', value: 'Chase · FPV · Drone', color: '#22C4A8' },
   ],
 };
 
@@ -243,7 +243,7 @@ export default function AtlanticoArcadeModel(): ReactElement {
         </div>
 
         <div className="flex items-center justify-between border-t border-[var(--p-border)] px-4 py-2.5 font-mono text-[11px] text-[var(--p-muted)]">
-          <span>MapLibre · Three.js · GLSL · 146 tests</span>
+          <span>Three.js PBR · Real OSM · GLSL · 181 tests</span>
           <a
             href={active.playUrl}
             target="_blank"

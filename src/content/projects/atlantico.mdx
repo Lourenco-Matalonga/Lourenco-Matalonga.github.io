@@ -1,7 +1,7 @@
 ---
 title: ATLÂNTICO
 subtitle: Real 3D Porto Sandbox & Nazaré Big-Wave Surf
-oneLiner: 'Two real-time 3D Portuguese worlds playable on desktop and mobile: an open-world GTA-style sandbox across the whole real city of Porto, plus A-frame lefts and rights at Nazaré.'
+oneLiner: 'Two real-time 3D Portuguese worlds playable on desktop and mobile: a pure Three.js PBR open-world sandbox across ~9,000 real Porto streets, plus A-frame lefts and rights at Nazaré.'
 tagline: Real 3D Porto sandbox & Nazaré surf
 status: live
 tier: flagship
@@ -14,20 +14,20 @@ role: Designer & builder
 stack:
   - TypeScript
   - React 19
-  - MapLibre GL
   - Three.js
   - GLSL Shaders
+  - OpenStreetMap
   - WebAudio API
   - Vitest
 metrics:
-  - value: '6'
-    label: Stealable vehicles
+  - value: '9,000+'
+    label: Real Porto streets
   - value: '30m'
     label: Nazaré A-frame swell
-  - value: '146'
+  - value: '181'
     label: Automated tests
 highlights:
-  - Whole real 3D Porto
+  - Search any Porto street
   - Lefts & rights surf
   - Mobile touch ready
 screenshot:
@@ -61,40 +61,40 @@ theme:
 ## Two corners of Portugal, rendered live in the browser
 
 ATLÂNTICO brings two completely different Portuguese worlds into one instant-play WebGL
-arcade: an open-world sandbox running on the entire real 3D city of Porto and Vila Nova de
-Gaia, and a towering A-frame big-wave surf simulation beneath the Farol da Nazaré lighthouse.
-Both launch instantly on desktop and mobile with zero installs or sign-ups.
+arcade: a pure Three.js PBR open-world sandbox streaming real OpenStreetMap streets and
+elevation across all of Porto and Vila Nova de Gaia, and a volumetric A-frame big-wave surf
+simulation beneath the Fort of São Miguel Arcanjo and Farol da Nazaré. Both launch instantly
+on desktop and mobile with zero installs or sign-ups.
 
 ## Real 3D Porto Sandbox
 
-- **The whole real city in 3D.** Built on MapLibre GL JS streaming high-resolution Esri aerial
-  imagery over real AWS Terrarium elevation hills and every OpenStreetMap building at its true
-  footprint and height, enhanced at street level with generated Porto facades, balconies,
-  terracotta roofs, and four modeled Douro bridges (including both decks of Ponte Dom Luís I).
-- **On-foot exploration, 6 drivable vehicles, and roaming traffic.** Walk, sprint, or hijack
-  roaming traffic across Porto's real streets: Porto Vespa, Atlantic GT Supercar, Classic Porto
-  Taxi, Douro Superbike, Banco Armored Cash Van, and PSP Police Cruiser.
-- **Wardrobe, heists, action gear, and 5-star chases.** Swap between six live 3D outfits and
-  headgear (dropping police heat when out of sight), crack five real-world Porto vaults plus
-  roaming armored vans for persistent cash, cycle a four-slot gear wheel (including an EMP
-  blaster), and outrun pursuing police cruisers with zero popups obstructing the road.
+- **Pure Three.js PBR city built from live OpenStreetMap & elevation data.** Streams real
+  Porto, Gaia, Foz, and Matosinhos streets and buildings in a background Web Worker — rendering
+  weathered asphalt, zebra crossings, granite curbs, wavy _calçada portuguesa_ plazas, azulejo
+  and granite facades with interior window depth, named shop awnings, working traffic lights,
+  streetlamps, trees, pedestrians, and four modeled Douro bridges (including both decks of
+  Ponte Dom Luís I).
+- **Find any street in Porto.** Search across ~9,000 indexed Greater Porto streets (plus full
+  Nominatim address lookup) to drop straight onto your own street.
+- **On-foot, 6 clearcoat PBR vehicles, wardrobe, heists & 5-star chases.** Walk, sprint, or
+  switch/steal six distinct vehicles (Porto Vespa, Atlantic GT Supercar, Porto Taxi, Douro
+  Superbike, Armored Cash Van, and PSP Police Cruiser) with Chase, First-Person Cockpit, and
+  Drone cameras, live 3D wardrobe outfits, five real-world Porto vaults plus armored vans,
+  a four-slot gear wheel, and pursuing police cruisers with zero popups blocking the road.
 
 ## Surf Nazaré
 
-- **True A-frame canyon peak: surf both lefts and rights.** Split left off the peak straight
-  toward the Fort of São Miguel Arcanjo and red-striped Farol da Nazaré headland, or charge
-  right down the open Praia do Norte wall, with synchronized CPU and GLSL curling hollow
-  barrels on both sides.
-- **Intuitive carving and smart auto-tuck.** Pick a side on the tow rope, release into a
-  gravity-driven drop across 15m, 22m, or 30m swells, and carve smoothly with natural left/right
-  steering and automatic barrel tucking while the camera frames whichever wall you choose.
-- **Built for thumbs as well as keyboards.** Multi-touch virtual joysticks, portrait and
-  landscape HUD adaptation, procedural WebAudio soundscapes, and adaptive resolution scaling
-  keep both worlds responsive on phones and desktop browsers.
+- **Volumetric A-frame canyon peak: surf both lefts and rights.** Split left off the peak
+  toward the layered basalt headland, weathered stone Fort of São Miguel Arcanjo, Sítio
+  village, and glowing Farol da Nazaré, or charge right down Praia do Norte under thick
+  translucent backlit-jade curling barrels verified by CPU-to-GLSL parity tests.
+- **Sculpted surfer, intuitive carving & smart auto-tuck.** Pick a side on the tow rope behind
+  the rescue jet-ski, drop down 15m, 22m, or 30m walls with natural left/right controls,
+  automatic barrel tucking, offshore crest spray, and clean 1-stick mobile touch controls.
 
 ## Play live or inspect the code
 
 Launch either world directly at
 [lourenco-matalonga.github.io/atlantico](https://lourenco-matalonga.github.io/atlantico/) or
-explore the MapLibre + Three.js engines, GLSL shaders, procedural audio synthesizer, and
-146-test suite on [GitHub](https://github.com/Lourenco-Matalonga/atlantico).
+explore the pure Three.js city worker, GLSL wave shaders, procedural WebAudio synthesizer, and
+181-test suite on [GitHub](https://github.com/Lourenco-Matalonga/atlantico).
