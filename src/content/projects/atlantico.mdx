@@ -1,8 +1,8 @@
 ---
 title: ATLÂNTICO
-subtitle: Porto Scooter & Nazaré Surf
-oneLiner: Two real-time 3D Portuguese worlds playable instantly on desktop and mobile, built with Three.js, custom GLSL ocean shaders, and procedural WebAudio.
-tagline: Two 3D Portuguese browser worlds
+subtitle: Real 3D Porto Sandbox & Nazaré Big-Wave Surf
+oneLiner: Two real-time 3D Portuguese worlds playable on desktop and mobile: an open-world GTA-style sandbox across the whole real city of Porto, plus A-frame lefts and rights at Nazaré.
+tagline: Real 3D Porto sandbox & Nazaré surf
 status: live
 tier: flagship
 modelId: atlantico
@@ -14,24 +14,25 @@ role: Designer & builder
 stack:
   - TypeScript
   - React 19
+  - MapLibre GL
   - Three.js
   - GLSL Shaders
   - WebAudio API
   - Vitest
 metrics:
-  - value: '2'
-    label: 3D coastal worlds
-  - value: '8'
-    label: Porto landmarks
+  - value: '6'
+    label: Stealable vehicles
   - value: '30m'
-    label: Max Nazaré swell
+    label: Nazaré A-frame swell
+  - value: '146'
+    label: Automated tests
 highlights:
-  - Instant browser play
+  - Whole real 3D Porto
+  - Lefts & rights surf
   - Mobile touch ready
-  - Zero external assets
 screenshot:
   src: /screenshots/atlantico-live.webp
-  alt: 'The ATLÂNTICO homepage with side-by-side interactive cards for Scooter Porto and Surf Nazaré over an Atlantic sunset.'
+  alt: 'The ATLÂNTICO homepage with side-by-side interactive cards for the Real 3D Porto Sandbox and Surf Nazaré over an Atlantic sunset.'
   captured: December 2026
 order: 4
 theme:
@@ -59,40 +60,41 @@ theme:
 
 ## Two corners of Portugal, rendered live in the browser
 
-ATLÂNTICO brings two completely different Portuguese landscapes into one instant-play WebGL
-arcade: the steep cobbled riverfront of Porto and the towering Atlantic canyon swells of Praia
-do Norte in Nazaré. Everything renders procedurally in code, from azulejo townhouse facades and
-calçada portuguesa streets to sunlit emerald wave shaders and WebAudio soundscapes, with no
-installs, logins, or heavy asset downloads.
+ATLÂNTICO brings two completely different Portuguese worlds into one instant-play WebGL
+arcade: an open-world sandbox running on the entire real 3D city of Porto and Vila Nova de
+Gaia, and a towering A-frame big-wave surf simulation beneath the Farol da Nazaré lighthouse.
+Both launch instantly on desktop and mobile with zero installs or sign-ups.
 
-## Scooter Porto
+## Real 3D Porto Sandbox
 
-- **Drone flyover to street drop-in.** Start gliding high over the Douro River and Ponte Dom
-  Luís I, then drop straight onto an electric scooter in the Ribeira or fly anywhere across the
-  hills to pick your own line.
-- **Real terraced verticality and a double-deck bridge.** Ride across both the river-level lower
-  deck and the 45-meter upper deck of Ponte Dom Luís I into Vila Nova de Gaia, navigating
-  authentic climbs, downhills, and eight discoverable landmarks including Torre dos Clérigos,
-  Sé do Porto, Estação de São Bento, Livraria Lello, and Caves de Gaia.
-- **Living city and Pastel de Nata Express.** Dodging around Tram 22, Rabelo boats, the Gaia
-  cable car, and riverside pedestrians, players can switch between Golden Hour, Atlantic Noon,
-  and Blue Hour Dusk or race a 4-stop timed Pastel de Nata delivery run.
+- **The whole real city in 3D.** Built on MapLibre GL JS streaming high-resolution Esri aerial
+  imagery over real AWS Terrarium elevation hills and every OpenStreetMap building at its true
+  footprint and height, enhanced at street level with generated Porto facades, balconies,
+  terracotta roofs, and four modeled Douro bridges (including both decks of Ponte Dom Luís I).
+- **On-foot exploration, 6 drivable vehicles, and roaming traffic.** Walk, sprint, or hijack
+  roaming traffic across Porto's real streets: Porto Vespa, Atlantic GT Supercar, Classic Porto
+  Taxi, Douro Superbike, Banco Armored Cash Van, and PSP Police Cruiser.
+- **Wardrobe, heists, action gear, and 5-star chases.** Swap between six live 3D outfits and
+  headgear (dropping police heat when out of sight), crack five real-world Porto vaults plus
+  roaming armored vans for persistent cash, cycle a four-slot gear wheel (including an EMP
+  blaster), and outrun pursuing police cruisers with zero popups obstructing the road.
 
 ## Surf Nazaré
 
-- **Synchronized GLSL ocean and deterministic physics.** The surfboard physics and custom GLSL
-  ocean shader share the exact same shoaling canyon wave equations, guarded by automated
-  CPU-to-shader parity tests so the board tracks the wave wall without floating or clipping.
-- **Jet-ski tow-in to 30-meter hollow barrels.** Line up behind the safety jet-ski beneath the
-  red-striped Farol da Nazaré lighthouse, release the rope into a freefall drop across 15m, 22m,
-  or 30m swells, carve rooster-tail bottom turns, and tuck inside the translucent curling lip.
+- **True A-frame canyon peak: surf both lefts and rights.** Split left off the peak straight
+  toward the Fort of São Miguel Arcanjo and red-striped Farol da Nazaré headland, or charge
+  right down the open Praia do Norte wall, with synchronized CPU and GLSL curling hollow
+  barrels on both sides.
+- **Intuitive carving and smart auto-tuck.** Pick a side on the tow rope, release into a
+  gravity-driven drop across 15m, 22m, or 30m swells, and carve smoothly with natural left/right
+  steering and automatic barrel tucking while the camera frames whichever wall you choose.
 - **Built for thumbs as well as keyboards.** Multi-touch virtual joysticks, portrait and
-  landscape HUD adaptation, and automatic resolution scaling keep both worlds playable on phones
-  as well as desktop browsers.
+  landscape HUD adaptation, procedural WebAudio soundscapes, and adaptive resolution scaling
+  keep both worlds responsive on phones and desktop browsers.
 
 ## Play live or inspect the code
 
 Launch either world directly at
 [lourenco-matalonga.github.io/atlantico](https://lourenco-matalonga.github.io/atlantico/) or
-explore the Three.js engines, GLSL shaders, procedural audio synthesizer, and 76-test suite on
-[GitHub](https://github.com/Lourenco-Matalonga/atlantico).
+explore the MapLibre + Three.js engines, GLSL shaders, procedural audio synthesizer, and
+146-test suite on [GitHub](https://github.com/Lourenco-Matalonga/atlantico).

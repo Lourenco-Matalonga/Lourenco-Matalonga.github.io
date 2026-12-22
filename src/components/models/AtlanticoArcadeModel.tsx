@@ -23,18 +23,18 @@ export interface AtlanticoWorldSample {
 
 const DEFAULT_WORLD: AtlanticoWorldSample = {
   id: 'porto',
-  tabLabel: 'Scooter Porto',
-  region: 'Porto · Rio Douro',
-  headline: 'Ponte Dom Luís I & Ribeira',
+  tabLabel: 'Porto Sandbox',
+  region: 'Porto · Real 3D City',
+  headline: 'Ponte Dom Luís I & All of Porto',
   accent: '#F5BD60',
   playUrl: 'https://lourenco-matalonga.github.io/atlantico/#/porto',
-  playLabel: 'Ride Porto',
-  engineNote: 'Drone flyover drop-in · Dual-deck bridge · 3 lighting moods',
+  playLabel: 'Play Porto',
+  engineNote: 'Real satellite + 3D OSM buildings · 6 vehicles · Wardrobe · Heists & chases',
   specs: [
-    { label: 'Landmarks', value: '8 real spots', color: '#F5BD60' },
-    { label: 'Bridge decks', value: 'Lower + 45m Upper', color: '#63B3FF' },
-    { label: 'Mini-challenge', value: 'Pastel de Nata Express', color: '#DF6A3D' },
-    { label: 'Cameras', value: 'Chase · FPV · Drone', color: '#22C4A8' },
+    { label: 'Map engine', value: 'MapLibre + Three.js', color: '#63B3FF' },
+    { label: 'Vehicles', value: '6 drivable + traffic', color: '#F5BD60' },
+    { label: 'Sandbox', value: 'Wardrobe · Heists · 5★', color: '#DF6A3D' },
+    { label: 'Cameras', value: 'Chase · Wide · Drone', color: '#22C4A8' },
   ],
 };
 
@@ -44,15 +44,15 @@ export const ATLANTICO_WORLDS: readonly AtlanticoWorldSample[] = [
     id: 'nazare',
     tabLabel: 'Surf Nazaré',
     region: 'Nazaré · Praia do Norte',
-    headline: '30m Canyon Swell & Farol',
+    headline: 'A-Frame Lefts & Rights · 30m Swell',
     accent: '#22C4A8',
     playUrl: 'https://lourenco-matalonga.github.io/atlantico/#/nazare',
     playLabel: 'Surf Nazaré',
-    engineNote: 'CPU-synced GLSL wave shader · Jet-ski tow-in · Hollow barrels',
+    engineNote: 'CPU-synced GLSL A-frame peak · Lefts & Rights · Auto-tuck barrels',
     specs: [
-      { label: 'Swell presets', value: '15m · 22m · 30m', color: '#22C4A8' },
-      { label: 'Ocean shader', value: 'Custom GLSL + SSS', color: '#63B3FF' },
-      { label: 'Weather moods', value: 'Golden · Storm · Glassy', color: '#F5BD60' },
+      { label: 'Wave break', value: 'Lefts & Rights A-frame', color: '#22C4A8' },
+      { label: 'Swell presets', value: '15m · 22m · 30m', color: '#63B3FF' },
+      { label: 'Ocean shader', value: 'Custom GLSL + SSS', color: '#F5BD60' },
       { label: 'Cameras', value: 'Chase · Barrel · Heli', color: '#DF6A3D' },
     ],
   },
@@ -243,7 +243,7 @@ export default function AtlanticoArcadeModel(): ReactElement {
         </div>
 
         <div className="flex items-center justify-between border-t border-[var(--p-border)] px-4 py-2.5 font-mono text-[11px] text-[var(--p-muted)]">
-          <span>Three.js · GLSL · WebAudio · 76 tests</span>
+          <span>MapLibre · Three.js · GLSL · 146 tests</span>
           <a
             href={active.playUrl}
             target="_blank"
