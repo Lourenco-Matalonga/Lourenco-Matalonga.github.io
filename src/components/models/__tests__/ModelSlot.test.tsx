@@ -32,6 +32,12 @@ describe('ModelSlot', () => {
     expect(screen.getByRole('tablist', { name: 'Verified lineage paths' })).toBeTruthy();
   });
 
+  it('delegates atlantico to the interactive two-world arcade model', () => {
+    render(<ModelSlot projectModelId="atlantico" title="ATLÂNTICO" />);
+    expect(screen.getByText('Working model · Two 3D worlds')).toBeTruthy();
+    expect(screen.getByRole('tablist', { name: 'Playable Portuguese worlds' })).toBeTruthy();
+  });
+
   it.each(MODEL_IDS)('server-renders %s to meaningful static HTML (no-JS)', (modelId) => {
     const html = renderToString(<ModelSlot projectModelId={modelId} title="Example" />);
     expect(html).toContain(`data-model-slot="${modelId}"`);
@@ -40,7 +46,9 @@ describe('ModelSlot', () => {
         ? '>14<'
         : modelId === 'tascasguide'
           ? 'Adega Rio Douro'
-          : 'Carlos Magno';
+          : modelId === 'lineage'
+            ? 'Carlos Magno'
+            : 'Ponte Dom Luís I';
     expect(html).toContain(marker);
   });
 });

@@ -1,5 +1,6 @@
 import type { ComponentType, ReactElement } from 'react';
 import type { ModelId } from '../../lib/schema';
+import AtlanticoArcadeModel from './AtlanticoArcadeModel';
 import LineageAstrolabeModel from './LineageAstrolabeModel';
 import RhyzloRiskModel from './RhyzloRiskModel';
 import TascasCardModel from './TascasCardModel';
@@ -14,6 +15,7 @@ const MODELS: Record<ModelId, ComponentType> = {
   rhyzlo: RhyzloRiskModel,
   tascasguide: TascasCardModel,
   lineage: LineageAstrolabeModel,
+  atlantico: AtlanticoArcadeModel,
 };
 
 /**

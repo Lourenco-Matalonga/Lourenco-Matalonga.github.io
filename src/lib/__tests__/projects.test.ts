@@ -300,7 +300,12 @@ describe('content: projects/*.mdx frontmatter', () => {
 
   it('contains the flagship projects', () => {
     expect(files.sort()).toEqual(
-      expect.arrayContaining(['matalonga-genealogy.mdx', 'rhyzlo.mdx', 'tascasguide.mdx']),
+      expect.arrayContaining([
+        'atlantico.mdx',
+        'matalonga-genealogy.mdx',
+        'rhyzlo.mdx',
+        'tascasguide.mdx',
+      ]),
     );
   });
 
@@ -371,7 +376,12 @@ describe('content: projects/*.mdx frontmatter', () => {
 
   it('gives all flagships an accessible night palette and real live capture', () => {
     const publicDir = fileURLToPath(new URL('../../../public', import.meta.url));
-    for (const file of ['rhyzlo.mdx', 'tascasguide.mdx', 'matalonga-genealogy.mdx']) {
+    for (const file of [
+      'rhyzlo.mdx',
+      'tascasguide.mdx',
+      'matalonga-genealogy.mdx',
+      'atlantico.mdx',
+    ]) {
       const project = projectSchema.parse(readFrontmatter(file));
       const { night } = project.theme;
       // Body and muted text on the night background and surface.
