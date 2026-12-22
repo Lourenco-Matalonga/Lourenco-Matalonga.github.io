@@ -299,7 +299,9 @@ describe('content: projects/*.mdx frontmatter', () => {
   const files = readdirSync(CONTENT_DIR).filter((file) => file.endsWith('.mdx'));
 
   it('contains the flagship projects', () => {
-    expect(files.sort()).toEqual(expect.arrayContaining(['rhyzlo.mdx', 'tascasguide.mdx']));
+    expect(files.sort()).toEqual(
+      expect.arrayContaining(['matalonga-genealogy.mdx', 'rhyzlo.mdx', 'tascasguide.mdx']),
+    );
   });
 
   it.each(files)('%s satisfies the project schema', (file) => {
@@ -367,9 +369,11 @@ describe('content: projects/*.mdx frontmatter', () => {
     }
   });
 
-  it('gives both flagships an accessible night palette', () => {
-    for (const file of ['rhyzlo.mdx', 'tascasguide.mdx']) {
-      const { night } = projectSchema.parse(readFrontmatter(file)).theme;
+  it('gives all flagships an accessible night palette and real live capture', () => {
+    const publicDir = fileURLToPath(new URL('../../../public', import.meta.url));
+    for (const file of ['rhyzlo.mdx', 'tascasguide.mdx', 'matalonga-genealogy.mdx']) {
+      const project = projectSchema.parse(readFrontmatter(file));
+      const { night } = project.theme;
       // Body and muted text on the night background and surface.
       expect(contrast(night.fg, night.bg)).toBeGreaterThanOrEqual(7);
       expect(contrast(night.muted, night.bg)).toBeGreaterThanOrEqual(4.5);
@@ -377,6 +381,8 @@ describe('content: projects/*.mdx frontmatter', () => {
       expect(contrast(night.accent, night.surface)).toBeGreaterThanOrEqual(4.5);
       // The solid brand button.
       expect(contrast(night.accentFg, night.accentSolid)).toBeGreaterThanOrEqual(4.5);
+      expect(project.screenshot?.src).toMatch(/^\/screenshots\/.+-live\.webp$/);
+      expect(existsSync(join(publicDir, project.screenshot?.src ?? ''))).toBe(true);
     }
     const tascas = projectSchema.parse(readFrontmatter('tascasguide.mdx')).theme;
     // The cobalt aura is a glow only; the button fill is the deeper, AA-safe cobalt.

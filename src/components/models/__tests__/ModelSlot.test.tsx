@@ -26,9 +26,21 @@ describe('ModelSlot', () => {
     expect(screen.getByRole('button', { name: /Next tasca/ })).toBeTruthy();
   });
 
+  it('delegates lineage to the interactive lineage mesh', () => {
+    render(<ModelSlot projectModelId="lineage" title="Matalonga Archive" />);
+    expect(screen.getByText('Working model · Lineage mesh')).toBeTruthy();
+    expect(screen.getByRole('tablist', { name: 'Verified lineage paths' })).toBeTruthy();
+  });
+
   it.each(MODEL_IDS)('server-renders %s to meaningful static HTML (no-JS)', (modelId) => {
     const html = renderToString(<ModelSlot projectModelId={modelId} title="Example" />);
     expect(html).toContain(`data-model-slot="${modelId}"`);
-    expect(html).toContain(modelId === 'rhyzlo' ? '>14<' : 'Adega Rio Douro');
+    const marker =
+      modelId === 'rhyzlo'
+        ? '>14<'
+        : modelId === 'tascasguide'
+          ? 'Adega Rio Douro'
+          : 'Carlos Magno';
+    expect(html).toContain(marker);
   });
 });

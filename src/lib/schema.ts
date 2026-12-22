@@ -9,7 +9,7 @@ import { z } from 'zod';
 
 export const PROJECT_STATUSES = ['live', 'beta', 'in-progress', 'archive'] as const;
 export const PROJECT_TIERS = ['flagship', 'standard', 'catalogue'] as const;
-export const MODEL_IDS = ['rhyzlo', 'tascasguide'] as const;
+export const MODEL_IDS = ['rhyzlo', 'tascasguide', 'lineage'] as const;
 export const TEXTURES = ['grid', 'azulejo', 'none'] as const;
 
 export type ProjectStatus = (typeof PROJECT_STATUSES)[number];

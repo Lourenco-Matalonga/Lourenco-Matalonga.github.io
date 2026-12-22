@@ -71,6 +71,45 @@ const needle = (() => {
       <circle cx="22" cy="22" r="7.4" fill="#1D3BB3" />
       <circle cx="22" cy="22" r="3.6" fill="#F5C518" />
     </>
+  ) : modelId === 'lineage' ? (
+    <>
+      <rect width="44" height="44" rx="12" fill="#050810" />
+      <circle
+        cx="22"
+        cy="22"
+        r="15"
+        fill="none"
+        stroke="#ECE8DF"
+        stroke-opacity="0.18"
+        stroke-width="1"
+      />
+      <circle
+        cx="22"
+        cy="22"
+        r="9.5"
+        fill="none"
+        stroke="#27D7F5"
+        stroke-opacity="0.45"
+        stroke-width="1"
+      />
+      <path
+        d="M22 9 33 15.5v13L22 35 11 28.5v-13Z"
+        fill="none"
+        stroke="#27D7F5"
+        stroke-width="1.6"
+        stroke-linejoin="round"
+      />
+      <path
+        d="M15.5 28.5C19 22 25 22 28.5 15.5"
+        fill="none"
+        stroke="#FFDF8C"
+        stroke-width="1.8"
+        stroke-linecap="round"
+      />
+      <circle cx="22" cy="22" r="3.1" fill="#FFDF8C" />
+      <circle cx="28.5" cy="15.5" r="2" fill="#FF5C9E" />
+      <circle cx="15.5" cy="28.5" r="2" fill="#48E08A" />
+    </>
   ) : (
     <>
       <rect width="44" height="44" rx="12" style="fill: var(--n-surface, var(--host-chip))" />
