@@ -6,17 +6,17 @@ describe('LineageAstrolabeModel', () => {
   it('renders the default Charlemagne verified path and switches tabs cleanly', () => {
     render(<LineageAstrolabeModel />);
 
-    expect(screen.getByText('35x great-grandfather')).toBeTruthy();
-    expect(screen.getByText(/37\/37 links verified/)).toBeTruthy();
+    expect(screen.getByText('36.º avô (37 gerações)')).toBeTruthy();
+    expect(screen.getByText(/37\/37 ligações verificadas/)).toBeTruthy();
 
-    const convergenceTab = screen.getByRole('tab', { name: 'Royal Convergence' });
+    const convergenceTab = screen.getByRole('tab', { name: 'Convergência' });
     fireEvent.click(convergenceTab);
     expect(convergenceTab.getAttribute('aria-selected')).toBe('true');
-    expect(screen.getByText('21st cousins once removed')).toBeTruthy();
-    expect(screen.getByText('D. Afonso III')).toBeTruthy();
+    expect(screen.getByText('Primos em 18.º grau (2.ª remoção)')).toBeTruthy();
+    expect(screen.getByText('D. João Afonso de Albuquerque')).toBeTruthy();
 
     fireEvent.keyDown(convergenceTab, { key: 'ArrowRight' });
-    expect(screen.getByText('Great-great-uncle')).toBeTruthy();
+    expect(screen.getByText('Tio-bisavô')).toBeTruthy();
     expect(screen.getByText('Marcelo Caetano')).toBeTruthy();
   });
 

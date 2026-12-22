@@ -4,7 +4,7 @@ import { useCallback, useId, useState, type KeyboardEvent, type ReactElement } f
 /**
  * Working model · Matalonga Archive genomic lineage pathfinder.
  *
- * A compact interactive instrument mirroring the live astrolabe app: switch between three
+ * A compact interactive instrument mirroring the live pt-PT astrolabe app: switch between three
  * verified kinship paths to inspect generation depth, year span, house colours, and the
  * hop-by-hop provenance breakdown. Pure React + SVG; static HTML is fully readable without JS.
  */
@@ -23,36 +23,36 @@ export interface LineagePathSample {
 
 const DEFAULT_PATH: LineagePathSample = {
   id: 'charlemagne',
-  tabLabel: 'Charlemagne',
-  kinship: '35x great-grandfather',
-  endpoints: 'Lourenco -> Carlos Magno',
-  generations: '37 gens',
+  tabLabel: 'Carlos Magno',
+  kinship: '36.º avô (37 gerações)',
+  endpoints: 'Lourenço -> Carlos Magno',
+  generations: '37 gerações',
   span: '747 - 1993',
   accent: '#FFDF8C',
-  audit: '37/37 links verified · 35 Geneall · 1 Primary · 1 Archival',
+  audit: '37/37 ligações verificadas · 35 Geneall · 1 primária · 1 arquivo',
   hops: [
-    { label: 'Carlos Magno', year: '747', house: 'Carolingian', color: '#FFDF8C', tier: 'Geneall' },
-    { label: 'Hugo I Capeto', year: '941', house: 'Capetian', color: '#FFDF8C', tier: 'Geneall' },
+    { label: 'Carlos Magno', year: '747', house: 'Carolíngios', color: '#FFDF8C', tier: 'Geneall' },
+    { label: 'Hugo I Capeto', year: '941', house: 'Capetianos', color: '#FFDF8C', tier: 'Geneall' },
     {
       label: 'D. Afonso Henriques',
       year: '1109',
-      house: 'Burgundy',
+      house: 'Borgonha',
       color: '#F0A03C',
       tier: 'Geneall',
     },
     {
-      label: 'Col. Alvaro Silva Sanches',
+      label: 'Cel. Álvaro Silva Sanches',
       year: '1895',
       house: 'Silva Sanches',
       color: '#F0A03C',
       tier: 'Geneall',
     },
     {
-      label: 'Lourenco Matalonga',
+      label: 'Lourenço Matalonga',
       year: '1993',
       house: 'Matalonga',
       color: '#27D7F5',
-      tier: 'Primary',
+      tier: 'Primária',
     },
   ],
 };
@@ -61,46 +61,46 @@ export const LINEAGE_PATHS: readonly LineagePathSample[] = [
   DEFAULT_PATH,
   {
     id: 'convergence',
-    tabLabel: 'Royal Convergence',
-    kinship: '21st cousins once removed',
-    endpoints: 'Lourenco <-> Maria Rita',
-    generations: '22 + 23 gens',
-    span: '1210 - 2025',
+    tabLabel: 'Convergência',
+    kinship: 'Primos em 18.º grau (2.ª remoção)',
+    endpoints: 'Lourenço <-> Maria Rita',
+    generations: '19 + 21 gerações',
+    span: '1310 - 2025',
     accent: '#FF5C9E',
-    audit: 'Reunited in Benedita (2025) through King D. Afonso III',
+    audit: 'Reunidos em Benedita (2025) · 4 ramos reais (1 + 3 avós)',
     hops: [
       {
-        label: 'D. Afonso III',
-        year: '1210',
-        house: 'Shared Monarch',
+        label: 'D. João Afonso de Albuquerque',
+        year: '1310',
+        house: 'Convergência',
         color: '#FFDF8C',
         tier: 'Geneall',
       },
       {
-        label: 'D. Dinis -> Silva Sanches',
+        label: 'D. Dinis & Jaime II',
         year: '1261',
-        house: 'Paternal arm',
+        house: 'Ramo paterno',
         color: '#F0A03C',
         tier: 'Geneall',
       },
       {
-        label: 'Martim Chichorro -> Abreu',
-        year: '1250',
-        house: 'Maternal arm',
+        label: '3 avós reais (Abreu / Bastos)',
+        year: '1931',
+        house: 'Ramo materno',
         color: '#FF5C9E',
         tier: 'Geneall',
       },
       {
-        label: 'Lourenco & Maria Rita',
+        label: 'Lourenço & Maria Rita',
         year: '1993',
-        house: 'Marriage helix',
+        house: 'Dupla hélice',
         color: '#27D7F5',
         tier: 'Geneall',
       },
       {
         label: 'Benedita Matalonga',
         year: '2025',
-        house: 'Five houses',
+        house: 'Cinco casas',
         color: '#48E08A',
         tier: 'Geneall',
       },
@@ -108,48 +108,48 @@ export const LINEAGE_PATHS: readonly LineagePathSample[] = [
   },
   {
     id: 'caetano',
-    tabLabel: 'Statesmen & Houses',
-    kinship: 'Great-great-uncle',
-    endpoints: 'Lourenco <-> Marcelo Caetano',
-    generations: '5 hops',
+    tabLabel: 'Casas & Estado',
+    kinship: 'Tio-bisavô',
+    endpoints: 'Lourenço <-> Marcelo Caetano',
+    generations: '5 ligações',
     span: '1863 - 1993',
     accent: '#27D7F5',
-    audit: '5/5 links verified · 3 Geneall · 1 Primary · 1 Archival',
+    audit: '5/5 ligações verificadas · 3 Geneall · 1 primária · 1 arquivo',
     hops: [
       {
-        label: 'Jose Maria Alves Caetano',
+        label: 'José Maria Alves Caetano',
         year: '1863',
-        house: 'Shared root',
+        house: 'Raiz comum',
         color: '#F0A03C',
         tier: 'Geneall',
       },
       {
         label: 'Marcelo Caetano',
         year: '1906',
-        house: 'Prime Minister',
+        house: 'Chefe de Gov.',
         color: '#F0A03C',
         tier: 'Geneall',
       },
       {
         label: 'Arminda Alves Caetano',
         year: '1891',
-        house: 'Older sister',
+        house: 'Irmã mais velha',
         color: '#F0A03C',
         tier: 'Geneall',
       },
       {
         label: 'Fernanda Silva Sanches',
         year: '1920',
-        house: 'Grandmother',
+        house: 'Avó paterna',
         color: '#F0A03C',
         tier: 'Geneall',
       },
       {
-        label: 'Lourenco Matalonga',
+        label: 'Lourenço Matalonga',
         year: '1993',
         house: 'Matalonga',
         color: '#27D7F5',
-        tier: 'Primary',
+        tier: 'Primária',
       },
     ],
   },
@@ -177,7 +177,7 @@ export default function LineageAstrolabeModel(): ReactElement {
         </span>
         <span className="inline-flex items-center gap-1.5 font-mono text-[11px] text-[var(--p-accent)]">
           <ShieldCheck className="size-3.5" aria-hidden="true" strokeWidth={2} />
-          86/86 Geneall audited
+          160/160 Geneall audited
         </span>
       </figcaption>
       <div className="flex flex-1 flex-col justify-between bg-[var(--p-bg)] text-[var(--p-fg)]">
@@ -335,7 +335,7 @@ export default function LineageAstrolabeModel(): ReactElement {
         </div>
 
         <div className="flex items-center justify-between border-t border-[var(--p-border)] px-4 py-2.5 font-mono text-[11px] text-[var(--p-muted)]">
-          <span>131 people · 177 links · 5 houses</span>
+          <span>221 people · 303 links · 5 houses</span>
           <a
             href="https://lourenco-matalonga.github.io/matalonga-genealogy/"
             target="_blank"
