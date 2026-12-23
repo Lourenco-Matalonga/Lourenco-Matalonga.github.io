@@ -184,7 +184,7 @@ export default function LineageAstrolabeModel(): ReactElement {
         </span>
         <span className="inline-flex items-center gap-1.5 font-mono text-[11px] text-[var(--p-accent)]">
           <ShieldCheck className="size-3.5" aria-hidden="true" strokeWidth={2} />
-          345 Geneall re-checked
+          343 Geneall re-checked
         </span>
       </figcaption>
       <div className="flex flex-1 flex-col justify-between bg-[var(--p-bg)] text-[var(--p-fg)]">
@@ -342,7 +342,7 @@ export default function LineageAstrolabeModel(): ReactElement {
         </div>
 
         <div className="flex items-center justify-between border-t border-[var(--p-border)] px-4 py-2.5 font-mono text-[11px] text-[var(--p-muted)]">
-          <span>384 people · 476 links · 19 regions</span>
+          <span>384 people · 477 links · 19 regions</span>
           <a
             href="https://lourenco-matalonga.github.io/matalonga-genealogy/"
             target="_blank"
