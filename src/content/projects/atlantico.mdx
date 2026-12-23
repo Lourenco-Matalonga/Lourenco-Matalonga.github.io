@@ -24,7 +24,7 @@ metrics:
     label: Real Porto streets
   - value: '30m'
     label: Nazaré A-frame swell
-  - value: '181'
+  - value: '284'
     label: Automated tests
 highlights:
   - Search any Porto street
@@ -68,12 +68,14 @@ on desktop and mobile with zero installs or sign-ups.
 
 ## Real 3D Porto Sandbox
 
-- **Pure Three.js PBR city built from live OpenStreetMap & elevation data.** Streams real
-  Porto, Gaia, Foz, and Matosinhos streets and buildings in a background Web Worker — rendering
-  weathered asphalt, zebra crossings, granite curbs, wavy _calçada portuguesa_ plazas, azulejo
-  and granite facades with interior window depth, named shop awnings, working traffic lights,
-  streetlamps, trees, pedestrians, and four modeled Douro bridges (including both decks of
-  Ponte Dom Luís I).
+- **Pure Three.js PBR city built from live OpenStreetMap & bare-earth elevation data.** Streams real
+  Porto, Gaia, Foz, and Matosinhos streets and buildings in a background Web Worker — filtering
+  rooftop spikes out of DEM tiles, grading streets flat from kerb to kerb with conformed terrain
+  shoulders, and rendering weathered asphalt, zebra crossings, granite curbs, wavy _calçada
+  portuguesa_ plazas, azulejo and granite facades with grounded plinths, named shop awnings,
+  working traffic lights, solid streetlamps/trees/poles, sidewalk-routing pedestrians with
+  natural stride kinematics, and four modeled Douro bridges (including both decks of Ponte Dom
+  Luís I).
 - **Find any street in Porto.** Search across ~9,000 indexed Greater Porto streets (plus full
   Nominatim address lookup) to drop straight onto your own street.
 - **On-foot, 6 clearcoat PBR vehicles, wardrobe, heists & 5-star chases.** Walk, sprint, or
@@ -88,13 +90,15 @@ on desktop and mobile with zero installs or sign-ups.
   toward the layered basalt headland, weathered stone Fort of São Miguel Arcanjo, Sítio
   village, and glowing Farol da Nazaré, or charge right down Praia do Norte under thick
   translucent backlit-jade curling barrels verified by CPU-to-GLSL parity tests.
-- **Sculpted surfer, intuitive carving & smart auto-tuck.** Pick a side on the tow rope behind
-  the rescue jet-ski, drop down 15m, 22m, or 30m walls with natural left/right controls,
-  automatic barrel tucking, offshore crest spray, and clean 1-stick mobile touch controls.
+- **Rail-to-rail carving, seeded canyon sets & realistic surfer kinematics.** Pick a side on the
+  tow rope behind the rescue jet-ski, drop down 15m, 22m, or 30m walls with rail pumping,
+  high-G bottom-turn slingshots, power carves, lip snaps, roundhouse cutbacks, floaters, and
+  airs, plus dynamic surfer gaze tracking, rail bury, inside-hand wall drag, rooster-tail spray
+  fans, barrel spit, and clean 1-stick mobile touch controls.
 
 ## Play live or inspect the code
 
 Launch either world directly at
 [lourenco-matalonga.github.io/atlantico](https://lourenco-matalonga.github.io/atlantico/) or
 explore the pure Three.js city worker, GLSL wave shaders, procedural WebAudio synthesizer, and
-181-test suite on [GitHub](https://github.com/Lourenco-Matalonga/atlantico).
+284-test suite on [GitHub](https://github.com/Lourenco-Matalonga/atlantico).
