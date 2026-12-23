@@ -16,6 +16,7 @@
   - **Rhyzlo (`rhyzlo.mdx`, `RhyzloRiskModel.tsx`):** One flat obsidian `#081013` instrument panel divided only by hairlines (flush tabs with 2px accent underline, glowing 0–100 XRPL gauge on `0–30 / 31–60 / 61–100` thresholds, 4 signal rows + link to `rhyzlo.com/report`), paired with its 1600px live WebP screenshot.
   - **TascasGuide (`tascasguide.mdx`, `TascasCardModel.tsx`, `AzulejoFrieze.astro`):** One single frame crowned by the real cobalt/white/gold *azulejo* strip; warm paper front (6 real Northern Portugal spots) and deep cobalt-night constellation map back (all **224 real spots** from `tascas-coords.ts` with gold pin drop), paired with its 1600px live WebP screenshot and `Source` link (`TascasGuide/tascasguide.github.io`).
 - **Story Pages & Open Footer:** Left-aligned story header, single bordered full-width live screenshot (`isolation: isolate`, `decoding="sync"`), open-canvas prose + interactive model + hairline Next Project row, and full-width open-canvas footer.
+- **Remedy Atlas (`remedy-atlas.mdx`):** Flagship entry without an interactive model; 1600px live WebP screenshot only. The app is hosted on the owner's server, not on GitHub Pages; update `url` if it gets its own domain.
 - **Scaling:** Drop a new `.mdx` file into `src/content/projects/` matching `src/lib/schema.ts`; `CatalogueTable.astro` activates automatically via `hasIndexOfWorks()`.
 
 ## Verification Completed

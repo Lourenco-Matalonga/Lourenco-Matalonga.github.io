@@ -303,6 +303,7 @@ describe('content: projects/*.mdx frontmatter', () => {
       expect.arrayContaining([
         'atlantico.mdx',
         'matalonga-genealogy.mdx',
+        'remedy-atlas.mdx',
         'rhyzlo.mdx',
         'tascasguide.mdx',
       ]),
@@ -381,6 +382,7 @@ describe('content: projects/*.mdx frontmatter', () => {
       'tascasguide.mdx',
       'matalonga-genealogy.mdx',
       'atlantico.mdx',
+      'remedy-atlas.mdx',
     ]) {
       const project = projectSchema.parse(readFrontmatter(file));
       const { night } = project.theme;
