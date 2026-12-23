@@ -145,6 +145,13 @@ export const LINEAGE_PATHS: readonly LineagePathSample[] = [
         tier: 'Geneall',
       },
       {
+        label: 'José Maria Matalonga',
+        year: '—',
+        house: 'Pai',
+        color: '#27D7F5',
+        tier: 'Arquivo',
+      },
+      {
         label: 'Lourenço Matalonga',
         year: '1993',
         house: 'Matalonga',
@@ -177,7 +184,7 @@ export default function LineageAstrolabeModel(): ReactElement {
         </span>
         <span className="inline-flex items-center gap-1.5 font-mono text-[11px] text-[var(--p-accent)]">
           <ShieldCheck className="size-3.5" aria-hidden="true" strokeWidth={2} />
-          327/327 Geneall audited
+          345 Geneall re-checked
         </span>
       </figcaption>
       <div className="flex flex-1 flex-col justify-between bg-[var(--p-bg)] text-[var(--p-fg)]">
