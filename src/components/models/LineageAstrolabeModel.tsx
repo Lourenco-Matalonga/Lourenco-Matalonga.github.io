@@ -206,7 +206,7 @@ export default function LineageAstrolabeModel(): ReactElement {
                 tabIndex={isSelected ? 0 : -1}
                 onClick={() => setSelectedIndex(index)}
                 onKeyDown={onTabKeyDown}
-                className={`border-r border-[var(--p-border)] px-2.5 py-2.5 text-center font-mono text-[11px] transition-colors last:border-r-0 ${
+                className={`border-r border-[var(--p-border)] px-1.5 py-2.5 text-center font-mono text-[11px] transition-colors last:border-r-0 sm:px-2.5 ${
                   isSelected
                     ? 'bg-[var(--p-surface)] text-[var(--p-fg)]'
                     : 'text-[var(--p-muted)] hover:text-[var(--p-fg)]'
@@ -321,7 +321,7 @@ export default function LineageAstrolabeModel(): ReactElement {
                         style={{ backgroundColor: hop.color }}
                         aria-hidden="true"
                       />
-                      <span className="truncate font-medium text-[var(--p-fg)]">{hop.label}</span>
+                      <span className="font-medium text-[var(--p-fg)]">{hop.label}</span>
                     </span>
                     <span className="shrink-0 font-mono text-[11px] tabular-nums text-[var(--p-muted)]">
                       {hop.year} · {hop.tier}
@@ -341,13 +341,13 @@ export default function LineageAstrolabeModel(): ReactElement {
           </div>
         </div>
 
-        <div className="flex items-center justify-between border-t border-[var(--p-border)] px-4 py-2.5 font-mono text-[11px] text-[var(--p-muted)]">
+        <div className="flex items-center justify-between gap-3 border-t border-[var(--p-border)] px-4 py-2.5 font-mono text-[11px] text-[var(--p-muted)]">
           <span>384 people · 477 links · 19 regions</span>
           <a
             href="https://lourenco-matalonga.github.io/matalonga-genealogy/"
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-1 text-[var(--p-accent)] hover:underline"
+            className="inline-flex shrink-0 items-center gap-1 text-[var(--p-accent)] hover:underline"
           >
             Open astrolabe
             <ArrowUpRight className="size-3" aria-hidden="true" strokeWidth={2} />

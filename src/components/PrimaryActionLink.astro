@@ -10,18 +10,23 @@ interface Props {
 }
 
 const { action, variant = 'brand', class: className } = Astro.props;
-const classes = ['btn', variant === 'brand' ? 'btn-brand' : 'btn-primary', className];
+/* Labels are kept short in `getPrimaryAction`; if one still outgrows its column it wraps. */
+const classes = [
+  'btn max-w-full py-2',
+  variant === 'brand' ? 'btn-brand' : 'btn-primary',
+  className,
+];
 ---
 
 {action.external ? (
   <a class:list={classes} href={action.href} target="_blank" rel="noopener noreferrer">
-    <span>{action.label}</span>
+    <span class="min-w-0 whitespace-normal">{action.label}</span>
     <ArrowUpRight className="icon-up size-4" aria-hidden="true" strokeWidth={2} />
     <span class="sr-only"> (opens in a new tab)</span>
   </a>
 ) : (
   <a class:list={classes} href={action.href}>
-    <span>{action.label}</span>
+    <span class="min-w-0 whitespace-normal">{action.label}</span>
     <ArrowRight className="icon-move size-4" aria-hidden="true" strokeWidth={2} />
   </a>
 )}

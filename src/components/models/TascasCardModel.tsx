@@ -515,12 +515,12 @@ export default function TascasCardModel(): ReactElement {
         </div>
       </div>
 
-      <div className="flex items-center gap-2 border-t border-p-border px-3 py-2.5 sm:px-4">
+      <div className="flex items-center gap-2 border-t border-p-border px-3 py-2.5 max-[400px]:px-2 sm:px-4">
         <button
           type="button"
           aria-controls={sceneId}
           onClick={toggleView}
-          className="btn btn-ghost min-h-10 px-3.5 text-[0.875rem]"
+          className="btn btn-ghost min-h-10 px-3.5 text-[0.875rem] max-[400px]:px-2.5 max-[400px]:[&>svg]:hidden"
         >
           {isMap ? (
             <RotateCcw aria-hidden="true" className="size-4" strokeWidth={2} />
@@ -532,7 +532,7 @@ export default function TascasCardModel(): ReactElement {
         <button
           type="button"
           onClick={next}
-          className="btn btn-ghost min-h-10 px-3.5 text-[0.875rem]"
+          className="btn btn-ghost min-h-10 px-3.5 text-[0.875rem] max-[400px]:px-2.5 max-[400px]:[&>svg]:hidden"
         >
           Next tasca
           <ArrowRight aria-hidden="true" className="icon-move size-4" strokeWidth={2} />

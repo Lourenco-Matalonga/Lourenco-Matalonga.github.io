@@ -27,7 +27,7 @@ const flip = index % 2 === 1;
 <article
   id={id}
   class:list={[
-    'project-scope grid gap-12 lg:gap-16',
+    'project-scope grid grid-cols-1 gap-12 lg:gap-16',
     flip
       ? 'lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]'
       : 'lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]',
@@ -35,7 +35,7 @@ const flip = index % 2 === 1;
   style={themeToCssVars(data.theme)}
   aria-labelledby={titleId}
 >
-  <div class:list={['flex flex-col', flip && 'lg:order-2']}>
+  <div class:list={['flex min-w-0 flex-col', flip && 'lg:order-2']}>
     <div class="flex flex-wrap items-center gap-x-4 gap-y-2">
       {data.subtitle && <p class="eyebrow text-p-ink">{data.subtitle}</p>}
       <StatusBadge status={data.status} year={data.year} />
@@ -77,7 +77,7 @@ const flip = index % 2 === 1;
     </div>
 
     {data.metrics.length > 0 && (
-      <dl class="mt-auto grid grid-cols-3 gap-4 pt-12">
+      <dl class="mt-auto grid grid-cols-3 gap-3 pt-12 sm:gap-4">
         {data.metrics.map((metric) => (
           <div class="flex flex-col-reverse justify-end gap-2">
             <dt class="eyebrow metric-label text-[0.65625rem] text-host-subtle">{metric.label}</dt>

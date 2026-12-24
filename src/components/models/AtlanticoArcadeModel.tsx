@@ -242,13 +242,13 @@ export default function AtlanticoArcadeModel(): ReactElement {
           </div>
         </div>
 
-        <div className="flex items-center justify-between border-t border-[var(--p-border)] px-4 py-2.5 font-mono text-[11px] text-[var(--p-muted)]">
+        <div className="flex items-center justify-between gap-3 border-t border-[var(--p-border)] px-4 py-2.5 font-mono text-[11px] text-[var(--p-muted)]">
           <span>Three.js PBR · Real OSM · GLSL · 181 tests</span>
           <a
             href={active.playUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-1 text-[var(--p-accent)] hover:underline"
+            className="inline-flex shrink-0 items-center gap-1 text-[var(--p-accent)] hover:underline"
           >
             {active.playLabel}
             <ArrowUpRight className="size-3" aria-hidden="true" strokeWidth={2} />

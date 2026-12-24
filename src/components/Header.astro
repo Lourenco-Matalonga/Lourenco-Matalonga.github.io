@@ -22,7 +22,7 @@ const showIndex = hasIndexOfWorks(partitionProjects(await getCollection('project
 
     <nav aria-label="Primary" class="flex shrink-0 items-center">
       <ul class="flex items-center gap-0.5">
-        <li class="hidden min-[400px]:block">
+        <li class="hidden min-[480px]:block">
           <a href="/#projects" class="nav-link">
             Projects
           </a>
@@ -34,17 +34,22 @@ const showIndex = hasIndexOfWorks(partitionProjects(await getCollection('project
             </a>
           </li>
         )}
+        <li class="hidden min-[390px]:block">
+          <a href="#follow" class="nav-link px-1.5 min-[480px]:px-3">
+            Contact
+          </a>
+        </li>
         <li>
           <a
             href={site.github.href}
-            class="nav-link px-2.5 min-[480px]:px-3"
+            class="nav-link px-2.5 sm:px-3"
             target="_blank"
             rel="noopener noreferrer"
           >
             <GitHubMark class="size-4" />
-            <span class="sr-only min-[480px]:not-sr-only">GitHub</span>
+            <span class="sr-only sm:not-sr-only">GitHub</span>
             <ArrowUpRight
-              className="hidden size-3.5 opacity-60 min-[480px]:block"
+              className="hidden size-3.5 opacity-60 sm:block"
               aria-hidden="true"
               strokeWidth={2}
             />
@@ -52,7 +57,10 @@ const showIndex = hasIndexOfWorks(partitionProjects(await getCollection('project
           </a>
         </li>
       </ul>
-      <span class="theme-divider mx-1.5 h-5 w-px bg-host-rule-strong" aria-hidden="true"></span>
+      <span
+        class="theme-divider mx-1 sm:mx-1.5 h-5 w-px bg-host-rule-strong"
+        aria-hidden="true"
+      ></span>
       <button
         type="button"
         data-theme-toggle
