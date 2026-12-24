@@ -1,0 +1,35 @@
+---
+import type { ImageMetadata } from 'astro';
+import { getImage } from 'astro:assets';
+
+/**
+ * A live capture with smaller variants for narrow screens. The original file stays the largest
+ * candidate, untouched, so desktop never sees a second round of compression.
+ */
+interface Props {
+  src: ImageMetadata;
+  alt: string;
+  /** The rendered width at each breakpoint, as the `sizes` attribute. */
+  sizes: string;
+  /** The page's main image: load it first, and paint it with the text around it. */
+  priority?: boolean;
+}
+
+const { src, alt, sizes, priority = false } = Astro.props;
+const widths = [480, 800, 1120].filter((width) => width < src.width);
+const variants = await Promise.all(
+  widths.map(async (width) => `${(await getImage({ src, width, format: 'webp' })).src} ${width}w`),
+);
+---
+
+<img
+  src={src.src}
+  srcset={[...variants, `${src.src} ${src.width}w`].join(', ')}
+  sizes={sizes}
+  alt={alt}
+  width={src.width}
+  height={src.height}
+  loading={priority ? 'eager' : 'lazy'}
+  fetchpriority={priority ? 'high' : undefined}
+  decoding={priority ? 'sync' : 'async'}
+/>

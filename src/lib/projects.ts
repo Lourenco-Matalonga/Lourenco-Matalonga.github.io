@@ -3,7 +3,8 @@ import type { ProjectData, ProjectStatus, ProjectTheme } from './schema';
 /** Minimal structural shape shared with Astro's `CollectionEntry<'projects'>`. */
 export interface ProjectEntry {
   id: string;
-  data: ProjectData;
+  /** `screenshot` is left out: Astro resolves its path to image metadata, raw frontmatter does not. */
+  data: Omit<ProjectData, 'screenshot'>;
 }
 
 export const STATUS_PRIORITY: Readonly<Record<ProjectStatus, number>> = {
@@ -83,26 +84,45 @@ export function domainFromUrl(url: string): string {
   return path ? `${host}${path}` : host;
 }
 
-const EXTERNAL_VERBS: Readonly<Record<ProjectStatus, string>> = {
-  live: 'Visit',
-  beta: 'Try the beta at',
-  'in-progress': 'Preview',
-  archive: 'View',
+/** Hostname, optionally with a path: `rhyzlo.com`, `tascasguide.github.io`, `example.com/app`. */
+const DOMAIN_PATTERN = /^[a-z0-9-]+(\.[a-z0-9-]+)+(\/\S*)?$/i;
+
+/** The longest domain that still reads well inside a button or a launch-rail row. */
+export const MAX_SHORT_DOMAIN_LENGTH = 24;
+
+/** The address to show for a project, or `null` when its `domainLabel` is a name, not a domain. */
+export function getDomain({ data }: ProjectEntry): string | null {
+  if (!data.url) return null;
+  const label = data.domainLabel ?? domainFromUrl(data.url);
+  return DOMAIN_PATTERN.test(label) ? label : null;
+}
+
+/** The project's domain, only when it is short enough for tight places such as buttons. */
+export function getShortDomain(project: ProjectEntry): string | null {
+  const domain = getDomain(project);
+  return domain && domain.length <= MAX_SHORT_DOMAIN_LENGTH ? domain : null;
+}
+
+/** Button wording by status: `named` precedes a short domain, `generic` stands on its own. */
+const URL_ACTIONS: Readonly<Record<ProjectStatus, { named: string; generic: string }>> = {
+  live: { named: 'Visit', generic: 'Open the live app' },
+  beta: { named: 'Try the beta at', generic: 'Try the beta' },
+  'in-progress': { named: 'Preview', generic: 'Open the preview' },
+  archive: { named: 'View', generic: 'View the archived app' },
 };
 
 /**
  * The single most useful action for a project. Always resolves to a real destination:
  * the live product when there is one, otherwise the source, otherwise the case study.
+ * A short domain is named in the label; a long one, or a label that is not a domain, is not.
  */
 export function getPrimaryAction(project: ProjectEntry): PrimaryAction {
-  const { url, domainLabel, repoUrl, status, title } = project.data;
+  const { url, repoUrl, status, title } = project.data;
 
   if (url) {
-    return {
-      label: `${EXTERNAL_VERBS[status]} ${domainLabel ?? domainFromUrl(url)}`,
-      href: url,
-      external: true,
-    };
+    const { named, generic } = URL_ACTIONS[status];
+    const domain = getShortDomain(project);
+    return { label: domain ? `${named} ${domain}` : generic, href: url, external: true };
   }
 
   if (repoUrl) {

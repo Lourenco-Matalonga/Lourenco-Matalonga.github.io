@@ -1,10 +1,11 @@
 ---
 import type { CollectionEntry } from 'astro:content';
 import { AppWindow, ArrowUpRight, MousePointerClick } from 'lucide-react';
-import { domainFromUrl, themeToCssVars } from '../lib/projects';
+import { getDomain, getPrimaryAction, getShortDomain, themeToCssVars } from '../lib/projects';
 import AzulejoFrieze from './AzulejoFrieze.astro';
 import ModelSlot from './models/ModelSlot';
 import ProjectGlyph from './ProjectGlyph.astro';
+import Screenshot from './Screenshot.astro';
 
 /**
  * The project's artifact: its interactive demo and a real capture of the live product, in ONE
@@ -27,7 +28,8 @@ interface Props {
 const { project, mode = 'both', instance = 'home', class: className } = Astro.props;
 const { data, id } = project;
 const { theme, screenshot, url } = data;
-const domain = url ? (data.domainLabel ?? domainFromUrl(url)) : null;
+const domain = getDomain(project);
+const action = getPrimaryAction(project);
 const hasModel = Boolean(data.modelId);
 const hasLive = mode === 'both' && Boolean(screenshot && url);
 const showToggle = hasModel && hasLive;
@@ -70,8 +72,17 @@ const group = `stage-${id}-${instance}`;
     )}
     {url && domain && (
       <a class="stage-domain" href={url} target="_blank" rel="noopener noreferrer">
-        <span class="sr-only min-[480px]:not-sr-only">{domain}</span>
-        <ArrowUpRight className="size-3.5" aria-hidden="true" strokeWidth={2} />
+        <span
+          class:list={[
+            'sr-only',
+            getShortDomain(project)
+              ? 'min-[480px]:not-sr-only'
+              : 'text-[0.6875rem] min-[560px]:not-sr-only min-[560px]:truncate',
+          ]}
+        >
+          {domain}
+        </span>
+        <ArrowUpRight className="size-3.5 shrink-0" aria-hidden="true" strokeWidth={2} />
         <span class="sr-only"> (opens in a new tab)</span>
       </a>
     )}
@@ -94,23 +105,20 @@ const group = `stage-${id}-${instance}`;
           data-grade={theme.scheme === 'light' ? 'warm' : undefined}
         >
           <span class="shot-img">
-            <img
+            <Screenshot
               src={screenshot.src}
               alt={screenshot.alt}
-              width="1600"
-              height="1000"
-              loading="lazy"
-              decoding="async"
+              sizes="(min-width: 75rem) 626px, (min-width: 64rem) calc(58vw - 75px), (min-width: 40rem) calc(100vw - 64px), calc(100vw - 40px)"
             />
           </span>
           <span class="shot-meta">
             <span class="font-data">Live capture · {screenshot.captured}</span>
-            <span class="shot-open" aria-hidden="true">
-              Open {domain}
-              <ArrowUpRight className="size-3.5" strokeWidth={2} />
+            <span class="shot-open">
+              {action.label}
+              <ArrowUpRight className="size-3.5" aria-hidden="true" strokeWidth={2} />
             </span>
           </span>
-          <span class="sr-only">Open {domain} (opens in a new tab)</span>
+          <span class="sr-only"> (opens in a new tab)</span>
         </a>
       </div>
     )}

@@ -4,7 +4,17 @@ import { ClientRouter } from 'astro:transitions';
 import Footer from '../components/Footer.astro';
 import Header from '../components/Header.astro';
 import { site } from '../data/site';
+import { serializeJsonLd } from '../lib/structured-data';
 import '../styles/global.css';
+
+interface SocialImage {
+  /** Absolute or root-relative URL. */
+  src: string;
+  alt: string;
+  width: number;
+  height: number;
+  type: string;
+}
 
 interface Props {
   title?: string;
@@ -12,13 +22,23 @@ interface Props {
   ogType?: 'website' | 'article';
   /** Keep the page out of search indexes (and drop its canonical), e.g. the 404 page. */
   noindex?: boolean;
+  /** Social card; defaults to the site-wide one. */
+  image?: SocialImage;
+  /** schema.org graph for this page. */
+  structuredData?: Record<string, unknown>;
 }
 
-const { title, description = site.description, ogType = 'website', noindex = false } = Astro.props;
+const {
+  title,
+  description = site.description,
+  ogType = 'website',
+  noindex = false,
+  image = site.socialImage,
+  structuredData,
+} = Astro.props;
 const pageTitle = title ? `${title} · ${site.name}` : site.title;
 const canonical = new URL(Astro.url.pathname, Astro.site ?? site.url).href;
-const ogImage = new URL('/og-image.png', Astro.site ?? site.url).href;
-const ogImageAlt = `${site.name}: free tools, built in the open. Rhyzlo and TascasGuide.`;
+const ogImage = new URL(image.src, Astro.site ?? site.url).href;
 ---
 
 <!doctype html>
@@ -34,6 +54,8 @@ const ogImageAlt = `${site.name}: free tools, built in the open. Rhyzlo and Tasc
     <meta name="color-scheme" content="dark light" />
     <meta name="theme-color" content="#06070A" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/manifest.json" />
     <link rel="sitemap" href="/sitemap-index.xml" />
     <link rel="preload" href={geistLatin} as="font" type="font/woff2" crossorigin />
 
@@ -44,15 +66,19 @@ const ogImageAlt = `${site.name}: free tools, built in the open. Rhyzlo and Tasc
     <meta property="og:url" content={canonical} />
     <meta property="og:locale" content="en_GB" />
     <meta property="og:image" content={ogImage} />
-    <meta property="og:image:type" content="image/png" />
-    <meta property="og:image:width" content="1200" />
-    <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content={ogImageAlt} />
+    <meta property="og:image:type" content={image.type} />
+    <meta property="og:image:width" content={String(image.width)} />
+    <meta property="og:image:height" content={String(image.height)} />
+    <meta property="og:image:alt" content={image.alt} />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={pageTitle} />
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={ogImage} />
-    <meta name="twitter:image:alt" content={ogImageAlt} />
+    <meta name="twitter:image:alt" content={image.alt} />
+
+    {structuredData && (
+      <script type="application/ld+json" is:inline set:html={serializeJsonLd(structuredData)} />
+    )}
 
     <!-- Zero-FOUC theme. Dark is the default for everyone; light only applies when the visitor
          chose it (stored as `theme-v2`). Carried across client-side navigations, and lifts the

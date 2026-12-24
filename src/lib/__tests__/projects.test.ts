@@ -1,15 +1,18 @@
 // @vitest-environment node
-import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
-import { parse as parseYaml } from 'yaml';
+import { readProjectFiles } from '../frontmatter';
 import {
+  MAX_SHORT_DOMAIN_LENGTH,
   STATUS_PRIORITY,
   domainFromUrl,
   formatCatalogueNumber,
   formatPlateNumber,
+  getDomain,
   getPrimaryAction,
+  getShortDomain,
   hasIndexOfWorks,
   partitionProjects,
   sortProjects,
@@ -17,7 +20,7 @@ import {
   themeToCssVars,
   type ProjectEntry,
 } from '../projects';
-import { projectSchema, type ProjectData } from '../schema';
+import { PROJECT_STATUSES, projectSchema, type ProjectData } from '../schema';
 
 const CONTENT_DIR = fileURLToPath(new URL('../../content/projects/', import.meta.url));
 
@@ -27,6 +30,7 @@ const baseData: ProjectData = {
   status: 'live',
   tier: 'standard',
   year: 2024,
+  updated: '2024-05-01',
   role: 'Builder',
   stack: ['TypeScript'],
   metrics: [],
@@ -73,11 +77,12 @@ function makeProject(id: string, overrides: Partial<ProjectData> = {}): ProjectE
   return { id, data: { ...baseData, title: id, ...overrides } };
 }
 
+const projectFiles = readProjectFiles(CONTENT_DIR);
+
 function readFrontmatter(file: string): unknown {
-  const source = readFileSync(join(CONTENT_DIR, file), 'utf8');
-  const match = /^---\r?\n([\s\S]*?)\r?\n---/.exec(source);
-  if (!match?.[1]) throw new Error(`${file} has no frontmatter block`);
-  return parseYaml(match[1]);
+  const match = projectFiles.find(({ id }) => `${id}.mdx` === file);
+  if (!match) throw new Error(`${file} is not a project`);
+  return match.frontmatter;
 }
 
 describe('STATUS_PRIORITY', () => {
@@ -194,6 +199,39 @@ describe('getPrimaryAction', () => {
     );
   });
 
+  it('uses a short phrase when the domain is too long for a button', () => {
+    const url = 'https://lourenco-matalonga.github.io/matalonga-genealogy/';
+    const labels = PROJECT_STATUSES.map(
+      (status) => getPrimaryAction(makeProject('long', { status, url })).label,
+    );
+    expect(labels).toEqual([
+      'Open the live app',
+      'Try the beta',
+      'Open the preview',
+      'View the archived app',
+    ]);
+  });
+
+  it('uses the same phrase when the label is a name rather than a domain', () => {
+    const project = makeProject('named', {
+      url: 'https://10-0-0-1.example.io/',
+      domainLabel: 'Named',
+    });
+    expect(getPrimaryAction(project)).toEqual({
+      label: 'Open the live app',
+      href: 'https://10-0-0-1.example.io/',
+      external: true,
+    });
+  });
+
+  it('names a domain right up to the limit, and not one character past it', () => {
+    const domain = (length: number) => `${'a'.repeat(length - 4)}.com`;
+    const labelFor = (length: number) =>
+      getPrimaryAction(makeProject('edge', { url: `https://${domain(length)}` })).label;
+    expect(labelFor(MAX_SHORT_DOMAIN_LENGTH)).toBe(`Visit ${domain(MAX_SHORT_DOMAIN_LENGTH)}`);
+    expect(labelFor(MAX_SHORT_DOMAIN_LENGTH + 1)).toBe('Open the live app');
+  });
+
   it('falls back to the source code when there is no product URL', () => {
     const project = makeProject('lib', { repoUrl: 'https://github.com/example/lib' });
     expect(getPrimaryAction(project)).toEqual({
@@ -212,6 +250,21 @@ describe('getPrimaryAction', () => {
       external: false,
     });
     expect(action.href).toBe(storyHref(project));
+  });
+});
+
+describe('getDomain and getShortDomain', () => {
+  it('keeps the full domain available when it is too long to be short', () => {
+    const project = makeProject('long', { url: 'https://lourenco-matalonga.github.io/atlantico/' });
+    expect(getDomain(project)).toBe('lourenco-matalonga.github.io/atlantico');
+    expect(getShortDomain(project)).toBeNull();
+  });
+
+  it('returns null without a URL, or when the label is not a domain', () => {
+    expect(getDomain(makeProject('none'))).toBeNull();
+    const named = makeProject('named', { url: 'https://example.com', domainLabel: 'Remedy Atlas' });
+    expect(getDomain(named)).toBeNull();
+    expect(getShortDomain(named)).toBeNull();
   });
 });
 
@@ -279,8 +332,14 @@ describe('projectSchema', () => {
       { ...baseData, highlights: ['x'.repeat(27)] },
       { ...baseData, theme: { ...baseData.theme, aura: 'teal' } },
       { ...baseData, theme: { ...baseData.theme, night: { ...baseData.theme.night, bg: '#123' } } },
-      { ...baseData, screenshot: { src: 'shot.webp', alt: 'x', captured: 'Dec 2026' } },
-      { ...baseData, screenshot: { src: '/shot.webp', alt: '', captured: 'Dec 2026' } },
+      { ...baseData, screenshot: { src: '/shot.webp', alt: 'x', captured: 'Dec 2026' } },
+      {
+        ...baseData,
+        screenshot: { src: '../../assets/screenshots/shot.webp', alt: '', captured: 'Dec 2026' },
+      },
+      { ...baseData, updated: '24/12/2026' },
+      { ...baseData, updated: '2026-13-01' },
+      { ...baseData, appCategory: 'Game' },
     ];
     for (const candidate of invalid) {
       expect(projectSchema.safeParse(candidate).success).toBe(false);
@@ -296,7 +355,7 @@ describe('projectSchema', () => {
 });
 
 describe('content: projects/*.mdx frontmatter', () => {
-  const files = readdirSync(CONTENT_DIR).filter((file) => file.endsWith('.mdx'));
+  const files = projectFiles.map(({ id }) => `${id}.mdx`);
 
   it('contains the flagship projects', () => {
     expect(files.sort()).toEqual(
@@ -363,27 +422,13 @@ describe('content: projects/*.mdx frontmatter', () => {
     expect(tascas.repoUrl).toBe('https://github.com/TascasGuide/tascasguide.github.io');
   });
 
-  it('ships a real, optimised live capture for both flagships', () => {
-    const rhyzlo = projectSchema.parse(readFrontmatter('rhyzlo.mdx'));
-    const tascas = projectSchema.parse(readFrontmatter('tascasguide.mdx'));
-    const publicDir = fileURLToPath(new URL('../../../public', import.meta.url));
-
-    for (const project of [rhyzlo, tascas]) {
-      expect(project.screenshot?.src).toMatch(/^\/screenshots\/.+-live\.webp$/);
-      expect(existsSync(join(publicDir, project.screenshot?.src ?? ''))).toBe(true);
-      expect(project.screenshot?.alt.length).toBeGreaterThan(20);
-    }
+  it.each(files)('%s has a button label that fits a phone', (file) => {
+    const data = projectSchema.parse(readFrontmatter(file));
+    expect(getPrimaryAction({ id: file, data }).label.length).toBeLessThanOrEqual(30);
   });
 
-  it('gives all flagships an accessible night palette and real live capture', () => {
-    const publicDir = fileURLToPath(new URL('../../../public', import.meta.url));
-    for (const file of [
-      'rhyzlo.mdx',
-      'tascasguide.mdx',
-      'matalonga-genealogy.mdx',
-      'atlantico.mdx',
-      'remedy-atlas.mdx',
-    ]) {
+  it('gives every project an accessible night palette and a real, described live capture', () => {
+    for (const file of files) {
       const project = projectSchema.parse(readFrontmatter(file));
       const { night } = project.theme;
       // Body and muted text on the night background and surface.
@@ -393,8 +438,9 @@ describe('content: projects/*.mdx frontmatter', () => {
       expect(contrast(night.accent, night.surface)).toBeGreaterThanOrEqual(4.5);
       // The solid brand button.
       expect(contrast(night.accentFg, night.accentSolid)).toBeGreaterThanOrEqual(4.5);
-      expect(project.screenshot?.src).toMatch(/^\/screenshots\/.+-live\.webp$/);
-      expect(existsSync(join(publicDir, project.screenshot?.src ?? ''))).toBe(true);
+      expect(project.screenshot?.src).toMatch(/-live\.webp$/);
+      expect(existsSync(join(CONTENT_DIR, project.screenshot?.src ?? ''))).toBe(true);
+      expect(project.screenshot?.alt.length).toBeGreaterThan(20);
     }
     const tascas = projectSchema.parse(readFrontmatter('tascasguide.mdx')).theme;
     // The cobalt aura is a glow only; the button fill is the deeper, AA-safe cobalt.

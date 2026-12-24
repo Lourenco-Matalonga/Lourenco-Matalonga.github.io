@@ -1,19 +1,23 @@
 ---
 import type { GetStaticPaths } from 'astro';
+import { getImage } from 'astro:assets';
 import { getCollection, render, type CollectionEntry } from 'astro:content';
 import { ArrowDown, ArrowLeft, ArrowRight, ArrowUpRight } from 'lucide-react';
 import GitHubMark from '../../components/GitHubMark.astro';
 import PrimaryActionLink from '../../components/PrimaryActionLink.astro';
 import ProjectStage from '../../components/ProjectStage.astro';
+import Screenshot from '../../components/Screenshot.astro';
 import StatusBadge from '../../components/StatusBadge.astro';
+import { site } from '../../data/site';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import {
-  domainFromUrl,
+  getDomain,
   getPrimaryAction,
   sortProjects,
   storyHref,
   themeToCssVars,
 } from '../../lib/projects';
+import { projectStructuredData } from '../../lib/structured-data';
 
 export const getStaticPaths = (async () => {
   const projects = sortProjects(await getCollection('projects'));
@@ -37,12 +41,45 @@ const { theme, screenshot } = data;
 const { Content } = await render(project);
 const primary = getPrimaryAction(project);
 const hasNext = next.id !== id;
-const domain = data.url ? (data.domainLabel ?? domainFromUrl(data.url)) : null;
+const domain = getDomain(project);
 const vars = themeToCssVars(theme);
 const lights = { '--light-a': theme.aura, '--light-b': theme.aura2 ?? theme.aura };
+
+/* The social card is the top of the live capture, cut to the 1200×630 that every network
+   expects and encoded as JPEG, the one format they all accept. */
+const CARD = { width: 1200, height: 630 };
+if (screenshot && (screenshot.src.width < CARD.width || screenshot.src.height < CARD.height)) {
+  throw new Error(`${id}: the screenshot must be at least ${CARD.width}×${CARD.height}`);
+}
+const card = screenshot && {
+  ...CARD,
+  src: (
+    await getImage({
+      ...CARD,
+      src: screenshot.src,
+      fit: 'cover',
+      position: 'top',
+      format: 'jpeg',
+      quality: 82,
+    })
+  ).src,
+  alt: screenshot.alt,
+  type: 'image/jpeg',
+};
+const structuredData = projectStructuredData(
+  project,
+  { path: storyHref(project), image: card?.src ?? site.socialImage.src },
+  site,
+);
 ---
 
-<BaseLayout title={data.title} description={data.oneLiner} ogType="article">
+<BaseLayout
+  title={data.title}
+  description={data.oneLiner}
+  ogType="article"
+  structuredData={structuredData}
+  {...(card ? { image: card } : {})}
+>
   <article aria-labelledby="story-title" class="project-scope" style={vars}>
     <header class="hero">
       <div class="hero-backdrop" aria-hidden="true" style={lights}>
@@ -110,20 +147,17 @@ const lights = { '--light-a': theme.aura, '--light-b': theme.aura2 ?? theme.aura
           data-grade={theme.scheme === 'light' ? 'warm' : undefined}
         >
           <span class="shot-img">
-            <img
+            <Screenshot
               src={screenshot.src}
               alt={screenshot.alt}
-              width="1600"
-              height="1000"
-              loading="eager"
-              fetchpriority="high"
-              decoding="sync"
+              sizes="(min-width: 75rem) 1136px, (min-width: 40rem) calc(100vw - 64px), calc(100vw - 40px)"
+              priority
             />
           </span>
-          <span class="sr-only">Open {domain} (opens in a new tab)</span>
+          <span class="sr-only">{primary.label} (opens in a new tab)</span>
         </a>
         <figcaption class="font-data mt-3 text-[0.6875rem] tracking-wide text-host-subtle">
-          {domain} · live capture, {screenshot.captured}
+          {domain && `${domain} · `}Live capture, {screenshot.captured}
         </figcaption>
       </figure>
     )}
@@ -141,7 +175,7 @@ const lights = { '--light-a': theme.aura, '--light-b': theme.aura2 ?? theme.aura
       </dl>
     )}
 
-    <div class="mx-auto mt-20 grid max-w-[1200px] gap-12 px-5 sm:px-8 lg:grid-cols-[220px_minmax(0,1fr)] lg:gap-20">
+    <div class="mx-auto mt-20 grid max-w-[1200px] grid-cols-1 gap-12 px-5 sm:px-8 lg:grid-cols-[220px_minmax(0,1fr)] lg:gap-20">
       <aside aria-label="Project facts" class="lg:sticky lg:top-24 lg:self-start">
         <dl class="grid grid-cols-2 gap-x-6 gap-y-6 text-sm lg:grid-cols-1">
           <div>
@@ -206,7 +240,7 @@ const lights = { '--light-a': theme.aura, '--light-b': theme.aura2 ?? theme.aura
       class="project-scope mx-auto mt-28 max-w-[1200px] px-5 sm:px-8"
       style={vars}
     >
-      <div class="grid gap-12 border-t border-host-rule pt-16 sm:pt-24 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16">
+      <div class="grid grid-cols-1 gap-12 border-t border-host-rule pt-16 sm:pt-24 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16">
         <div class="flex flex-col">
           <p class="eyebrow text-p-ink">Try it</p>
           <h2

@@ -1,0 +1,132 @@
+<!doctype html>
+<!-- Source of public/og-image.png (1200×630). After editing, render it from the repo root:
+     chrome-headless-shell --no-sandbox --hide-scrollbars --allow-file-access-from-files \
+       --window-size=1200,630 --virtual-time-budget=3000 --screenshot=public/og-image.png \
+       "file://$PWD/scripts/og-image.html"
+     Keep `socialImage.alt` in src/data/site.ts in step with what the image shows. -->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Social card</title>
+    <style>
+      @font-face {
+        font-family: 'Geist';
+        font-weight: 100 900;
+        src: url('../node_modules/@fontsource-variable/geist/files/geist-latin-wght-normal.woff2');
+      }
+      @font-face {
+        font-family: 'Geist Mono';
+        font-weight: 100 900;
+        src: url('../node_modules/@fontsource-variable/geist-mono/files/geist-mono-latin-wght-normal.woff2');
+      }
+      * {
+        box-sizing: border-box;
+        margin: 0;
+      }
+      body {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        width: 1200px;
+        height: 630px;
+        padding: 56px 64px;
+        overflow: hidden;
+        background:
+          radial-gradient(ellipse 46% 62% at 20% 0%, rgb(40 170 184 / 0.13), transparent 72%),
+          radial-gradient(ellipse 46% 62% at 80% 0%, rgb(59 107 255 / 0.13), transparent 72%),
+          #06070a;
+        color: #f4f5f8;
+        font-family: Geist, sans-serif;
+        -webkit-font-smoothing: antialiased;
+      }
+      header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+      .name {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        font-size: 24px;
+        font-weight: 600;
+        letter-spacing: -0.015em;
+      }
+      .eyebrow {
+        color: #a3a9b8;
+        font: 500 16px 'Geist Mono';
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+      }
+      h1 {
+        font-size: 104px;
+        font-weight: 650;
+        line-height: 0.98;
+        letter-spacing: -0.045em;
+      }
+      h1 span {
+        display: block;
+        color: #a3a9b8;
+      }
+      ul {
+        display: grid;
+        grid-template-columns: repeat(5, auto);
+        justify-content: space-between;
+        padding: 32px 0 0;
+        border-top: 1px solid rgb(255 255 255 / 0.16);
+        list-style: none;
+      }
+      li b {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 23px;
+        font-weight: 600;
+        letter-spacing: -0.02em;
+        white-space: nowrap;
+      }
+      li b::before {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: var(--c);
+        content: '';
+      }
+      li span {
+        display: block;
+        margin-top: 6px;
+        color: #a3a9b8;
+        font-size: 18px;
+        white-space: nowrap;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="name">
+        <svg viewBox="0 0 32 32" width="44" height="44">
+          <rect width="32" height="32" rx="8" fill="#f4f5f8" />
+          <path
+            d="M8 9v14h6.5M18 23V9l4 7.5L26 9v14"
+            fill="none"
+            stroke="#06070a"
+            stroke-width="2.4"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+        </svg>
+        Lourenço Matalonga
+      </div>
+      <p class="eyebrow">Open-source builder</p>
+    </header>
+    <h1>Free tools,<span>built in the open.</span></h1>
+    <ul>
+      <li style="--c: #28aab8"><b>Rhyzlo</b><span>XRPL token checks</span></li>
+      <li style="--c: #3b6bff"><b>TascasGuide</b><span>Tasca road guide</span></li>
+      <li style="--c: #ffdf8c"><b>Matalonga Archive</b><span>Genealogy archive</span></li>
+      <li style="--c: #f5bd60"><b>ATLÂNTICO</b><span>3D Porto &amp; Nazaré</span></li>
+      <li style="--c: #6fcdb8"><b>Remedy Atlas</b><span>Evidence library</span></li>
+    </ul>
+  </body>
+</html>

@@ -10,9 +10,18 @@ export const site = {
   name: 'Lourenço Matalonga',
   shortName: 'LM',
   title: 'Lourenço Matalonga · Free tools, built in the open',
+  /** Search snippet: the range of work, no counts, under 160 characters. */
   description:
-    'Free, open tools by Lourenço Matalonga: Rhyzlo checks any XRP Ledger token for risk in under two seconds, and TascasGuide maps 224 hand-checked tascas across Northern Portugal.',
+    'Free tools by Lourenço Matalonga: an XRPL token-risk checker, a tasca road guide, a genealogy archive, 3D worlds in the browser and a remedy evidence library.',
   url: 'https://lourenco-matalonga.github.io',
+  /** Default social card, rendered from `scripts/og-image.html`. */
+  socialImage: {
+    src: '/og-image.png',
+    alt: 'Lourenço Matalonga. Free tools, built in the open: Rhyzlo, TascasGuide, Matalonga Archive, ATLÂNTICO and Remedy Atlas.',
+    width: 1200,
+    height: 630,
+    type: 'image/png',
+  },
   locale: 'en',
   /** The source of this site. */
   repoUrl: 'https://github.com/Lourenco-Matalonga/Lourenco-Matalonga.github.io',
@@ -20,7 +29,7 @@ export const site = {
     eyebrow: 'Open-source builder',
     headline: ['Free tools,', 'built in the open.'],
     subline:
-      "I'm Lourenço. I design, build, and ship useful software, then give it away for free. No paywalls, no accounts. Two tools are live today, with more on the way.",
+      "I'm Lourenço. I design, build, and ship useful software, then give it away for free. No paywalls, no accounts. Open any of the projects here and use it today; more are on the way.",
   },
   email: {
     label: 'Email',
