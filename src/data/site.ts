@@ -9,6 +9,7 @@ export interface ContactLink {
 export const site = {
   name: 'Lourenço Matalonga',
   shortName: 'LM',
+  jobTitle: 'AI software engineer',
   title: 'Lourenço Matalonga · Free tools, built in the open',
   /** Search snippet: the range of work, no counts, under 160 characters. */
   description:
@@ -26,7 +27,7 @@ export const site = {
   /** The source of this site. */
   repoUrl: 'https://github.com/Lourenco-Matalonga/Lourenco-Matalonga.github.io',
   intro: {
-    eyebrow: 'Open-source builder',
+    eyebrow: 'AI software engineer',
     headline: ['Free tools,', 'built in the open.'],
     subline:
       "I'm Lourenço. I design, build, and ship useful software, then give it away for free. No paywalls, no accounts. Open any of the projects here and use it today; more are on the way.",

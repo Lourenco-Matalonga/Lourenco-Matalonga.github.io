@@ -8,7 +8,7 @@
 - **Branches:** `main` is what is live (a push to it deploys). The December 2026 audit fixes are on `audit-improvements`: not pushed or merged, waiting for review.
 
 ## Architecture & Visual System (v3 — Flat Open-Canvas Dark Minimalism)
-- **Positioning:** Open-source builder showcase — free, useful tools built in the open (no freelance/client language; GitHub-first follow & feedback CTA).
+- **Positioning:** AI software engineer (owner-stated, 24 Dec 2026) showing open-source work — free, useful tools built in the open (no freelance/client language; GitHub-first follow & feedback CTA).
 - **Anti-Nesting Principle (Max Depth = 1):** Zero cards-inside-cards. Content sits directly on the open `#06070A` dark canvas separated by whitespace and single `1px` hairlines (`border-host-rule`). At most **one** clean `rounded-xl` bordered frame holds each project's interactive instrument or live screenshot.
 - **Stack:** Astro 5 (`output: 'static'`), React 19 interactive islands (`client:visible`), Tailwind CSS v4, TypeScript (`strict`), MDX + Zod Content Collections, self-hosted **Geist + Geist Mono** variable fonts, `lucide-react` icons, Vitest + Testing Library.
 - **Header & Hero:** Full-width sticky bar with single bottom hairline; nav links to Projects, Contact (the footer's `#follow` section) and GitHub; left-aligned open-canvas hero with one hairline-separated quick-launch row per live flagship beside it on desktop. Names and taglines wrap, never truncate; only a short domain is shown.

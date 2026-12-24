@@ -10,6 +10,7 @@ import {
 
 const site: SiteIdentity = {
   name: 'Ada Example',
+  jobTitle: 'Engineer',
   title: 'Ada Example · Tools',
   description: 'Tools by Ada.',
   url: 'https://ada.example',
@@ -66,6 +67,7 @@ describe('homeStructuredData', () => {
       '@type': 'Person',
       '@id': 'https://ada.example/#person',
       name: 'Ada Example',
+      jobTitle: 'Engineer',
       url: 'https://ada.example/',
       sameAs: ['https://github.com/ada'],
     });

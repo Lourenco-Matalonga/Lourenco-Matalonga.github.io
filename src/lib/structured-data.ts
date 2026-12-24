@@ -3,6 +3,8 @@ import type { ProjectEntry } from './projects';
 /** The slice of `site.ts` that structured data describes. */
 export interface SiteIdentity {
   name: string;
+  /** Current role, e.g. `AI software engineer`. */
+  jobTitle: string;
   title: string;
   description: string;
   url: string;
@@ -21,6 +23,7 @@ function person(site: SiteIdentity): JsonLd {
     '@type': 'Person',
     '@id': personId(site),
     name: site.name,
+    jobTitle: site.jobTitle,
     url: absolute('/', site),
     sameAs: site.social.map((link) => link.href),
   };
