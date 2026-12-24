@@ -22,7 +22,7 @@
 - **SEO:** JSON-LD from `src/lib/structured-data.ts`; sitemap `lastmod` from each project's `updated` date (`src/lib/sitemap.ts`), so set `updated` whenever a project's content changes.
 - **Site social card:** `public/og-image.png` is rendered by hand from `scripts/og-image.html` and lists all five projects. Re-render it, and update `socialImage.alt`, when the line-up changes.
 - **Story Pages & Open Footer:** Left-aligned story header, single bordered full-width live screenshot (`isolation: isolate`, `decoding="sync"`), open-canvas prose + interactive model + hairline Next Project row, and full-width open-canvas footer.
-- **Remedy Atlas (`remedy-atlas.mdx`):** Flagship entry without an interactive model; 1600px live WebP screenshot only. The app is hosted on the owner's server, not on GitHub Pages; update `url` if it gets its own domain.
+- **Remedy Atlas (`remedy-atlas.mdx`):** Flagship entry without an interactive model; 1280×853 live WebP screenshot only. The app is hosted on the owner's server, not on GitHub Pages; update `url` if it gets its own domain.
 - **Scaling:** Drop a new `.mdx` file into `src/content/projects/` matching `src/lib/schema.ts`; `CatalogueTable.astro` activates automatically via `hasIndexOfWorks()`.
 
 ## Verification Completed (24 December 2026, `audit-improvements`)
