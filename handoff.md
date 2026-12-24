@@ -3,25 +3,46 @@
 ## Status
 - **Live URL:** https://lourenco-matalonga.github.io/
 - **Repository:** `Lourenco-Matalonga/Lourenco-Matalonga.github.io`
-- **Local Path:** `/home/lourencomata/projects/lourenco-matalonga.github.io`
-- **Branch:** `main` (clean, all gates passing)
+- **Local Path:** `/home/ubuntu/Projects/Lourenco-Matalonga.github.io`
+- **Projects:** five live flagships: Rhyzlo, TascasGuide, Matalonga Archive, ATLÂNTICO, Remedy Atlas
+- **Branches:** `main` is what is live (a push to it deploys). The December 2026 audit fixes are on `audit-improvements`: not pushed or merged, waiting for review.
 
 ## Architecture & Visual System (v3 — Flat Open-Canvas Dark Minimalism)
 - **Positioning:** Open-source builder showcase — free, useful tools built in the open (no freelance/client language; GitHub-first follow & feedback CTA).
 - **Anti-Nesting Principle (Max Depth = 1):** Zero cards-inside-cards. Content sits directly on the open `#06070A` dark canvas separated by whitespace and single `1px` hairlines (`border-host-rule`). At most **one** clean `rounded-xl` bordered frame holds each project's interactive instrument or live screenshot.
 - **Stack:** Astro 5 (`output: 'static'`), React 19 interactive islands (`client:visible`), Tailwind CSS v4, TypeScript (`strict`), MDX + Zod Content Collections, self-hosted **Geist + Geist Mono** variable fonts, `lucide-react` icons, Vitest + Testing Library.
-- **Header & Hero:** Full-width sticky bar with single bottom hairline; left-aligned open-canvas hero with two hairline-separated quick-launch rows (`rhyzlo.com` and `tascasguide.github.io`) beside it on desktop.
+- **Header & Hero:** Full-width sticky bar with single bottom hairline; nav links to Projects, Contact (the footer's `#follow` section) and GitHub; left-aligned open-canvas hero with one hairline-separated quick-launch row per live flagship beside it on desktop. Names and taglines wrap, never truncate; only a short domain is shown.
 - **Open-Canvas Project Showcases:**
   - Separated by single top hairlines; underline `Interactive demo | Live preview` tabs (zero-JS native radio `:has()` switching) sit directly above one `rounded-xl` artifact frame.
   - **Rhyzlo (`rhyzlo.mdx`, `RhyzloRiskModel.tsx`):** One flat obsidian `#081013` instrument panel divided only by hairlines (flush tabs with 2px accent underline, glowing 0–100 XRPL gauge on `0–30 / 31–60 / 61–100` thresholds, 4 signal rows + link to `rhyzlo.com/report`), paired with its 1600px live WebP screenshot.
   - **TascasGuide (`tascasguide.mdx`, `TascasCardModel.tsx`, `AzulejoFrieze.astro`):** One single frame crowned by the real cobalt/white/gold *azulejo* strip; warm paper front (6 real Northern Portugal spots) and deep cobalt-night constellation map back (all **224 real spots** from `tascas-coords.ts` with gold pin drop), paired with its 1600px live WebP screenshot and `Source` link (`TascasGuide/tascasguide.github.io`).
+  - **Matalonga Archive (`matalonga-genealogy.mdx`, `LineageAstrolabeModel.tsx`)** and **ATLÂNTICO (`atlantico.mdx`, `AtlanticoArcadeModel.tsx`):** interactive model plus live screenshot, same frame rules.
+- **Action labels:** `getPrimaryAction` in `src/lib/projects.ts` is the only place that decides them. A domain of up to 24 characters is named (`Visit rhyzlo.com`); a longer one, or a `domainLabel` that is not a domain, becomes a phrase such as `Open the live app`.
+- **Images:** captures live in `src/assets/screenshots/` and go through Astro's `sharp` service, which reads the real dimensions and emits 480/800/1120px variants plus a 1200×630 JPEG social card per project. To refresh one, replace the file.
+- **SEO:** JSON-LD from `src/lib/structured-data.ts`; sitemap `lastmod` from each project's `updated` date (`src/lib/sitemap.ts`), so set `updated` whenever a project's content changes.
+- **Site social card:** `public/og-image.png` is rendered by hand from `scripts/og-image.html` and lists all five projects. Re-render it, and update `socialImage.alt`, when the line-up changes.
 - **Story Pages & Open Footer:** Left-aligned story header, single bordered full-width live screenshot (`isolation: isolate`, `decoding="sync"`), open-canvas prose + interactive model + hairline Next Project row, and full-width open-canvas footer.
 - **Remedy Atlas (`remedy-atlas.mdx`):** Flagship entry without an interactive model; 1600px live WebP screenshot only. The app is hosted on the owner's server, not on GitHub Pages; update `url` if it gets its own domain.
 - **Scaling:** Drop a new `.mdx` file into `src/content/projects/` matching `src/lib/schema.ts`; `CatalogueTable.astro` activates automatically via `hasIndexOfWorks()`.
 
-## Verification Completed
-- `pnpm lint` — exit 0
-- `pnpm typecheck` — exit 0 (36 files, 0 errors/warnings)
-- `pnpm test` — exit 0 (**60/60 tests passing**, including anti-nesting regression tests inside both models)
-- `pnpm build` — exit 0 (4 static pages + sitemap)
-- Visual screenshot verification across desktop full-page, 390px mobile, and both story pages.
+## Verification Completed (24 December 2026, `audit-improvements`)
+- `pnpm lint`: exit 0
+- `pnpm typecheck`: exit 0 (47 files, 0 errors, 0 warnings)
+- `pnpm test`: exit 0 (**93/93 tests**, 9 files)
+- `pnpm build`: exit 0 (**7 static pages** + sitemap)
+- `docker build --target runtime .`: succeeds, including `sharp` on Alpine
+- Headless Chromium: no horizontal overflow, clipped text or console errors on any page at 320, 360, 390, 768 and 1440px, measured with `overflow-x-clip` lifted.
+
+## What the December 2026 audit pass changed
+- Fixed the mobile overflow. The plate and story grids had no explicit mobile column, so a long button label widened the whole page; they now use `grid-cols-1`. The TascasGuide controls no longer clip at 320 and 360px.
+- Short action labels, a launch rail that never truncates names, a Contact link, and copy that no longer counts or lists two projects.
+- Structured data, per-project social cards, a new site card, sitemap dates, touch icon, web manifest and responsive screenshots.
+- Split the dense story copy for Matalonga Archive and ATLÂNTICO. No facts changed.
+
+## Open follow-ups
+- **ATLÂNTICO test count:** the model footer says `181 tests`; the metrics and story say 714.
+- **ATLÂNTICO screenshot** shows an older home page (`Scooter Porto`), not the current sandbox.
+- **Remedy Atlas address:** `url` is a raw `sslip.io` IP host, which search engines now also see in the structured data. The owner decides on a domain; with one, set `domainLabel` to it and the button names it.
+- **Remedy Atlas subtitle** is long for an eyebrow and wraps on phones.
+- **Serif captions** in the Matalonga and ATLÂNTICO models use `font-serif`, which no loaded font provides, so each visitor sees their system serif.
+- **Below 390px** the header has no room for Contact beside the name; the footer is still one scroll away.

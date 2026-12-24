@@ -9,7 +9,7 @@ direct link to the live product and a case study page.
 ## Stack
 
 Astro 5 (static) · React 19 islands · Tailwind CSS v4 · MDX + Zod content collections ·
-self-hosted Fraunces / Instrument Sans / Geist Mono · Vitest + Testing Library.
+self-hosted Geist / Geist Mono · Vitest + Testing Library.
 
 ## Develop
 
@@ -31,6 +31,13 @@ pnpm dev          # http://localhost:4321
 Create `src/content/projects/<slug>.mdx`. Frontmatter is validated against
 `src/lib/schema.ts` at build time and in `pnpm test`. The `tier` decides placement:
 `flagship` and `standard` projects get a full plate, and every project appears in the index.
+
+- **Screenshot:** put one capture in `src/assets/screenshots/` (at least 1200×630) and point
+  `screenshot.src` at it. The build makes the phone-sized variants and the project's social card,
+  so replacing the file is all a refresh needs.
+- **`updated`:** set it to today's date when a project's content changes. It feeds the sitemap.
+- **Site-wide social card:** `public/og-image.png` is rendered by hand from
+  `scripts/og-image.html`, which holds the command.
 
 ## Deploy
 
