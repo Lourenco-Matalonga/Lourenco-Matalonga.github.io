@@ -10,6 +10,10 @@ export const site = {
   name: 'Lourenço Matalonga',
   shortName: 'LM',
   jobTitle: 'AI software engineer',
+  location: 'Berlin, Germany',
+  /** From the owner's own GitHub profile bio. */
+  about:
+    "I'm an AI software engineer based in Berlin. I use AI to build free, open-source web tools, and I try to make each one useful to as many people as possible.",
   title: 'Lourenço Matalonga · Free tools, built in the open',
   /** Search snippet: the range of work, no counts, under 160 characters. */
   description:

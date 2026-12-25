@@ -243,7 +243,7 @@ export default function AtlanticoArcadeModel(): ReactElement {
         </div>
 
         <div className="flex items-center justify-between gap-3 border-t border-[var(--p-border)] px-4 py-2.5 font-mono text-[11px] text-[var(--p-muted)]">
-          <span>Three.js PBR · Real OSM · GLSL · 181 tests</span>
+          <span>Three.js PBR · Real OSM · GLSL · 714 tests</span>
           <a
             href={active.playUrl}
             target="_blank"

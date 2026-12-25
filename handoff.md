@@ -46,3 +46,11 @@
 - **Remedy Atlas subtitle** is long for an eyebrow and wraps on phones.
 - **Serif captions** in the Matalonga and ATLÂNTICO models use `font-serif`, which no loaded font provides, so each visitor sees their system serif.
 - **Below 390px** the header has no room for Contact beside the name; the footer is still one scroll away.
+
+## Open-topics pass (25 December 2026, `open-topics`)
+- **ATLÂNTICO test count:** 714 is correct (`pnpm test` on `atlantico@e34233f`: 27 files, 714 tests). The demo footer's stale "181 tests" now says 714.
+- **ATLÂNTICO capture:** re-captured at 1600×1000. The live app still names its first card "Scooter Porto"; the alt text now says so.
+- **About section (`/#about`):** role, location and one paragraph, all taken from the owner's GitHub profile bio (AI engineer, Berlin, free open-source web tools). Also feeds `Person.description` and `homeLocation`.
+- **Serif demo captions:** `--font-serif` is now an explicit system stack; no webfont is loaded.
+- **Remedy Atlas:** subtitle shortened so it no longer wraps on phones. Its URL is still the `sslip.io` host: a real domain needs a DNS record only the owner can create, then `APP_HOST` in the app's `.env`.
+- **LinkedIn:** the profile is behind LinkedIn's sign-in wall and could not be read; the owner's GitHub profile links to the same URL.

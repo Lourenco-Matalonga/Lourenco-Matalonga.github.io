@@ -5,6 +5,9 @@ export interface SiteIdentity {
   name: string;
   /** Current role, e.g. `AI software engineer`. */
   jobTitle: string;
+  /** City and country, e.g. `Berlin, Germany`. */
+  location: string;
+  about: string;
   title: string;
   description: string;
   url: string;
@@ -24,6 +27,8 @@ function person(site: SiteIdentity): JsonLd {
     '@id': personId(site),
     name: site.name,
     jobTitle: site.jobTitle,
+    description: site.about,
+    homeLocation: { '@type': 'Place', name: site.location },
     url: absolute('/', site),
     sameAs: site.social.map((link) => link.href),
   };
