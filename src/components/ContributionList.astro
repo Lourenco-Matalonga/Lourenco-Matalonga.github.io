@@ -1,0 +1,109 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { ArrowRight, ArrowUpRight } from 'lucide-react';
+import { getPrimaryAction, storyHref, themeToCssVars } from '../lib/projects';
+import GitHubMark from './GitHubMark.astro';
+import StatusBadge from './StatusBadge.astro';
+
+/**
+ * Open-canvas list of external open-source projects where the site owner contributed.
+ * Kept visually distinct from the flagship showcase plates so authorship is unambiguous.
+ */
+interface Props {
+  projects: CollectionEntry<'projects'>[];
+}
+
+const { projects } = Astro.props;
+---
+
+<ol class="divide-y divide-host-rule border-t border-host-rule">
+  {projects.map((project) => {
+    const { data, id } = project;
+    const primary = getPrimaryAction(project);
+    const titleId = `contribution-title-${id}`;
+    return (
+      <li class="py-12 first:pt-10 last:pb-0 sm:py-14">
+        <article
+          id={id}
+          class="project-scope grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16"
+          style={themeToCssVars(data.theme)}
+          aria-labelledby={titleId}
+        >
+          <div class="min-w-0">
+            <div class="flex flex-wrap items-center gap-x-4 gap-y-2">
+              {data.creator && <p class="eyebrow text-p-ink">Created by {data.creator}</p>}
+              <StatusBadge status={data.status} year={data.year} />
+            </div>
+            <h3
+              id={titleId}
+              class="mt-4 text-[clamp(1.75rem,1.25rem+1.6vw,2.5rem)] leading-[1.02] font-[650] tracking-[-0.035em]"
+              transition:name={`title-${id}`}
+            >
+              {data.title}
+            </h3>
+            <p class="mt-3 text-sm text-host-muted">
+              {data.role}
+              <span class="font-data text-host-subtle"> · {data.year}</span>
+            </p>
+            <ul class="dot-list mt-3" aria-label="Stack">
+              {data.stack.map((item) => (
+                <li>{item}</li>
+              ))}
+            </ul>
+          </div>
+
+          <div class="flex min-w-0 flex-col">
+            <p class="max-w-[54ch] text-base leading-relaxed text-host-muted sm:text-[1.0625rem]">
+              {data.oneLiner}
+            </p>
+
+            {data.metrics.length > 0 && (
+              <dl class="mt-7 grid grid-cols-3 gap-3 sm:gap-6">
+                {data.metrics.map((metric) => (
+                  <div class="flex flex-col-reverse justify-end gap-1.5">
+                    <dt class="eyebrow metric-label text-[0.65625rem] text-host-subtle">
+                      {metric.label}
+                    </dt>
+                    <dd class="metric-value text-host-fg">{metric.value}</dd>
+                  </div>
+                ))}
+              </dl>
+            )}
+
+            <div class="mt-8 flex flex-wrap gap-2.5">
+              <a class="btn btn-ghost" href={storyHref(project)}>
+                Read the story<span class="sr-only"> of my contribution to {data.title}</span>
+                <ArrowRight className="icon-move size-4" aria-hidden="true" strokeWidth={2} />
+              </a>
+              {primary.external && (
+                <a
+                  class="btn btn-ghost"
+                  href={primary.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  {primary.label}
+                  <ArrowUpRight className="icon-up size-4" aria-hidden="true" strokeWidth={2} />
+                  <span class="sr-only"> (opens in a new tab)</span>
+                </a>
+              )}
+              {data.repoUrl && (
+                <a
+                  class="btn btn-ghost"
+                  href={data.repoUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  <GitHubMark class="size-4" />
+                  Upstream repo<span class="sr-only"> of {data.title} on GitHub</span>
+                  <ArrowUpRight className="icon-up size-4" aria-hidden="true" strokeWidth={2} />
+                  <span class="sr-only"> (opens in a new tab)</span>
+                </a>
+              )}
+            </div>
+          </div>
+        </article>
+      </li>
+    );
+  })}
+</ol>

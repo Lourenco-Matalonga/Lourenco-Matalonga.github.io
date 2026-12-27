@@ -4,7 +4,7 @@
 - **Live URL:** https://lourenco-matalonga.github.io/
 - **Repository:** `Lourenco-Matalonga/Lourenco-Matalonga.github.io`
 - **Local Path:** `/home/ubuntu/Projects/Lourenco-Matalonga.github.io`
-- **Projects:** five live flagships (Rhyzlo, TascasGuide, Matalonga Archive, ATLÂNTICO, Remedy Atlas) plus one catalogue contribution (`portugalean`, activating the `#index` table).
+- **Projects:** five live flagships (Rhyzlo, TascasGuide, Matalonga Archive, ATLÂNTICO, Remedy Atlas) plus one open-source contribution (`portugalean`, shown in its own `#contributions` section).
 - **Branches:** `main` is live at `1322c2e` (`audit-improvements` and `open-topics` merged and deployed). `add-portugalean` adds `portugalean` and is waiting for review/push.
 
 ## Architecture & Visual System (v3 — Flat Open-Canvas Dark Minimalism)
@@ -56,8 +56,8 @@
 - **LinkedIn:** the profile is behind LinkedIn's sign-in wall and could not be read; the owner's GitHub profile links to the same URL.
 
 ## Adding `portugalean` (27 December 2026, `add-portugalean`)
-- **Entry (`src/content/projects/portugalean.mdx`):** Added as `tier: catalogue` (`order: 6`), activating the `#index` section and header `Index` link while keeping the five flagship plates and hero launch rail strictly the owner's own shipped tools.
-- **Honest contributor attribution:** Added optional `creator` field in `src/lib/schema.ts`. `src/lib/structured-data.ts` emits `author: { "@type": "Person", name: "Luís Freitas" }` + `contributor: { "@id": ".../#person" }`, and `/projects/portugalean/` shows `Created by: Luís Freitas` beside `Role: Contributor (7 merged PRs)`.
-- **Verified facts:** 7 merged PRs on `microchipgnu/portugalean` (`#31`, `#39`, `#44`, `#47`, `#72`, `#74`, `#84`): 199 candidate defect readings (50 + 49 + 50 + 50) against published DRE acts and 3 reference-parser / corpus-rule PRs (`#44`, `#72`, `#74`).
-- **Home section flow:** Moved `#index` directly below `#projects` (above `#about`) with matching border/spacing and heading `Index`, aligning with the header nav order (`Projects → Index → About → Contact`).
+- **Dedicated `#contributions` section (`src/components/ContributionList.astro`):** Projects with a `creator` field are partitioned into `contributions` (`isContribution` / `hasContributions` in `src/lib/projects.ts`) and rendered in their own open-canvas `Open-source contributions` section between `#projects` and `#about` (with a `Contributions` nav link in `Header.astro` on `md+`). Your five own flagships stay cleanly separated, and `#index` remains hidden until you add non-flagship projects of your own.
+- **Entry (`src/content/projects/portugalean.mdx`):** Backed by a 1600×1000 live capture and the live site's own ivory/charcoal/forest-green palette, with 7 merged PRs on `microchipgnu/portugalean` (`#31`, `#39`, `#44`, `#47`, `#72`, `#74`, `#84`): 199 candidate defect readings (50 + 49 + 50 + 50) against published DRE acts and 3 reference-parser / corpus-rule PRs (`#44`, `#72`, `#74`).
+- **Honest contributor attribution:** Added optional `creator` field in `src/lib/schema.ts`. `src/lib/structured-data.ts` emits `author: { "@type": "Person", name: "Luís Freitas" }` + `contributor: { "@id": ".../#person" }`, and `/projects/portugalean/` shows `Created by: Luís Freitas` beside `Role: Contributor (7 merged PRs)` with its back link returning to `/#contributions`.
+- **Bonus fix:** Fixed `CatalogueTable.astro` desktop column header alignment (fixed `9rem` Actions track instead of `auto`) so `STATUS` and `YEAR` align with rows whenever `#index` is active.
 - **Verification:** `pnpm lint`, `pnpm typecheck`, `pnpm test` (**96/96 tests**, 9 files), `pnpm build` (**8 pages** + sitemap + 1200×630 JPEG card & responsive WebPs).

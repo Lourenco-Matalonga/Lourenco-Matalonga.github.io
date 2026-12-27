@@ -13,7 +13,9 @@ import {
   getDomain,
   getPrimaryAction,
   getShortDomain,
+  hasContributions,
   hasIndexOfWorks,
+  isContribution,
   partitionProjects,
   sortProjects,
   storyHref,
@@ -124,19 +126,22 @@ describe('sortProjects', () => {
 });
 
 describe('partitionProjects', () => {
-  it('splits by tier while keeping every bucket sorted', () => {
+  it('splits owned work by tier and separates external contributions', () => {
     const projects = [
       makeProject('cat', { tier: 'catalogue', order: 1 }),
       makeProject('flag-2', { tier: 'flagship', order: 2 }),
       makeProject('std', { tier: 'standard' }),
       makeProject('flag-1', { tier: 'flagship', order: 1 }),
+      makeProject('contrib', { tier: 'catalogue', order: 3, creator: 'Ada Example' }),
     ];
 
-    const { flagships, standard, catalogue, allSorted } = partitionProjects(projects);
+    const { flagships, standard, catalogue, contributions, allSorted } =
+      partitionProjects(projects);
 
     expect(flagships.map((p) => p.id)).toEqual(['flag-1', 'flag-2']);
     expect(standard.map((p) => p.id)).toEqual(['std']);
     expect(catalogue.map((p) => p.id)).toEqual(['cat']);
+    expect(contributions.map((p) => p.id)).toEqual(['contrib']);
     expect(allSorted).toHaveLength(projects.length);
   });
 
@@ -145,21 +150,28 @@ describe('partitionProjects', () => {
       flagships: [],
       standard: [],
       catalogue: [],
+      contributions: [],
       allSorted: [],
     });
   });
 });
 
-describe('hasIndexOfWorks', () => {
-  it('hides the index while only flagships exist, so it never repeats the plates', () => {
-    const flagshipsOnly = partitionProjects([
-      makeProject('a', { tier: 'flagship' }),
+describe('hasIndexOfWorks and hasContributions', () => {
+  it('hides the index while only flagships or contributions exist, so it never repeats the plates', () => {
+    const flagship = makeProject('a', { tier: 'flagship' });
+    const contribution = makeProject('c', { tier: 'catalogue', creator: 'Ada Example' });
+    const flagshipsAndContrib = partitionProjects([
+      flagship,
       makeProject('b', { tier: 'flagship' }),
+      contribution,
     ]);
-    expect(hasIndexOfWorks(flagshipsOnly)).toBe(false);
+    expect(hasIndexOfWorks(flagshipsAndContrib)).toBe(false);
+    expect(hasContributions(flagshipsAndContrib)).toBe(true);
+    expect(isContribution(contribution)).toBe(true);
+    expect(isContribution(flagship)).toBe(false);
   });
 
-  it('shows the index as soon as there is standard or catalogue work', () => {
+  it('shows the index as soon as there is owned standard or catalogue work', () => {
     expect(
       hasIndexOfWorks(
         partitionProjects([makeProject('a', { tier: 'flagship' }), makeProject('s')]),
@@ -167,6 +179,9 @@ describe('hasIndexOfWorks', () => {
     ).toBe(true);
     expect(hasIndexOfWorks(partitionProjects([makeProject('c', { tier: 'catalogue' })]))).toBe(
       true,
+    );
+    expect(hasContributions(partitionProjects([makeProject('a', { tier: 'flagship' })]))).toBe(
+      false,
     );
   });
 });

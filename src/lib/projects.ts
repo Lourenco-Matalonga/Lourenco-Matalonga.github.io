@@ -51,29 +51,44 @@ export interface PartitionedProjects<T extends ProjectEntry> {
   flagships: T[];
   standard: T[];
   catalogue: T[];
+  /** Open-source projects created by someone else where the site owner contributed. */
+  contributions: T[];
   allSorted: T[];
+}
+
+/** True when the entry is an upstream open-source contribution rather than the owner's own project. */
+export function isContribution(project: ProjectEntry): boolean {
+  return Boolean(project.data.creator);
 }
 
 export function partitionProjects<T extends ProjectEntry>(
   projects: readonly T[],
 ): PartitionedProjects<T> {
   const allSorted = sortProjects(projects);
+  const owned = allSorted.filter((p) => !isContribution(p));
   return {
-    flagships: allSorted.filter((p) => p.data.tier === 'flagship'),
-    standard: allSorted.filter((p) => p.data.tier === 'standard'),
-    catalogue: allSorted.filter((p) => p.data.tier === 'catalogue'),
+    flagships: owned.filter((p) => p.data.tier === 'flagship'),
+    standard: owned.filter((p) => p.data.tier === 'standard'),
+    catalogue: owned.filter((p) => p.data.tier === 'catalogue'),
+    contributions: allSorted.filter((p) => isContribution(p)),
     allSorted,
   };
 }
 
 /**
- * The "Index of works" table only earns its place once there is work beyond the flagship
+ * The "Index of works" table only earns its place once there is authored work beyond the flagship
  * plates; with flagships alone it would repeat the plates directly above it.
  */
 export function hasIndexOfWorks(
   partitioned: Pick<PartitionedProjects<ProjectEntry>, 'standard' | 'catalogue'>,
 ): boolean {
   return partitioned.standard.length > 0 || partitioned.catalogue.length > 0;
+}
+
+export function hasContributions(
+  partitioned: Pick<PartitionedProjects<ProjectEntry>, 'contributions'>,
+): boolean {
+  return partitioned.contributions.length > 0;
 }
 
 /** Human-readable domain for a URL: `https://www.rhyzlo.com/` becomes `rhyzlo.com`. */

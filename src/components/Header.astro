@@ -2,11 +2,13 @@
 import { getCollection } from 'astro:content';
 import { ArrowUpRight, Moon, Sun } from 'lucide-react';
 import { site } from '../data/site';
-import { hasIndexOfWorks, partitionProjects } from '../lib/projects';
+import { hasContributions, hasIndexOfWorks, partitionProjects } from '../lib/projects';
 import GitHubMark from './GitHubMark.astro';
 import Monogram from './Monogram.astro';
 
-const showIndex = hasIndexOfWorks(partitionProjects(await getCollection('projects')));
+const partitioned = partitionProjects(await getCollection('projects'));
+const showContributions = hasContributions(partitioned);
+const showIndex = hasIndexOfWorks(partitioned);
 ---
 
 <header class="site-header" transition:persist="site-header">
@@ -27,8 +29,15 @@ const showIndex = hasIndexOfWorks(partitionProjects(await getCollection('project
             Projects
           </a>
         </li>
+        {showContributions && (
+          <li class="hidden md:block">
+            <a href="/#contributions" class="nav-link">
+              Contributions
+            </a>
+          </li>
+        )}
         {showIndex && (
-          <li class="hidden sm:block">
+          <li class="hidden md:block">
             <a href="/#index" class="nav-link">
               Index
             </a>

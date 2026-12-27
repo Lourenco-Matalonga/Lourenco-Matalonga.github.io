@@ -89,9 +89,9 @@ const structuredData = projectStructuredData(
       </div>
 
       <div class="mx-auto max-w-[1200px] px-5 pt-6 sm:px-8">
-        <a href="/#projects" class="quiet-link -ml-2">
+        <a href={data.creator ? '/#contributions' : '/#projects'} class="quiet-link -ml-2">
           <ArrowLeft className="size-4" aria-hidden="true" strokeWidth={2} />
-          All projects
+          {data.creator ? 'Open-source contributions' : 'All projects'}
         </a>
       </div>
 

@@ -2,16 +2,24 @@
 import { getCollection } from 'astro:content';
 import { ArrowDown } from 'lucide-react';
 import CatalogueTable from '../components/CatalogueTable.astro';
+import ContributionList from '../components/ContributionList.astro';
 import LaunchRail from '../components/LaunchRail.astro';
 import ProjectPlate from '../components/ProjectPlate.astro';
 import { site } from '../data/site';
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { hasIndexOfWorks, partitionProjects } from '../lib/projects';
+import {
+  hasContributions,
+  hasIndexOfWorks,
+  isContribution,
+  partitionProjects,
+} from '../lib/projects';
 import { homeStructuredData } from '../lib/structured-data';
 
 const partitioned = partitionProjects(await getCollection('projects'));
-const { flagships, standard, allSorted } = partitioned;
+const { flagships, standard, contributions, allSorted } = partitioned;
 const showcases = [...flagships, ...standard];
+const ownedProjects = allSorted.filter((p) => !isContribution(p));
+const showContributions = hasContributions(partitioned);
 const showIndex = hasIndexOfWorks(partitioned);
 const liveCount = showcases.filter((p) => p.data.status === 'live').length;
 const lights = {
@@ -69,6 +77,26 @@ const [headlineTop, headlineBottom] = site.intro.headline;
     </ol>
   </section>
 
+  {showContributions && (
+    <section
+      id="contributions"
+      aria-labelledby="contributions-heading"
+      class="mx-auto max-w-[1200px] px-5 sm:px-8"
+    >
+      <div class="border-t border-host-rule py-16 sm:py-24">
+        <div class="section-head">
+          <h2 id="contributions-heading" class="eyebrow">
+            Open-source contributions
+          </h2>
+          <p class="eyebrow">
+            {contributions.length} {contributions.length === 1 ? 'project' : 'projects'}
+          </p>
+        </div>
+        <ContributionList projects={contributions} />
+      </div>
+    </section>
+  )}
+
   {showIndex && (
     <section id="index" aria-labelledby="index-heading" class="mx-auto max-w-[1200px] px-5 sm:px-8">
       <div class="border-t border-host-rule py-16 sm:py-24">
@@ -76,9 +104,9 @@ const [headlineTop, headlineBottom] = site.intro.headline;
           <h2 id="index-heading" class="eyebrow">
             Index
           </h2>
-          <p class="eyebrow">{allSorted.length} projects</p>
+          <p class="eyebrow">{ownedProjects.length} projects</p>
         </div>
-        <CatalogueTable projects={allSorted} />
+        <CatalogueTable projects={ownedProjects} />
       </div>
     </section>
   )}
