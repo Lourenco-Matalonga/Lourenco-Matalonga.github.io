@@ -17,8 +17,7 @@ const showFilters = projects.length >= filterThreshold;
 const presentStatuses = PROJECT_STATUSES.filter((status) =>
   projects.some((p) => p.data.status === status),
 );
-const columns =
-  'md:grid-cols-[5.5rem_minmax(0,1.6fr)_9rem_4rem_minmax(0,auto)] md:items-center md:gap-6';
+const columns = 'md:grid-cols-[5.5rem_minmax(0,1fr)_9rem_4rem_9rem] md:items-center md:gap-6';
 ---
 
 <div data-catalogue>

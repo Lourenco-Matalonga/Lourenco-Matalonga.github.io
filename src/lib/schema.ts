@@ -111,6 +111,8 @@ export const createProjectSchema = <Image extends z.ZodTypeAny>(imageSchema: Ima
       /** Date of the last real content change, quoted: `'2026-12-24'`. Feeds the sitemap. */
       updated: z.string().date(),
       role: z.string().min(1).max(80),
+      /** Original creator when this is an open-source contribution rather than the owner's own project. */
+      creator: z.string().min(1).max(80).optional(),
       stack: z.array(z.string().min(1).max(32)).min(1).max(8),
       /** Real, numeric proof points rendered as a three-column bar. */
       metrics: z.array(metricSchema).max(3).default([]),

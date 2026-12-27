@@ -109,6 +109,14 @@ describe('projectStructuredData', () => {
     expect(unlinked).toMatchObject({ url: 'https://ada.example/projects/engine/' });
   });
 
+  it('credits an external creator as author and the site owner as contributor', () => {
+    const [app] = graphOf(projectStructuredData(project({ creator: 'Grace Example' }), page, site));
+    expect(app).toMatchObject({
+      author: { '@type': 'Person', name: 'Grace Example' },
+      contributor: { '@id': 'https://ada.example/#person' },
+    });
+  });
+
   it('adds a breadcrumb from the home page to this one', () => {
     const breadcrumb = graphOf(projectStructuredData(project(), page, site)).at(-1);
     expect(breadcrumb).toEqual({

@@ -4,8 +4,8 @@
 - **Live URL:** https://lourenco-matalonga.github.io/
 - **Repository:** `Lourenco-Matalonga/Lourenco-Matalonga.github.io`
 - **Local Path:** `/home/ubuntu/Projects/Lourenco-Matalonga.github.io`
-- **Projects:** five live flagships: Rhyzlo, TascasGuide, Matalonga Archive, ATLÂNTICO, Remedy Atlas
-- **Branches:** `main` is what is live (a push to it deploys). The December 2026 audit fixes are on `audit-improvements`: not pushed or merged, waiting for review.
+- **Projects:** five live flagships (Rhyzlo, TascasGuide, Matalonga Archive, ATLÂNTICO, Remedy Atlas) plus one catalogue contribution (`portugalean`, activating the `#index` table).
+- **Branches:** `main` is live at `1322c2e` (`audit-improvements` and `open-topics` merged and deployed). `add-portugalean` adds `portugalean` and is waiting for review/push.
 
 ## Architecture & Visual System (v3 — Flat Open-Canvas Dark Minimalism)
 - **Positioning:** AI software engineer (owner-stated, 24 Dec 2026) showing open-source work — free, useful tools built in the open (no freelance/client language; GitHub-first follow & feedback CTA).
@@ -54,3 +54,10 @@
 - **Serif demo captions:** `--font-serif` is now an explicit system stack; no webfont is loaded.
 - **Remedy Atlas:** subtitle shortened so it no longer wraps on phones. Its URL is still the `sslip.io` host: a real domain needs a DNS record only the owner can create, then `APP_HOST` in the app's `.env`.
 - **LinkedIn:** the profile is behind LinkedIn's sign-in wall and could not be read; the owner's GitHub profile links to the same URL.
+
+## Adding `portugalean` (27 December 2026, `add-portugalean`)
+- **Entry (`src/content/projects/portugalean.mdx`):** Added as `tier: catalogue` (`order: 6`), activating the `#index` section and header `Index` link while keeping the five flagship plates and hero launch rail strictly the owner's own shipped tools.
+- **Honest contributor attribution:** Added optional `creator` field in `src/lib/schema.ts`. `src/lib/structured-data.ts` emits `author: { "@type": "Person", name: "Luís Freitas" }` + `contributor: { "@id": ".../#person" }`, and `/projects/portugalean/` shows `Created by: Luís Freitas` beside `Role: Contributor (7 merged PRs)`.
+- **Verified facts:** 7 merged PRs on `microchipgnu/portugalean` (`#31`, `#39`, `#44`, `#47`, `#72`, `#74`, `#84`): 199 candidate defect readings (50 + 49 + 50 + 50) against published DRE acts and 3 reference-parser / corpus-rule PRs (`#44`, `#72`, `#74`).
+- **Home section flow:** Moved `#index` directly below `#projects` (above `#about`) with matching border/spacing and heading `Index`, aligning with the header nav order (`Projects → Index → About → Contact`).
+- **Verification:** `pnpm lint`, `pnpm typecheck`, `pnpm test` (**96/96 tests**, 9 files), `pnpm build` (**8 pages** + sitemap + 1200×630 JPEG card & responsive WebPs).

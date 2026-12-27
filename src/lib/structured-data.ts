@@ -80,7 +80,12 @@ export function projectStructuredData(
     image: absolute(page.image, site),
     dateModified: data.updated,
     isAccessibleForFree: true,
-    author: { '@id': personId(site) },
+    ...(data.creator
+      ? {
+          author: { '@type': 'Person', name: data.creator },
+          contributor: { '@id': personId(site) },
+        }
+      : { author: { '@id': personId(site) } }),
   };
   const project: JsonLd =
     data.url && data.appCategory

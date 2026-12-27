@@ -69,6 +69,20 @@ const [headlineTop, headlineBottom] = site.intro.headline;
     </ol>
   </section>
 
+  {showIndex && (
+    <section id="index" aria-labelledby="index-heading" class="mx-auto max-w-[1200px] px-5 sm:px-8">
+      <div class="border-t border-host-rule py-16 sm:py-24">
+        <div class="section-head">
+          <h2 id="index-heading" class="eyebrow">
+            Index
+          </h2>
+          <p class="eyebrow">{allSorted.length} projects</p>
+        </div>
+        <CatalogueTable projects={allSorted} />
+      </div>
+    </section>
+  )}
+
   <section id="about" aria-labelledby="about-heading" class="mx-auto max-w-[1200px] px-5 sm:px-8">
     <div class="grid grid-cols-1 gap-8 border-t border-host-rule pt-16 sm:pt-24 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16">
       <div>
@@ -91,20 +105,4 @@ const [headlineTop, headlineBottom] = site.intro.headline;
       </p>
     </div>
   </section>
-
-  {showIndex && (
-    <section
-      id="index"
-      aria-labelledby="index-heading"
-      class="mx-auto max-w-[1200px] px-5 pb-8 sm:px-8"
-    >
-      <div class="section-head">
-        <h2 id="index-heading" class="eyebrow">
-          Everything else
-        </h2>
-        <p class="eyebrow">{allSorted.length} projects</p>
-      </div>
-      <CatalogueTable projects={allSorted} />
-    </section>
-  )}
 </BaseLayout>

@@ -182,6 +182,12 @@ const structuredData = projectStructuredData(
             <dt class="eyebrow text-host-subtle">Role</dt>
             <dd class="mt-1.5 text-host-fg">{data.role}</dd>
           </div>
+          {data.creator && (
+            <div>
+              <dt class="eyebrow text-host-subtle">Created by</dt>
+              <dd class="mt-1.5 text-host-fg">{data.creator}</dd>
+            </div>
+          )}
           <div>
             <dt class="eyebrow text-host-subtle">Year</dt>
             <dd class="font-data mt-1.5 text-host-fg">{data.year}</dd>

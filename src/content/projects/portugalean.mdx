@@ -1,0 +1,101 @@
+---
+title: portugalean
+subtitle: Portuguese law in Lean 4 · Contributor
+oneLiner: 'Static analysis of cross-references in Portuguese legislation, checked in Lean 4. Contributed 3 parser rules and 199 verified readings across 7 merged PRs.'
+tagline: Portuguese law checked in Lean 4
+status: live
+tier: catalogue
+url: https://microchipgnu.github.io/portugalean/
+repoUrl: https://github.com/microchipgnu/portugalean
+appCategory: ReferenceApplication
+year: 2026
+updated: '2026-12-27'
+role: Contributor (7 merged PRs)
+creator: Luís Freitas
+stack:
+  - Python
+  - Lean 4
+  - Static Analysis
+  - Diário da República
+metrics:
+  - value: '7'
+    label: Merged PRs
+  - value: '199'
+    label: Readings verified
+  - value: '3'
+    label: Parser rules
+highlights:
+  - 7 PRs merged upstream
+  - Lean 4 kernel checked
+  - Open source (MIT)
+screenshot:
+  src: ../../assets/screenshots/portugalean-live.webp
+  alt: 'The portugalean home page: “The cross-references of Portuguese law, checked in Lean.” above links to read the nine codes and review 2,410 candidate defects.'
+  captured: December 2026
+order: 6
+theme:
+  scheme: light
+  bg: '#FAF8F3'
+  surface: '#FFFFFF'
+  fg: '#1B1B18'
+  muted: '#5D5B52'
+  accent: '#0B6B3A'
+  accentFg: '#FAF8F3'
+  border: '#E2DDD0'
+  texture: none
+  aura: '#1B8A4E'
+  night:
+    bg: '#14140F'
+    surface: '#1D1D17'
+    fg: '#ECEADF'
+    muted: '#A5A294'
+    accent: '#5FC98A'
+    accentSolid: '#0B6B3A'
+    accentFg: '#FFFFFF'
+    border: '#34332A'
+---
+
+## Checking the cross-references in Portuguese law
+
+Created by Luís Freitas (`microchipgnu`), `portugalean` parses the consolidated text of Portuguese
+legislation from the Diário da República Eletrónico, assigns every article, número and alínea a
+stable identifier, and traces every cross-reference between them. When a citation points at a
+provision that does not exist or has been repealed, the pipeline proves that structural fact in the
+Lean 4 kernel and publishes the candidate on a public review board.
+
+Across the Constitution and eight core codes, the pipeline extracts 12,809 cross-references; run
+across all 6,068 consolidated diplomas in DRE, it surfaces 2,410 candidate defects for verification
+against the acts as published.
+
+## What I contributed
+
+Seven pull requests merged into `microchipgnu/portugalean`, split between eliminating false alarms
+in the Python reference parser and verifying candidate defects against the official gazette texts.
+
+### Reference parser and corpus rules
+
+- **Dated publication issue numbers (#44):** Stopped the reference parser from misreading gazette
+  and bulletin issue numbers followed by a publication date (such as `Boletim do Trabalho e Emprego
+(BTE), n.º 24, de 29 de junho de 2019`) as article números.
+- **Republished annexes (#72):** Extended republication-clause detection beyond the first article
+  numbering and to codes cited by name without a diploma number (such as `Código dos Contratos
+Públicos`), removing 27 false-positive candidates across four reprinted annexes.
+- **Shared-head citations (#74):** Marked citations without an explicit article (`no n.º 3 e no
+n.º 1 do artigo 15.º`) as `ambiguous` instead of `target_missing` when the citing article itself
+  contains the cited provision, taking 9 false alarms off the defect board.
+
+### Candidate verification against published acts
+
+- **199 candidate readings (#31, #39, #47, #84):** Audited four batches drawn from the project's
+  deterministic hash queue (50, 49, 50 and 50 candidates, including 47 independent second readings),
+  each checked against the official acts as published on `diariodarepublica.pt`.
+- **Two-pass arbitration:** Every candidate was read twice independently against a locally cached
+  set of published acts (fetched at no more than one request per second), with disagreements
+  arbitrated directly on the deciding provision and several DRE consolidation errors flagged along
+  the way.
+
+## Why it matters
+
+Automated static analysis can scan a million legal provisions in minutes, but only careful rules and
+checks against the authoritative gazette separate genuine broken citations from parser artifacts
+and consolidation lags. Every rule and reading stays public, testable and open to review.
