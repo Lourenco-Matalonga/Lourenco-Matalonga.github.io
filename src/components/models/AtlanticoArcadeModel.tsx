@@ -4,7 +4,7 @@ import { useCallback, useId, useState, type KeyboardEvent, type ReactElement } f
 /**
  * Working model · ATLÂNTICO dual-world 3D arcade switcher.
  *
- * Interactive showcase mirroring the live homepage: switch between Scooter Porto and Surf Nazaré
+ * Interactive showcase mirroring the live homepage: switch between Porto Vice and Giants Nazaré
  * to inspect each world's real-time simulation specs, landmarks/swell tiers, and launch straight
  * into either game. Pure React + SVG; static HTML is fully readable without JS.
  */
@@ -23,13 +23,13 @@ export interface AtlanticoWorldSample {
 
 const DEFAULT_WORLD: AtlanticoWorldSample = {
   id: 'porto',
-  tabLabel: 'Porto Sandbox',
+  tabLabel: 'Porto Vice',
   region: 'Porto · Real 3D City',
   headline: 'Ponte Dom Luís I & All of Porto',
   accent: '#F5BD60',
   playUrl: 'https://lourenco-matalonga.github.io/atlantico/#/porto',
-  playLabel: 'Play Porto',
-  engineNote: 'Pure Three.js PBR real-OSM streets · ~9,000 streets · 6 vehicles · Heists',
+  playLabel: 'Play Porto Vice',
+  engineNote: 'Pure Three.js PBR real-OSM streets · ~9,000 streets · 6 vehicles · Heists · Races',
   specs: [
     { label: 'City engine', value: 'Three.js + Real OSM', color: '#63B3FF' },
     { label: 'Vehicles', value: '6 PBR + traffic', color: '#F5BD60' },
@@ -42,12 +42,12 @@ export const ATLANTICO_WORLDS: readonly AtlanticoWorldSample[] = [
   DEFAULT_WORLD,
   {
     id: 'nazare',
-    tabLabel: 'Surf Nazaré',
+    tabLabel: 'Giants Nazaré',
     region: 'Nazaré · Praia do Norte',
     headline: 'A-Frame Lefts & Rights · 30m Swell',
     accent: '#22C4A8',
     playUrl: 'https://lourenco-matalonga.github.io/atlantico/#/nazare',
-    playLabel: 'Surf Nazaré',
+    playLabel: 'Ride Giants Nazaré',
     engineNote: 'CPU-synced GLSL A-frame peak · Lefts & Rights · Auto-tuck barrels',
     specs: [
       { label: 'Wave break', value: 'Lefts & Rights A-frame', color: '#22C4A8' },
