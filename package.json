@@ -20,20 +20,20 @@
     "test:watch": "vitest"
   },
   "dependencies": {
-    "@astrojs/mdx": "^4.3.14",
-    "@astrojs/react": "^4.4.2",
-    "@astrojs/sitemap": "^3.7.7",
+    "@astrojs/mdx": "^8.2.1",
+    "@astrojs/react": "^7.1.13",
+    "@astrojs/sitemap": "^3.7.8",
     "@fontsource-variable/geist": "^5.3.1",
     "@fontsource-variable/geist-mono": "^5.3.1",
     "@tailwindcss/vite": "^4.3.5",
-    "astro": "^5.18.2",
+    "astro": "^7.5.8",
     "lucide-react": "^1.88.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "sharp": "^0.34.5",
+    "sharp": "^0.35.6",
     "tailwindcss": "^4.3.5",
     "yaml": "^2.9.1",
-    "zod": "^3.25.76"
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
@@ -43,7 +43,7 @@
     "@types/node": "^24.19.4",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
-    "@vitejs/plugin-react": "^4.7.0",
+    "@vitejs/plugin-react": "^6.4.0",
     "eslint": "^9.39.5",
     "eslint-plugin-astro": "^1.7.0",
     "eslint-plugin-jsx-a11y": "^6.10.2",
@@ -54,6 +54,6 @@
     "prettier-plugin-astro": "^1.1.2",
     "typescript": "^5.9.3",
     "typescript-eslint": "^8.75.0",
-    "vitest": "^3.2.7"
+    "vitest": "^5.1.2"
   }
 }

@@ -29,10 +29,7 @@ const hexColor = z
   .string()
   .regex(/^#[0-9A-Fa-f]{6}$/, 'Expected a 6-digit hex colour such as #1D3BB3');
 
-const httpsUrl = z
-  .string()
-  .url()
-  .refine((value) => value.startsWith('https://'), 'Links must use https://');
+const httpsUrl = z.url().refine((value) => value.startsWith('https://'), 'Links must use https://');
 
 /**
  * The project's palette on the dark-first host. `accent` is the text-safe tint (links, icons,
@@ -91,7 +88,7 @@ export const metricSchema = z
  * `imageSchema` is what `screenshot.src` parses to: Astro's `image()` in `content.config.ts`
  * (which resolves the file and its real pixel dimensions), or the plain path in unit tests.
  */
-export const createProjectSchema = <Image extends z.ZodTypeAny>(imageSchema: Image) =>
+export const createProjectSchema = <Image extends z.ZodType>(imageSchema: Image) =>
   z
     .object({
       title: z.string().min(1).max(60),
@@ -109,7 +106,7 @@ export const createProjectSchema = <Image extends z.ZodTypeAny>(imageSchema: Ima
       appCategory: z.enum(APP_CATEGORIES).optional(),
       year: z.number().int().min(2000).max(2100),
       /** Date of the last real content change, quoted: `'2026-12-24'`. Feeds the sitemap. */
-      updated: z.string().date(),
+      updated: z.iso.date(),
       role: z.string().min(1).max(80),
       /** Original creator when this is an open-source contribution rather than the owner's own project. */
       creator: z.string().min(1).max(80).optional(),
@@ -135,7 +132,7 @@ export const createProjectSchema = <Image extends z.ZodTypeAny>(imageSchema: Ima
     .superRefine((project, ctx) => {
       if (project.domainLabel && !project.url) {
         ctx.addIssue({
-          code: z.ZodIssueCode.custom,
+          code: 'custom',
           path: ['domainLabel'],
           message: '`domainLabel` requires a `url` to point at.',
         });
